@@ -1,0 +1,27 @@
+# Decisions and scope (fork owner, December 2026)
+
+Source: the fork owner's messages in the analysis session of 2026-12-11. These apply to **this fork and the Shield Tablet only**. Upstream decisions in the root `CLAUDE.md` still govern everything else.
+
+| # | Decision | Detail |
+|---|---|---|
+| D1 | Exact-match float behavior may be relaxed on the K1 | The owner wants much more performance. Still not a blanket `-ffast-math`: the project compiles with `-ffp-contract=off`, `-fno-strict-float-cast-overflow` and similar flags because the game depends on NaN and float-to-int clamp behavior. Relax per hot loop or per flag, verify with a scripted room walk. |
+| D2 | No Vulkan on the Shield | The K1 Vulkan driver is 1.0.24 with four device extensions and shader ALU about 35% slower than GL (`measured-K1`). Force GLES on the K1. Do not spend effort on `gx_vk.cpp` (including the `timestampPeriod` bug). |
+| D3 | Visual extras are optional; keep only MSAA, higher resolution, anisotropic filtering | Other modern enhancements are not needed on the K1. They may be switched off by default or removed from the K1 path. MSAA, resolution scale and anisotropy stay as options. Costs: 4x MSAA about +2.9 ms at native resolution; 16x anisotropy about 4.2x trilinear cost (`measured-K1`). |
+| D4 | Move load to the GPU where possible; tune CPU hotspots with NEON | Direction, not a commitment to a design. See plan.md stages 2-5. |
+| D5 | Get culling in place | Occlusion and distance culling (the game already frustum-culls). plan.md stage 3. |
+| D6 | Build a GameCube-like efficient CPU/GPU relationship | Interpreted as GPU-driven rendering with resident geometry plus compute culling (plan.md stage 5). The K1's 128 KB L2, local/shared memory and compression do not behave like GameCube eDRAM (findings.md, plan.md). |
+| D7 | Work in the fork `dleer/CubeEvil4-Shield` | Keep K1 paths gated on device detection. Send generic fixes (K1 classification, 4-core worker default, `timestampPeriod`) upstream as small PRs when it makes sense. |
+| D8 | Docs for agents live in `port/docs/shield-k1/` | English, agent-optimized, evidence-tagged. The root `AGENTS.md` points here. |
+
+## Constraints inherited from upstream (still binding)
+
+- Do not modify `src/` or `include/`; the GameCube build must keep hitting the SHA1 checksums. Port changes go through `whole_prepare.py`, `port/whole/include/`, or patches in `port/whole/patches/` listed in `port/docs/whole-program-status.md`.
+- No game files or disc images in the repo.
+- Ask before changing the rules of the root `CLAUDE.md`. Small technical decisions may be made without asking.
+- Disc data is big-endian; convert on load.
+- Device tests use the existing scripts and the ADB lock (`port/docs/adb-coordination.md`).
+
+## Environment notes
+
+- Cloud sessions (Anthropic's cloud workspace) have no route to the tablet; ADB needs the owner's Windows PC (`dustypc`) or Claude Code running on that PC. Only the owner can run device steps; hand over exact PowerShell/adb commands and ask for the output files.
+- The root `CLAUDE.md` asks for exact PowerShell commands, a `git pull` + WSL core build + Android Studio sequence (`port/docs/lokal-bauen.md`) after app-relevant changes, and a start prompt for the next milestone. These conventions were written for the upstream owner; follow them where they help the fork owner.

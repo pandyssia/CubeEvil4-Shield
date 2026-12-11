@@ -1,0 +1,56 @@
+# Findings: why CubeEvil4 runs poorly on the Tegra K1
+
+Evidence tags are defined in [README.md](README.md). Paths are relative to the repo root.
+**Bottom line (`estimate`):** the K1 is mainly **CPU-bound**, not GPU-bound. The port emulates the GameCube's graphics processor (GP) in software on the CPU every frame. The K1's four Cortex-A15 cores are fast enough for the game logic but not for logic plus that emulation plus the GL driver calls. The Kepler GPU is probably not the limit at low resolution.
+
+## 1. How a frame is produced (architecture, `code-read`)
+
+1. The whole game (`src/` minus `src/lib` platform parts) is compiled natively (ARM32 on the K1). The platform layer (GX, VI, OS, DVD, PAD, AX, CARD, ARAM, CRI) is re-implemented in `port/whole/runtime/`.
+2. The SDK GX library from `src/lib/` still writes a **GX FIFO** (the GameCube's command stream).
+3. `port/whole/runtime/gx_decode.cpp` is a software GP: it parses the FIFO, decodes display lists, converts vertices (`convertVertices`) and produces `Re4GxChunk` batches.
+4. A render thread (`port/android-decomp/app/src/main/cpp/gx_gl.cpp`, `gx_core.cpp`, `gx_gl_shader.cpp`) turns chunks into GLES3 calls. A Vulkan path (`gx_vk.cpp`) also exists but is out of scope for the K1 (decisions.md).
+5. The ARM32 core needs MEM1 at fixed address `0x80000000`. If ART's heap occupies that range, `core_mode.cpp` falls back to a separate core process with IPC (`port/docs/32bit-kernprozess.md`). Which path the Shield takes is `unverified`.
+6. Game logic is locked at 30 Hz. A late frame therefore means game speed below 100%, which is what the user saw. 60 fps mode (`port/docs/60fps-plan.md`) only interpolates draw positions; logic stays at 30 Hz.
+
+## 2. Ranked causes (all `code-read`/`estimate` unless stated)
+
+| # | Cause | Evidence and location |
+|---|---|---|
+| 1 | **Every frame is re-decoded from scratch.** About 135,000 vertices per frame in busy scenes, mostly identical to the previous frame. No cross-frame cache. | `measured-other`: r10f game thread 28-30 ms with 19-21 ms drawing and 135k vertices on 3 helpers (`docs/whole-program-status.md`). `code-read`: no cache in `gx_decode.cpp`. Nightjar built one (nightjar-notes.md). |
+| 2 | **Per-draw bookkeeping dominates.** Port cost per draw is 14-35 us versus the K1 driver's raw 0.45-0.83 us per draw. | `measured-other`: 29.8 ms render-thread CPU for 862 draws on Mali-G52 vs 12 ms for 873 on Adreno 642L. `measured-K1`: GL draw 0.45 us (0.83 us with uniform update). Gap means state, uniforms, texture binds, shader-variant lookup in the port. |
+| 3 | **Shader program switches.** One `#version 300 es` shader per TEV/state key, so many draws switch programs. | `code-read`: `gx_gl_shader.cpp`. `measured-K1`: program switch 7.7-8.7 us; program-binary load 0.2-0.35 ms vs 7.5-13.6 ms cold compile. |
+| 4 | **Too few vertex helper threads for the K1.** `defaultWorkers()` is `hardware_concurrency() - 3`, capped at 3, so 4 cores yield **1** helper. `RE4_GX_THREADS=N` overrides it. | `code-read`: `port/whole/runtime/gx_decode.cpp:1560`. Best value for the K1 is `unverified` (try 0, 1, 2). Four threads compete for four cores: game, vertex helper, render, audio. |
+| 5 | **Math not using hardware.** Scalar-C replacements for SDK vector assembly (paired singles) and fdlibm software `sqrtf`/`sin`/`cos`. | `code-read`. Cortex-A15 has hardware `vsqrt`; NEON helps float loops 3-5x (`measured-K1`, but that benchmark used `-ffast-math`, which this project must not use blindly). |
+| 6 | **Compiler flags leave K1 speed unused.** `-O2`, no `-mcpu`/`-mfpu`, `-ffp-contract=off`. Hardware `sdiv` needs `-mcpu=cortex-a15` (7.7x for integer division, `measured-K1`). `-mfpu=neon-vfpv4` gained 14-29% on float kernels (`measured-K1`), but fused multiply-add (`vfma`) is blocked while `-ffp-contract=off` is set. | `port/whole/CMakeLists.txt:61,168`. `port/tools/whole_build_android.sh` (`ANDROID_PLATFORM=android-21`). |
+| 7 | **CPU clocks sag under a periodic load.** At 60 Hz periodic load the K1 ran ~1.2-1.5 GHz; 14 ms of work took 23.8 ms. | `measured-K1`. |
+| 8 | **Android 7 has no performance hint.** `APerformanceHint` is Android 13+, looked up with `dlsym` in `port/whole/runtime/re4_cpu_info.h:1015`, so on the Shield the "hold higher clocks" and performance-core options silently do nothing. | `code-read`. |
+| 9 | **No occlusion or distance culling.** The game already frustum-culls (`src/game/geometry.cpp`, `trans_ot.cpp` `ExecOt`). It draws everything inside the frustum, including things hidden behind rock or walls. | `measured-other`: in the worst r10f direction view distance "Short" cut draws 16% and "None" cut 65%, with identical frames (hidden behind a rock). r10f worst direction: 747 draws, 88k triangles, versus 234-418 draws in other directions. |
+| 10 | **K1 gets the wrong profile.** In `PerfProfile.java` "NVIDIA Tegra K1" matches neither `WEAK_GPU` nor `STRONG_GPU`, so `benchTop` is 8 (auto-scaling starts at 4x) and the guess is `Bench(4,2)`. `cpuWeak` is false because 2218 MHz exceeds the 2100 MHz limit. `lowMemory` (<2800 MB) selects the Low profile on a 2 GB Shield. Net result: the K1 probably starts with settings meant for a stronger GPU. | `code-read`: `port/android-decomp/app/src/main/java/com/ast/re4decomp/PerfProfile.java:108-120`. |
+
+## 3. Hypotheses I held and then dropped (do not re-investigate without new evidence)
+
+- *Slow "map per block" uniform upload:* wrong. `GL_EXT_buffer_storage` exists on the K1, so persistent mapping is used (`gx_gl.cpp`).
+- *Core hot-unplug gives zero workers:* wrong. All four cores stayed online in the user's tests.
+- *ETC2 decode slow on Kepler:* wrong. ETC2 sampled faster than RGBA8 (`measured-K1`).
+- *Core pinning harms:* moot. With identical cores `KeepOffSlowCores` leaves placement to Android (`re4_cpu_info.h`).
+- *Vulkan would help:* wrong. Vulkan on the K1 is 1.0.24 with four device extensions and shader ALU about 35% slower than GL (`measured-K1`).
+- *The game does no culling:* wrong, see cause 9.
+- *Nightjar has a working ubershader:* wrong. `runtime/assets/tev_uber.fs` is a stub; its real path generates per-config shaders.
+
+## 4. Other repo observations
+
+- `gx_gl.cpp` uses a per-chunk `glBufferData` upload in `UploadChunk` because `vertexRing` is off by default (`code-read`). A persistent-mapped ring is possible on the K1 and is a candidate small win (`unverified`).
+- An async PBO depth readback already exists (`SnapshotDepth`/`DeliverDepth`, `kDepthWidth` x `kDepthHeight`). It is a possible source for occlusion culling (plan.md, stage 3).
+- `glFinish` appears only in env-gated debug timing (`RE4_GX_COPY_TIME`). `GxCore::Split` timers are sampled since 1.2.2, so clock reads are not per draw.
+- Own-buffer MSAA is used on the K1 because `EXT_multisampled_render_to_texture` is absent (`measured-K1`: 4x MSAA costs about +2.9 ms at native resolution).
+- `gx_vk.cpp` lines 983 and 5150 use `timestampPeriod`. The K1 reports 3 ns but the real value is about 2.606 ns, so Vulkan GPU times are overstated by about 15%. Irrelevant while Vulkan is out of scope.
+- A previous Shield crash (version 1.1.3, Android 7 API issue) is already fixed (`Android7Test.java`, `CoreActivity.java:4764`).
+- K1 lint on this repo (`reference/k1_lint.py`): 0 errors, 164 warnings, 2,226 notices. 2,203 notices are K1-VK-010 (`double` in decompiled game code and fdlibm), which is noise. Warning counts by rule: K1-GL-003 102, K1-GL-004 30, K1-VK-003 15, K1-GL-002 11, K1-CPU-002 11, K1-VK-005 4, K1-VK-008 4, K1-CPU-003 3, K1-VK-007 2, K1-VK-006 2, K1-CPU-004 2, K1-GL-005 1. The hits I inspected in the render path were test-only, one-shot, async-PBO, runtime-checked or Vulkan-only. **Not inspected:** the `glReadPixels` and `glFinish` hits in `core_mode.cpp` and `android_bridge.cpp`.
+
+## 5. Estimated gain (`estimate`, not measured)
+
+About 1.5-2.5x on the worst views, best case about 3x, if causes 1-6 are all addressed. Locked 30 fps is plausible in most places. 60 fps is realistic only in light scenes. Sanity check: Nightjar, on a comparable CPU class (Galaxy S5+, Krait 450), still sits at 12-17 fps in the first village area after extensive work (nightjar-notes.md). Treat any promise beyond 30 fps as unproven until a K1 profile exists.
+
+## 6. Why a GameCube-class budget is not met (`nightjar`, `estimate`)
+
+Nightjar measured about 49 Mcycles (game thread) + 74 Mcycles (render thread) per frame, against a GameCube-equivalent budget of about 16 Mcycles. The GameCube's graphics chip did geometry transform, lighting, texture environment and rasterization in fixed-function hardware; the port must reproduce all of that on CPU plus GL. The K1's GPU is more capable than the GameCube's, but the work between "game wrote a command" and "GL draw issued" has no hardware help.

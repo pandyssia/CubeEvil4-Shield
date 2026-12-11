@@ -1,0 +1,46 @@
+# Profiling on the Shield Tablet
+
+No K1 profile exists yet. This file says what to capture and how. The existing tooling targets a Windows PC plus a Retroid over ADB (`port/scripts/test-core-app.ps1`, key `P` = simpleperf profile; `port/tools/android_profile.py` summarizes the result). It has **not** been run against a Shield; expect to adapt device selection (`adb -s <serial>`) and the ADB lock (`port/docs/adb-coordination.md`).
+
+## What to capture (Stage 0 of plan.md)
+
+For each of two fixed scenes (worst view direction and a light direction in the first village area; room r10f in the upstream status doc is the known worst case):
+1. Frame pacing: achieved fps and whether game speed holds 100%.
+2. Per-thread CPU: game thread, vertex helper, render thread, audio. Use simpleperf.
+3. Counts per frame: draws, triangles, converted vertices (the port prints "GX core" log lines and has a debug HUD, `RE4_DEBUG_HUD`).
+4. CPU clock during the run (`/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq`) to confirm the clock sag seen in K1Bench.
+5. Core mode: search logcat for `MEM1 is taken in the app's process` (core process fallback) versus none (in-process core).
+6. Repeat with `RE4_GX_THREADS=0`, `1`, `2` and with view distance Short and None (settings key `RE4_GX_THREADS` in `test-core-app.ps1:515`, option `-GxThreads`).
+
+## Reading the result
+
+```
+python3 port/tools/android_profile.py RAW.txt THREADS.txt [symbol dirs...]
+```
+- `RAW.txt`: `simpleperf report --sort tid,dso,vaddr_in_file -n`
+- `THREADS.txt`: `simpleperf report --sort tid,comm -n`
+- Needs the NDK (`ANDROID_NDK_HOME`, default `/opt/android-ndk-r28c`) for `llvm-symbolizer`, and unstripped ARM32 libraries from the core build (`port/tools/whole_build_android.sh`).
+
+## Hypotheses to confirm or refute with the profile
+
+| Hypothesis | Confirming signal |
+|---|---|
+| Decode dominates (findings cause 1) | `convertVertices` and FIFO parse top the game or helper thread |
+| Per-draw port overhead dominates (cause 2) | render thread time per draw far above 1 us; time in `gx_gl.cpp`/`gx_core.cpp` state and uniform code, not in the GL driver (`libGLES_*`/`libnvrm*`) |
+| Too few helpers (cause 4) | game thread waits on vertex jobs; changing `RE4_GX_THREADS` moves frame time |
+| Software math (cause 5) | `sqrtf`, `sinf`, `cosf`, fdlibm functions or vector-assembly replacements show in hot functions |
+| CPU clock sag (cause 7) | `scaling_cur_freq` far below 2218 MHz during the run |
+| GPU-bound at the chosen scale | frame time scales with the resolution scale setting; use `EXT_disjoint_timer_query` (present on K1) |
+
+If the GPU turns out to be the limit at a given scale, revisit stages 1 (scale/MSAA defaults) before the CPU stages.
+
+## Static check
+
+```
+python3 port/docs/shield-k1/reference/k1_lint.py --root . --format text
+```
+Last run on upstream `dd6efc3a`: 0 errors, 164 warnings, 2,226 notices (mostly `double` noise). Only a handful of render-path hits are real candidates; see findings.md section 4.
+
+## Handoff convention
+
+Because only the fork owner can run the tablet: give exact PowerShell and adb commands to copy, say where results land (the upstream scripts write to the Desktop folders `RE4-Kern-App` / `RE4-Kern-Pruefung`), and ask for the files back. In the cloud workspace the files can be read after the owner attaches them.
