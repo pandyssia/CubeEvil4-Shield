@@ -1,0 +1,103 @@
+# Builds the CubeEvil4 "core" app (debug APK) on GitHub's runners:
+# the game core with the NDK (port/tools/whole_build_android.sh), then Gradle.
+# No game files are needed or included.
+#
+# Signing: the secrets ANDROID_KEYSTORE_BASE64 (a base64 keystore with one key)
+# and ANDROID_KEYSTORE_PASSWORD. Without them every run signs with a new
+# throwaway key, so a new APK cannot be installed over the previous one.
+name: Android APK
+
+on:
+  push:
+    paths:
+      - ".github/workflows/android.yml"
+      - "include/**"
+      - "src/**"
+      - "port/**"
+      - "!port/docs/**"
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: "Game core ABI (the Shield Tablet needs armeabi-v7a)"
+        type: choice
+        options: [armeabi-v7a, all]
+        default: armeabi-v7a
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: "28.2.13676358"
+  CORE_ABI: ${{ inputs.abi || 'armeabi-v7a' }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Install NDK, CMake and Ninja
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "ndk;$NDK_VERSION" "cmake;3.22.1" "platforms;android-35"
+          command -v ninja || { sudo apt-get update && sudo apt-get install -y ninja-build; }
+
+      - name: Build the game core
+        run: bash port/tools/whole_build_android.sh --ndk "$ANDROID_HOME/ndk/$NDK_VERSION" --abi "$CORE_ABI"
+
+      - name: Build the APK
+        working-directory: port/android-decomp
+        run: bash ./gradlew --no-daemon :app:assembleCoreDebug
+
+      # replaces Gradle's throwaway debug signature
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: this APK has a throwaway signature."
+            exit 0
+          fi
+          keystore="$RUNNER_TEMP/signing.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keystore"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          # no alias given: the keystore must hold one key, with the keystore's password
+          for apk in port/android-decomp/app/build/outputs/apk/core/debug/*.apk; do
+            "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
+            "$tools/apksigner" verify --print-certs "$apk"
+          done
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CubeEvil4-core-debug-${{ github.sha }}
+          path: port/android-decomp/app/build/outputs/apk/core/debug/*.apk
+          if-no-files-found: error
+
+      # unstripped core libraries, to symbolize simpleperf profiles of this APK
+      - uses: actions/upload-artifact@v7
+        with:
+          name: symbols-${{ github.sha }}
+          path: |
+            port/build/whole-android-*/*.so
+            port/build/whole-android-*/modules/*.so
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: build-logs-${{ github.sha }}
+          path: port/build/*.log
+          if-no-files-found: ignore

@@ -12,6 +12,7 @@ Source: the fork owner's messages in the analysis session of 2026-12-11. These a
 | D6 | Build a GameCube-like efficient CPU/GPU relationship | Interpreted as GPU-driven rendering with resident geometry plus compute culling (plan.md stage 5). The K1's 128 KB L2, local/shared memory and compression do not behave like GameCube eDRAM (findings.md, plan.md). |
 | D7 | Work in the fork `dleer/CubeEvil4-Shield` | Keep K1 paths gated on device detection. Send generic fixes (K1 classification, 4-core worker default, `timestampPeriod`) upstream as small PRs when it makes sense. |
 | D8 | Docs for agents live in `port/docs/shield-k1/` | English, agent-optimized, evidence-tagged. The root `AGENTS.md` points here. |
+| D9 | Build with GitHub Actions | `.github/workflows/android.yml` builds the `core` debug APK and the unstripped core libraries; no local WSL or Android Studio needed. Installing on the tablet still needs `adb` on the owner's PC. |
 
 ## Constraints inherited from upstream (still binding)
 
