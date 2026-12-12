@@ -1026,6 +1026,188 @@ Sprachpaket von rechts nach links, Regeln und Format in `sprachpakete.md` („Ar
   pixelgleich wie vorher. Die Speicherkarten-Frage beim Start bleibt englisch (wie beim Russischen). Nicht
   geprüft: Gerät, Disc 2, Ada/Söldner-Texte, Android-Import der ZIP.
 
+## 1.3.2 (ab 12.12.2026, Branch `update-13x` auf 1.3.1 = 7d56ea76)
+
+versionName 1.3.2, versionCode 146, Releasetext `port/android-decomp/docs/releases/v1.3.2.md`. Unter-Sitzung „Update
+1.3.x“ des Koordinators (Worktree RE4-wt116, WSL `~/re4-wt116`, Läufe in `~/u13x`), nur lokal; RE4-Fixed master per
+Fast-Forward, Push und Tags nur auf Wort des Projektinhabers über den Koordinator. OUYA und Windows unverändert.
+
+- **Zehn Waffen-Erfolge, 30 insgesamt** (Projektinhaber, 12.12.2026: „Basiserfolge wie ‚50 Gegner mit Waffe X
+  getötet‘“; dann „Nimm nur 10 Waffen, dann sind wir auf geraden 30. Wir nehmen: Handgun, Punisher, Red9, Blacktail,
+  Matilda, Killer7, Handcannon, Shotgun, Rifle, TMP. … Das Messer nimm nicht dazu.“; zum Vorschlag „Ja, so bauen“: zwei
+  Spalten, die Namen, roter Kelch für die Handcannon, exakte Zählung mit Patch 0280). Ids 21–30, je 50 Besiegte:
+  Standard Issue/Dienstwaffe (Pistole), Straight Through/Glatter Durchschuss (Punisher), Red Carpet/Roter Teppich
+  (Red9), Black Belt/Schwarzer Gürtel (Blacktail), Three's a Crowd/Dreierpack (Matilda), Lucky Seven/Glückssieben
+  (Killer7), Big Bang/Urknall (Handcannon, rot), Point Blank/Aus nächster Nähe (Schrotflinte), Long Shot/Aus der Ferne
+  (Gewehr), Spray and Pray/Kugelhagel (TMP). Jede Waffe zählt nur für sich (Riot Gun und Striker nicht für die
+  Schrotflinte, halbautomatisches Gewehr nicht fürs Gewehr, Chicago Typewriter nicht für die TMP); Varianten mit
+  derselben Waffennummer zählen mit (Punisher 0x21/0x22 und die freie 0x40 der Medaillen: 1; Killer7 0x2A/0x2B: 6; TMP
+  mit Schaft 0x30–0x33/0x3E: 0xB; Gewehr mit Zielfernrohr 0x2E/0x6B/0x99: 9; `item.cpp wep_info`). Dieselben Regeln wie
+  die anderen Zähler (nur Leon in seiner Geschichte, Cheat-Sperre, markierter Spielstand); neue Zähler beginnen bei 0,
+  Dateien von 1.3.0/1.3.1 lesen sich weiter (fehlende Zähler 0).
+  - **Patch 0280** (`em.cpp`, `pl_wep.cpp`): `cDmgInfo` merkt sich die Art des letzten Treffers (`m_Wep` = die
+    Waffennummer des Spiels), aber nicht, wer schoss; Luis schießt in r11c mit derselben Art 3 wie die Red9
+    (`pl14.cpp` `PlWepHitCheck2(0, …, 3, …)`). Das vierte Byte `m_Padding03` benutzt das Spiel nirgends (gesucht):
+    `cDmgInfo::set` (6 Argumente) löscht es, `PlWepHitCheck2` setzt es auf 0x80 | Waffe, wenn der Spieler übergeben
+    wird (nur Leons Waffen in `src/wep`, `src/wep17`; Luis, Explosionen, Gegner und Räume übergeben 0). Freigabe 0280:
+    in allen Branches und allen Ordnern auf PC und WSL war 0279 die höchste Nummer (12.12.2026 geprüft).
+  - Kern: `achievements_state.h` (kCount 30, 10 Zähler `w_handgun` … `w_tmp`, Ziele, `re4achv::weaponCounter(kind,
+    mark)`: zählt nur, wenn Markierung und Art dieselbe Waffe nennen), `achievements.cpp` (`kill()` zählt die Waffe,
+    Log „mark 0x..“ und „weapon w_…“, Logzeilen „von %d“ mit kCount). Host-Test 55 Prüfungen (vorher 41): jede der
+    zehn mit Markierung, ohne Markierung keine (Luis), fremde Markierung keine, Messer, Striker, Riot Gun,
+    halbautomatisches Gewehr, Chicago Typewriter, Broken Butterfly, Rakete, Mine, Granate keine; 50. Kill schaltet frei;
+    volle Datei passt in den 4096-Byte-Puffer; Datei von 1.3.1 und 1.3.2 lesen.
+  - App: `Achievements` (COUNT 30, Gruppe WEAPONS, 17 Zähler), Liste: Gruppe „Waffen“ zwei nebeneinander
+    (`MenuLayout.Buttons(…, 2, 2)`: Name und Text je bis zwei Zeilen; deutsche Texte bleiben zweispaltig),
+    Rücksetz-Frage mit `%1$d` statt einer festen 20 (alle 11 Sprachen), 21 neue Texte in 11 Sprachen
+    (`check_translations.py`: 792 Texte, alle Sprachen ok). `CoreMenuLayoutTest.achievementsWeaponsInTwoColumns`:
+    11 Sprachen, Schrift 1/1,15/1,3, bei 737/878/960 dp zwei Spalten gleicher Breite, in Reihenfolge, Arabisch von
+    rechts, nichts abgeschnitten, D-Pad quer hin und zurück, hoch und runter, aus der Gruppe darüber in die erste
+    Reihe; bei 600/480/320 dp bleiben es (nach der Schätzung von `Buttons`) ebenfalls zwei Spalten mit mehr Zeilen,
+    nichts abgeschnitten (so schmale Menüs hat kein Querformat-Handy).
+  - PC-Prüfung echter Schüsse (i686, Debug-Disc, r101 Dorf, Leon platziert, `RE4_TEST_WEAPON` mit endloser Munition,
+    Zielhilfe `RE4_TEST_AIM=2`, Zielen/Schießen/Nachladen per `RE4_PAD_FREE_SCRIPT`, Leben gehalten mit
+    `RE4_TEST_LIFE`, `RE4_ACHV_LOG=1`): Pistole 8 Tode (Art 0x02, Markierung 0x82, alle für w_handgun; mit Startstand
+    45 „Standard Issue“ beim 50.), Punisher 7 (0x01/0x81), Red9 12 (0x03/0x83), Blacktail 11 (0x04/0x84), Matilda 8
+    (0x11/0x91), Killer7 als Variante 0x2B 15 (0x06/0x86), Handcannon 14 (0x0F/0x8F; mit Startstand 47 „Big Bang“),
+    Schrotflinte 12 (0x07/0x87), TMP 6 (0x0B/0x8B); Riot Gun 17 (0x21/0xA1) und Striker 16 (0x08/0x88) zählen für
+    keine Waffe. Jeder Tod zählt weiter für „Hunting Season“. Hinweis zu 1.3.0: dort stehen „Pistole 0x01,
+    Schrotflinte 0x03“; das waren Testarten von `RE4_TEST_EM_KILL_KIND`, echte Schüsse tragen die Waffennummer (Pistole
+    2, Schrotflinte 7).
+  - Gewehr (Zielfernrohr ohne Zielhilfe; Leon die ganze Zeit im Visier, alle 50 Bilder ein Schuss, vier
+    Blickrichtungen): 18 Tode (0x09/0x89, w_rifle), davon 4 mit Typ 1 (0x6B, mit angebautem Zielfernrohr). Mit
+    `RE4_TEST_STUN` geht es nicht: dessen Nahkampf-Hinweis nimmt das A.
+  - Luis in r11c (Hütte, Belagerung mit `RE4_TEST_AT_EXEC=free+30:3` gestartet, Leon mit der Red9): 26 Tode, 14 von
+    Leon (0x03/0x83, w_red9), 11 von Luis (0x03/0x00: für „Hunting Season“ ja, für keine Waffe), ein Tritt (0x14,
+    keine Waffe); ohne Leons Schüsse 4 Tode durch Luis, keiner für die Red9.
+  - Gerät ungeprüft. Kern-Build nötig. Nächster freier Patch 0281. OUYA: Kernteil passt unverändert (Übergabe im
+    Notizordner des Koordinators, `achievements-ouya-port.md` Abschnitt 7, `achievements-weapons-ouya.diff`).
+  - Bilder (nur lokal, enthalten Spielgrafik): `builds\update-1.3.x\1.3.2` (`menu`: Haupt- und Erfolgsseite de/en,
+    900 dp und 737 dp; `overlay`: Einblendungen „Dienstwaffe“/„Standard Issue“ 16:9 und „Urknall“/„Big Bang“ mit rotem
+    Kelch 20:9), erzeugt von `AchievementsTest.weaponsAsPictures` (`RE4_ACHV_WEAPON_SHOTS`) und `overlayAsPictures`.
+
+## 1.3.1 (ab 11.12.2026, Branch `workthread-131` auf 1.3.0 = dd6efc3a)
+
+versionName 1.3.1, versionCode 145, Releasetext `port/android-decomp/docs/releases/v1.3.1.md`. 1.3.0 ist veröffentlicht
+(Tag 1.3.0 = origin/master = dd6efc3a, vom Projektinhaber gesetzt). Arbeitsthread wie 1.3.0 (Worktree RE4-wt116, WSL
+`~/re4-wt116`, Tests `~/p131`), nur lokal; RE4-Fixed master per Fast-Forward, Push und Tags nur auf Wort des
+Projektinhabers über den Koordinator. Die OUYA hat die Bloom-Änderungen von 1.3.0 nie bekommen (nicht betroffen);
+Windows weiter angehalten.
+
+- **Bloom wieder wie in 1.2.10** (Projektinhaber, 11.12.2026, mit einem Bild einer blauen Feuerschale im Tunnel: „Die
+  Überarbeitung des Bloom-Effekts hat leider viele Fehler mitgebracht. Es ist alle Überbelichtet und Flackert beim
+  Bewegen. Baue es bitte wieder aus und um, auf die Version von davor die funktioniert hat.“). Beide Bloom-Commits von
+  1.3.0 sind ausgebaut: 9b3caa57 (der Schein durch die Umkehrung der Helligkeitskurve: `xfbBrightness`, `glow.y` in
+  `kBloomAddFs`, samt dem Newton-Schritt, den e47e55d3 für den Mittelweg dazugab) und 45d80f59 (Dämpfung auf dem Licht
+  selbst über das Alpha von `kBloomPickFs`/`kBloomBlurFs`, `BloomLook::step`/`curve`/`damp`/`dampPower`/`SpreadOf`,
+  breiter Schein 1,6 / 2,2 statt 0,7 / 0,9, Kern 0,8 / 1,0 statt 1,0 / 1,2). Kein `git revert`: die Commits teilen sich
+  `gx_core.cpp/h`, `gx_fixed_shaders.h` und `test_gx_gl.cpp` mit der Helligkeitskurve und Blood Mist, darum von Hand
+  zurückgebaut; `gx_gl.cpp` und `gx_vk.cpp` sind wieder genau 81cf3f91. Gegen 81cf3f91 bleiben in den Renderer-Dateien
+  nur Blood Mist und der Helligkeits-Mittelweg (`kCopyFs` `bright()`, unverändert). `test_gx_gl.cpp`: die Prüfung
+  „der Schein bei +50 / −30 so stark wie bei 64“ (9b3caa57, e47e55d3) entfällt; Kopierfilter- und Blood-Mist-Prüfungen
+  bleiben.
+- **Geprüft (PC):** `gx_chunk_render` von 81cf3f91, dd6efc3a und 1.3.1, je GLES und Vulkan, auf walk201a und r201
+  (die Feuerschalen der Halle), walk111a (Wandfackel) und r204 (Kerzenleuchter), Bloom Leicht und Stark bei
+  Spiel-Helligkeit Mitte (Summe 64), −30 (34) und +50 (114): Bloom an bei 64 und bei 34 **0 Pixel** anders als 1.2.10
+  (GLES und Vulkan, alle vier Szenen; bei −30 ist auch die Kurve die von 1.2.10); Bloom aus bei 64, 34 und 114 **0 Pixel**
+  anders als 1.3.0. Bei +50 legt der Bloom in dunkler Umgebung 60–64 % mehr Schein auf als in der Mitte (1.2.10 auf
+  seiner Kurve 44–50 %; 1.3.0 −6 %): der Mittelweg hellt die dunklen Teile und den Schein mit ihnen etwas stärker auf;
+  bei −30 40 % weniger, genau wie 1.2.10.
+- **Woher Überbelichtung und Flackern kamen** (am PC nachgestellt, das Gerät des Projektinhabers nicht; seine blaue
+  Feuerschale des Händlers war in keiner Aufnahme, darum r201: Leon geht 48 Bilder auf die Feuerschalen zu (`w201`)
+  und dreht sich (`t201`), Bloom Stark bei Mitte, 1.2.10 / 1.3.0 / 1.3.1 und 1.3.0 mit je einer seiner Änderungen
+  zurückgenommen über `RE4_GX_BLOOM_LOOK`). Überbelichtung: der stärkere, breitere Schein aus 45d80f59 (Stärke 0,9 →
+  2,2 bzw. 0,7 → 1,6): über das ganze Bild 72–74 % mehr Schein als 1.2.10, an der Schale 55 % mehr (25 statt 16
+  Graustufen), ein grauweißer Schleier über Säulen und Wand (`brazier-closeup-strong-GLES.png`). Flackern: die
+  Gesamtmenge des Scheins pulsiert in allen Fassungen gleich (das ist das Flackern der Flamme selbst, 9,4 / 9,5 %
+  gehend, 13,1 / 13,6 % drehend); an der Schale ändert sich der Schein von Bild zu Bild in 1.3.0 aber um 10 % (gehend)
+  bzw. 20 % (drehend) mehr Graustufen als in 1.2.10, und das kommt von der Stärke: 1.3.0 ohne Dämpfung oder mit alter
+  Breite ändert sich genauso viel oder mehr, nur die Dämpfung (alte Stärke) weniger als 1.2.10. Die Flamme treibt also
+  einen 2,4-mal so starken, breiteren Schein, und die Wand um jedes Feuer pulsiert sichtbar mit. Dazu, kleiner: die
+  Dämpfung schneidet den Schein an den Kanten der groben Bloom-Texel ab (eckige Ränder in der Nahaufnahme), gehend
+  etwas mehr Unruhe Pixel für Pixel an der Flamme. Die Umkehrung aus 9b3caa57 wirkt bei Mitte gar nicht und ist von
+  Bild zu Bild gleich: nicht die Ursache. Einen harten Ein-Aus-Fehler gibt es am PC nicht; Streifen aus 8 bzw. 12
+  Bildern in Folge (`flicker-walk201-…`, `flicker-turn201-…`: aus, 1.2.10, 1.3.0, 1.3.1).
+- **Bilder und weitere Prüfungen:** `builds\workthread-1.3.1\bloom` (`compare-<Szene>-<Stufe>-<GLES|Vulkan>.png`: 1.2.10 | 1.3.0 | 1.3.1, oben
+  Mitte, unten +50). `gx_gl_check` (Vulkan-Build: GL und Vulkan) 0 Fehler; NDK-Syntaxprüfung beider ABIs
+  (gx_core, gx_gl, gx_vk, gx_renderer, gx_gl_shader, core_mode) ohne Fehler; Gradle `testCoreDebugUnitTest` 295 Tests
+  0 Fehler, `lintCoreDebug` 0 Fehler, `check_translations` 11 Sprachen in Ordnung. Kein Kern-Build
+  nötig: nur die Renderer der App (`port/android-decomp/app/src/main/cpp`), nichts in `port/whole`. Gerät ungeprüft.
+- **Halos ruhiger, CRT ohne größeres Blenden, Halos kleiner Lampen schwächer** (Entscheidungen des Projektinhabers
+  vom 11.12.2026 über den Koordinator nach seinem Bericht zur blauen Fackel des Händlers in r331, die mit Bloom Leicht
+  und Stark flackerte, in 1.2.10 genauso: F1 in der überarbeiteten Form (a)–(d), F2, F4 „Ja, schwächer“; F3 nicht).
+  Alles nur mit „Halos + lens flares“ (`flareHalos`); „Lens flares“ allein und Halos aus laufen wie in 1.3.1, die
+  Standardwerte bleiben. Ursache des Flackerns: die Fackel besteht aus zwei Flammenbildern (zusammen 79 GameCube-Pixel
+  hoch), die als zwei Lichter 26 Pixel auseinander abwechselnd verloren gingen; bei jedem Wechsel blendete ein Halo
+  aus, der neue ein, und der Bloom schien dazwischen durch. `FlareTrack` (gx_core.cpp):
+  - (a) Einzelbilder (Quellen aus einem Zeichenauftrag), die sich um mehr als 8 Pixel überlappen und zusammen höchstens
+    96 Pixel groß sind, sind ein Licht (zweiter Durchgang nach dem bisherigen Zusammenfassen). Der Kern einer Lampe aus
+    mehreren Schichten (Mast- und Wandlampe r331: 11–14 Zeichenaufträge) wird nie mit seinem Schein vereint und behält
+    seinen Halo (ein erster Versuch ohne diese Grenze nahm Mast- und Wandlampe den Halo). Ein Bild, das im anderen liegt
+    (Abstand der Mitten unter 0,35 der Größe, wie beim späteren Aussortieren), wird nicht angefügt: der Schein der
+    Mastlampe r331 sind etwa 17 von oben wachsende Bilder; zusammengefasst rückte das Licht 3 Pixel zum hellen Kern
+    (Halo anderthalbmal so stark), und der gewachsene Schein schluckte den Kern samt Halo. Das dritte Bild der Fackel
+    über beiden Flammen fällt genauso heraus; welche Flamme auch fehlt, das Licht bleibt an seinem Platz. Ein
+    Flammenbild innerhalb von 1,6 Radien eines in diesem Bild schon vergebenen Lichts gehört zu diesem (die Fackel von
+    der Seite; der untere Teil der Händlerfackel, ab und zu als eigenes Licht mit 2–3 Zeichenaufträgen einen Radius
+    unter ihr gezeichnet, nahm als eigener Platz der Fackel ihr Licht ab, sobald die Flamme kleiner wurde: Halo zehn
+    Bilder lang halb so hell). Der Kern einer Lampe liegt 1,8 Radien und mehr von ihrem Schein entfernt (Mast- und
+    Wandlampe r331) und behält seinen Halo. Ein Platz, der seit mehr als zwei Bildern fehlt oder erst seit weniger als
+    vier Bildern gesehen wird, zählt bei der Zuordnung einen Radius weiter weg (ein springendes Licht bleibt in seinem
+    eigenen Platz, statt einen alten oder jungen nebenan neu einzublenden).
+  - (b) Ein Licht, das ein oder zwei Bilder fehlt, behält seinen Halo: Platzzustand 5 in `kFlareVisFs` (Helligkeit
+    gehalten, solange die Stelle hell bleibt), es zählt weiter für die Geister und hält den Bloom zurück.
+  - (c) Der Stern bleibt stehen, solange das Licht innerhalb von 0,4 Radien bleibt; ein Sprung darüber hinaus nimmt ihn
+    nur bis an den Rand dieser Zone mit (nie mehr als 0,4 Radien hinter dem Licht). Bewegt sich das Licht zweimal
+    hintereinander deutlich (je mindestens ¼ Radius, innerhalb von 45° dieselbe Richtung: die Kamera dreht), springt der
+    Stern direkt hin. Gemessen wird dafür die Bewegung des Lichts selbst, nicht der Abstand zum Stern: zuckte die Flamme
+    zweimal nach oben, nahm die erste Fassung den Stern mit (r331 von der Seite). Weil der Stern so bis 0,4 Radien
+    neben der Mitte des Lichts stehen kann, misst `kFlareVisFs` die Helligkeit des Lichtkerns an der Mitte des Lichts
+    selbst (neue Uniform `light[32]`, ohne Halos der Platz wie bisher), nicht unter dem Stern: beim Gehen auf die
+    Feuerschalen in r201 saß der Stern sonst auf der Schale, die Halos waren 71 % statt 30 % schwächer.
+  - (d) Die Bloom-Zurückhaltung an den Halos (`BloomHalos`, `kBloomPickFs` `halo[].w`) folgt „es leuchtet“ jedes Bild
+    halb (`FlareSlot::mask`: 1 → 0,5 → 0,25 …, über zwei bis drei Bilder statt eines). Dazu zwei Fehler, die schon 1.3.1
+    hatte: der Bloom eines Bildes lief vor der Erfassung der Lichter desselben Bildes und hielt sich darum an die Lichter
+    des vorigen (mit Halos werden die Lichter jetzt vor dem Bloom erfasst, `flareTracked`); und ein neues Licht hielt den
+    Bloom erst nach vier Bildern zurück, auch mitten im Halo eines anderen (der untere Teil der Fackelflamme, ab und zu
+    als eigenes Licht gezeichnet: bis 50 Graustufen Bloom für ein Bild neben der Flamme). Ein neues Licht im Halo eines
+    leuchtenden hält ihn jetzt sofort mit zurück. Zurückgehalten wird um die Mitte zwischen Stern und Licht, um den
+    halben Abstand weiter (um den Stern allein bekam der Scheinwerfer in r332, dessen Halo verdeckt ist, auf einer Seite
+    mehr Bloom; um das Licht allein schien der Bloom am Ende einer zuckenden Flamme durch).
+  - F4: der Halo-Schein kleiner Lampen (Kerzen, Fackeln, Wand- und Mastlampen) hat 70 % der bisherigen Stärke
+    (`crowd` höchstens 0,7); große Lampen (die bestehende 40-%-Regel ab einer Box von 60 Pixeln) bleiben, wie sie sind:
+    bis 60 Pixel 70 %, zwischen 60 und 90 Pixeln gleitend auf 100 %, ab 90 Pixeln wie vorher; die Größe wird geglättet
+    verfolgt, darum kein Sprung beim Herangehen. Die Ringe (Geister) bleiben unverändert. Der Scheinwerfer in r332 zeigt
+    seinen Halo ohnehin nicht (verdeckt): dort ändert sich nichts.
+  - F2: `kCrtFs` nimmt die Verstärkung der CRT-Zeilen (`beam.z`, 1,18 / 1,42) an sehr hellen Stellen gleitend zurück
+    (Helligkeit 0,5 → 0,9 auf 1): helle Lampen blenden mit CRT nicht mehr größer, der Rest des Bildes bleibt.
+- **Geprüft (PC, GLES/Mesa und Vulkan/lavapipe, `gx_chunk_render` 332f84fe gegen neu, Aufnahmen in `~/p131b/rec`):**
+  - Halos aus, „Lens flares“ allein und CRT aus: byte-gleich zu 332f84fe, je 48 von 48 Bildern für aus, f1, b1, b2,
+    b2f1 und FXAA+b1f1 in r331 (zwei Aufnahmen), r332 und r201, GLES und Vulkan (48 Vergleiche).
+  - Fackel des Händlers r331, Halos + lens flares (vorher → neu): Änderung je Bild im Mittel 1,00 → 0,51, mit Bloom
+    Stark 1,14 → 0,62; lange Reihe (144 Bilder) Sprünge über 1,5 Graustufen 5 → 0 (größter Schritt 1,8 → 0,1), mit
+    Bloom Stark 6 → 0 (11,2 → 0,6).
+  - Fackel am rechten Rand (r331 still, Bloom Stark + Halos, das „33“-Maß der ruhigen Pixel neben der Flamme):
+    größter Sprung 33 → 11, Mittel 0,13 → 0,06; GLES und Vulkan gleich. Nur Halos: 33 → 7 (… > 15 Graustufen: 4 → 0).
+  - Mitlaufen beim Drehen (slowmerch, 150 Bilder): Stern höchstens 0,42 Radien neben dem Licht (95 % ≤ 0,36; 0,42 aus
+    Rundung: Radius 18, Zone 7,2 Pixel; zweite Drehreihe 0,39), 1.3.1: 0,04.
+  - F4, hinzugefügtes Licht (Halos + lens flares, vorher → neu): Mastlampe 10,3 → 8,3 (Weißfläche +436 → +332),
+    Wandlampe 3,7 → 2,1, blaue Fackel 3,6 → 3,0, Fackel am Rand 2,9 → 2,0, Feuerschalen r201 beim Gehen 1,4 → 0,9 (kein
+    Sprung); Ringe unverändert. Scheinwerfer r332 mit Bloom Stark + Halos: Weißfläche +220 → +212 (Halo dort verdeckt).
+  - F2 CRT Leicht am Scheinwerfer r332: Weißfläche +55 % → +29 % (Vulkan +56 % → +29 %), Pixel geändert 3,7 %, davon
+    unter Helligkeit 180 nur 0,4 %; Feuerschale r201 ×2,4 → ×1,8.
+  - `gx_gl_check` (GLES und Vulkan): 0 Fehler; NDK-Syntaxprüfung (gx_core, gx_gl, gx_vk, gx_renderer, gx_gl_shader,
+    core_mode; armeabi-v7a und arm64-v8a): 0 Fehler, 0 Warnungen; Gradle `testCoreDebugUnitTest` 295 Tests 0 Fehler,
+    `lintCoreDebug` 0 Fehler. Kein Kern-Build nötig (nur die Renderer der App). Nicht auf einem Gerät geprüft.
+  - Bilder: `builds\workthread-1.3.1\lights\final\` (README daneben).
+- **OUYA:** nichts geändert (Wunsch des Projektinhabers). Ein Nachbau bräuchte dieselben Stellen; in RE4-OUYA
+  (fb1ced10) ist `gx_gl.cpp` byte-gleich zu 332f84fe, in den anderen Dateien unterscheiden sich Licht-, Bloom- und
+  CRT-Teile nur in Kommentaren, der Diff lässt sich dort übertragen: `gx_core.h` `FlareSlot` (neu `dragX/dragY`,
+  `mask`, `lightX/lightY`) und `flareTracked`; `gx_core.cpp` `FlareTrack` (Zusammenfassen, Zuordnung, Stern, Halten,
+  Maske, F4 `crowd`), `BloomHalos` und die Reihenfolge Bloom/Lichter in der Zeichenschleife (`bloomAfter`);
+  `gx_fixed_shaders.h` `kFlareVisFs` (Zustand 5, Kern an der Mitte des Lichts), `kBloomPickFs` (`halo[].w`), `kCrtFs`
+  (F2); `gx_gl.cpp` und `gx_vk.cpp` je der Platzzustand und die neue Uniform `light` für `kFlareVisFs`.
+
 ## 1.3.0 (ab 11.12.2026, Branch `workthread-1211` auf 1.2.10 = 81cf3f91, ab 382a8a41 Branch `workthread-130`)
 
 versionName 1.3.0, versionCode 144, Releasetext `port/android-decomp/docs/releases/v1.3.0.md`. Bis zur Entscheidung des
