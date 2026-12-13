@@ -59,6 +59,13 @@ endif()
 # effects, a few runtime functions; armhf (VFPv3) and x86 have none, so the 32/64-bit compare
 # on the PC could not see it (19.10.2026). whole_build.sh counts them in the aarch64 build.
 add_compile_options(-ffp-contract=off)
+# Shield Tablet fork: the Tegra K1 has VFPv4, so the explicit fmaf of the paired-single replacements (patches 0020,
+# 0021) is one instruction instead of bionic's software version (7 % of the game thread in a profile,
+# port/docs/shield-k1/findings.md). Same results; a*b+c stays unfused (the line above). The armeabi-v7a build then
+# no longer runs on processors without VFPv4 (Cortex-A8, A9).
+if(ANDROID AND ANDROID_ABI STREQUAL "armeabi-v7a")
+    add_compile_options(-mfpu=neon-vfpv4)
+endif()
 # Profile-guided optimisation (1.1.0, measured first: port/docs/pgo.md). RE4_PGO=generate: an instrumented build
 # (clang -fprofile-instr-generate; LLVM_PROFILE_FILE names the raw profiles, one per module); RE4_PGO=<file>: the
 # merged .profdata used (-fprofile-instr-use; functions the profile does not know or that changed are built as without).
