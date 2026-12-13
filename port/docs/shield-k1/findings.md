@@ -54,3 +54,25 @@ About 1.5-2.5x on the worst views, best case about 3x, if causes 1-6 are all add
 ## 6. Why a GameCube-class budget is not met (`nightjar`, `estimate`)
 
 Nightjar measured about 49 Mcycles (game thread) + 74 Mcycles (render thread) per frame, against a GameCube-equivalent budget of about 16 Mcycles. The GameCube's graphics chip did geometry transform, lighting, texture environment and rasterization in fixed-function hardware; the port must reproduce all of that on CPU plus GL. The K1's GPU is more capable than the GameCube's, but the work between "game wrote a command" and "GL draw issued" has no hardware help.
+
+## 7. First tablet measurements (`measured-K1`, 2026-12-12, app 1.3.2, built by GitHub Actions)
+
+The app's own benchmark (r11b, lake dock, rotating view, GLES), one run each. Game pictures a second:
+
+| Scale | Ring off, first run (~1.7 GHz) | Ring on (~2.2 GHz) | Ring off, control (~2.2 GHz) |
+|---|---|---|---|
+| 4x | 9.9 | 9.9 | 9.9 |
+| 3x | 16.5 | 16.4 | 16.8 |
+| 2.5x | 17.4 | 23.4 | 21.8 |
+| 2x | 20.2 | 29.4 (stable) | 24.6 |
+| 1.5x | 23.2 | not run | 29.2 (stable) |
+| 1x | 19.8 | not run | not run |
+
+- About 750 draws a frame. Render thread CPU: 26-28 ms ring on, 30-42 ms ring off. Vertex upload: 6-7 ms on, 15-21 ms off at 2x-3x. This was the largest single render-thread cost, so section 4's "candidate small win" understated it.
+- At 3x and above the GPU is the limit (54-96 ms a frame).
+- At 2x with the ring on: GPU 27 ms, game thread 29 ms of CPU (budget 33.4 ms).
+- CPU clock: the first run sat at 1734 MHz for most of it, the later runs at 2091-2218 MHz. Cause unknown (charging state and temperature were not recorded). Compare runs only at matching clocks.
+- The benchmark's result for the K1 came out as the Low profile, so cause 10 in section 2 (profile too strong) did not happen.
+- Core mode: in the app's process. One vertex helper thread.
+- **Not covered:** the benchmark averages a rotating view. The owner reports that some view directions run much slower in play. Those have not been measured; measure them before judging 30 fps reached.
+- Visual correctness with the ring on has not been confirmed by the owner.

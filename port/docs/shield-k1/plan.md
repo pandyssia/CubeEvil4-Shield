@@ -63,4 +63,4 @@ Game logic is locked at 30 Hz, so 60 fps means interpolated frames (existing 60 
 
 | Stage | Change | Scene | Before | After | Date | Commit |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| 1 | Vertex ring on by default (`CoreMenu.vertexRing`, gated on `Build.DEVICE` = `shieldtablet`) | r11b benchmark, 2x | 24.6 fps (ring off) | 29.4 fps (ring on) | 2026-12-12 | `fcd0df86` |
