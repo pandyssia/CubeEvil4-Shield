@@ -98,3 +98,16 @@ Same r100 view (about 145k vertices), 2x, vertex ring on, one 40 s sample each, 
 About 3.5 ms more headroom on the game thread. Not tested: long play, heat, other rooms. The tablet was at 2.1-2.2 GHz; battery 36-38 C in both.
 
 Two helpers are now the default on the Shield Tablet (`CoreActivity`, `Build.DEVICE` "shieldtablet").
+
+## 10. Reuse of converted vertices, first measurement (`measured-K1`, 2026-12-12, `54c9779b`)
+
+Slow r100 view, 2 helpers. `RE4_GX_REUSE=2` (check) over a walk in the first area: 0 lists differed. `RE4_GX_REUSE=1`, user saw no glitches.
+
+| | Reuse off (section 9) | Reuse on |
+|---|---|---|
+| List vertices replayed | - | 132k of 145k (91 %) |
+| Vertex batches per chunk (all threads) | 19.6-19.8 ms | 7.8 ms |
+| Game thread CPU per chunk | 24.7 ms | **28.8 ms (worse)** |
+| Game thread idle per chunk | 6.8 ms | 2.6 ms |
+
+The check costs the game thread more than it saves there: it hashes about 2.6 MB per picture (list bytes and array parts) on that thread. Stays off by default. Next idea: do the check on the helper threads, or a much faster (NEON) hash. Single samples; views match only roughly.
