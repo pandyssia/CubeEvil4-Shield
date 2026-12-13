@@ -1,9 +1,9 @@
 # Shield Tablet (Tegra K1) performance effort: index
 
 **Audience:** AI agents (and humans) working on this fork. Read this file first, then only the files your task needs.
-**Fork:** `dleer/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
+**Fork:** `pandyssia/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
 **Goal:** make CubeEvil4 run well on the NVIDIA Shield Tablet (Tegra K1, 32-bit ARM, Android 7.0). Today it runs 10-60 fps in the first area depending on view direction and cannot hold 100% game speed (user observation, one tablet).
-**Status:** analysis and planning only. No code has been changed for the K1 yet. No K1 profile exists. Every cause below is **reasoned from code and docs**, not measured on the tablet.
+**Status (2026-12-12):** four changes are in and measured on the tablet (findings.md sections 7-15, plan.md "Results"). Older sections that are tagged `code-read` or `estimate` are the analysis from before any measurement; where they disagree with a `measured-K1` section, the measurement wins. Work is on branch `shield-k1-docs`; `master` does not have it yet.
 
 ## Files
 
@@ -39,10 +39,11 @@
 | `estimate` | Reasoned arithmetic or heuristic |
 | `unverified` | Needs a measurement on the K1 before anyone relies on it |
 
-## Open items (as of 2026-12-11)
+## Open items (as of 2026-12-12)
 
-1. Capture a simpleperf + frame-time profile on the Shield (see profiling.md). Nothing else is trustworthy until this exists.
-2. Confirm whether the Shield uses the in-process 32-bit core or the fallback core process (log line: "MEM1 is taken in the app's process (by ...)").
-3. Decide the first implementation step (plan.md, stage 0 or 1).
-4. License check of upstream before publishing builds from the fork.
-5. Decide whether to add a Shield pointer to the root `CLAUDE.md` (a rule change, so ask the owner first). The root `AGENTS.md` added with these docs already points here.
+1. Measure busy scenes (village, fights) and a session of 30 minutes or more (heat, clocks). Every number so far is from quiet views.
+2. Ask the owner whether the slowdown of game speed is still felt.
+3. Next candidate on the game thread: the command feed and decode (`re4gx::drain`, `feed`, the FIFO vector insert, `re4_gx_put_*`), at least 14 % of the thread (findings.md section 12).
+4. Smaller candidates: the helpers' spin wait (`unverified`), the Tegra GL driver's share of the render thread.
+5. License check of upstream (the app's name among other terms) before publishing builds from the fork.
+6. Merging `shield-k1-docs` into `master` needs the owner's OK.

@@ -13,13 +13,24 @@ own images of both discs of your own copy.
 **Goal:** a steady 30 fps on the Shield Tablet, which also means full game speed (the game logic
 runs at 30 Hz).
 
-**Status:** early. No performance changes have been made to the code yet, and nothing from this fork
-has been measured or tested on the tablet.
+**Status (2026-12-12):** in progress, tested on one tablet. In a slow view of the first area the game
+now holds 30 pictures a second, and the game thread needs about 22 of its 33 ms. Busy scenes, fights and
+long sessions have not been measured yet.
 
-So far this fork adds:
+What this fork changes:
 
-- analysis and a staged plan for the Tegra K1: [port/docs/shield-k1/](port/docs/shield-k1/README.md)
-- an APK build on GitHub Actions: [.github/workflows/android.yml](.github/workflows/android.yml)
+| Change | Effect on the tablet |
+|---|---|
+| Vertex ring on by default | the app's benchmark at 2x went from 24.6 to 29.4 pictures a second |
+| Fixed a sound thread that ran in a busy loop on 32-bit Android 7 | freed almost a whole core |
+| Two vertex helper threads instead of one | about 3.5 ms a picture off the game thread |
+| 32-bit core built for VFPv4 | about 1.5 ms a picture off the game's model work |
+
+The 32-bit build therefore **needs a processor with VFPv4** (Cortex-A7, A15 or newer). It no longer runs on
+Cortex-A8 or A9 devices.
+
+Also added: an APK build on GitHub Actions ([.github/workflows/android.yml](.github/workflows/android.yml))
+and notes with all measurements in [port/docs/shield-k1/](port/docs/shield-k1/README.md).
 
 ## Building
 

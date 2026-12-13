@@ -3,6 +3,25 @@
 Diese Datei ist das Gedächtnis zwischen den Sitzungen. Jede Sitzung liest sie
 zuerst und aktualisiert sie am Ende (siehe `CLAUDE.md`).
 
+## Shield-Tablet-Fork: Änderungen am Port (Stand 12.12.2026, Branch `shield-k1-docs`)
+
+Fork `pandyssia/CubeEvil4-Shield` für das NVIDIA Shield Tablet (Tegra K1, 32 bit, Android 7.0). Messwerte und
+Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/` sind unverändert.
+
+- **Neue Bau-Regel:** `port/whole/CMakeLists.txt` baut den `armeabi-v7a`-Kern mit `-mfpu=neon-vfpv4`, damit die
+  `fmaf`-Aufrufe der Patches 0020/0021 in Hardware laufen (`-ffp-contract=off` bleibt). Dieser Build läuft nicht
+  mehr auf Cortex-A8/A9.
+- **Android 7 (API < 26):** `CoreAudio` setzt eine Positions-Benachrichtigung, sonst dreht der Ton-Thread der
+  32-bit-App in einer Endlosschleife (etwa ein ganzer Kern).
+- **Shield Tablet (`Build.DEVICE` = `shieldtablet`):** Vertex-Ring und zwei Vertex-Hilfsthreads als Voreinstellung.
+- **Testschalter `RE4_GX_REUSE`** (`gx_decode.cpp`; 1 = umgewandelte Display-Listen wiederverwenden, 2 = prüfen):
+  aus, weil ohne Gewinn.
+- **Protokollzeile „GX vertex ring: … copied in …“** (`gx_gl.cpp`): Größe und Dauer der Ring-Kopie alle 600 Bilder.
+- **APK-Bau mit GitHub Actions:** `.github/workflows/android.yml`.
+
+Getestet auf einem Shield Tablet in ruhigen Ansichten von r100 und im Benchmark der App (r11b). Nicht getestet:
+belebte Szenen, lange Spielzeit, andere Geräte.
+
 ## Version 1.1.0 (in Arbeit, Branch `workthread`, Basis b37a9cf4 = Release 1.0.0, Tag 1.0.0; versionCode 124)
 
 Der Feature-Freeze ist mit 1.0.0 vorbei: neue Wünsche kommen in 1.1.0. Alles bis zum Release 1.1.0 geht in den

@@ -1,6 +1,6 @@
 # Plan: K1 performance work
 
-Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.md](decisions.md). Status: **nothing implemented yet**; ordering below is a proposal. The user's stated direction: get culling in place, build a GameCube-like efficient CPU/GPU relationship, drop Vulkan and extras on the K1.
+Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.md](decisions.md). Status (2026-12-12): parts of stages 0, 1, 2 and 4 are done, see "Results" at the end; the rest is still a proposal. The user's stated direction: get culling in place, build a GameCube-like efficient CPU/GPU relationship, drop Vulkan and extras on the K1.
 
 ## Ground rules
 
@@ -64,3 +64,8 @@ Game logic is locked at 30 Hz, so 60 fps means interpolated frames (existing 60 
 | Stage | Change | Scene | Before | After | Date | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Vertex ring on by default (`CoreMenu.vertexRing`, gated on `Build.DEVICE` = `shieldtablet`) | r11b benchmark, 2x | 24.6 fps (ring off) | 29.4 fps (ring on) | 2026-12-12 | `fcd0df86` |
+| 0 | Sound thread busy loop on 32-bit Android 7 fixed (`CoreAudio.track`) | r100 | `AudioTrack` thread about 95 % of a core | 0.1 % | 2026-12-12 | `54bdbb24` |
+| 1 | Two vertex helpers by default (`CoreActivity`) | r100, 145k vertices, 2x | game thread 28.3 ms | 24.7 ms | 2026-12-12 | `e2586769` |
+| 4 | Reuse of converted vertices (`RE4_GX_REUSE=1`) | r100, 153k vertices | about 26 ms (scaled from 24.7 ms) | 27.2 ms, no gain, left off | 2026-12-12 | `57e77a51` |
+| 1 | 32-bit core built for VFPv4, so `fmaf` is in hardware | r100, lighter view | game "models" 3.0-3.1 ms | 1.4 ms | 2026-12-12 | `24c9d505` |
+| 2 | Ring mapped without the coherent bit | r100 | copy 4.4 ms for 5.0 MB | 4.6 ms for 5.3 MB, no gain, removed | 2026-12-12 | `08004d82` |

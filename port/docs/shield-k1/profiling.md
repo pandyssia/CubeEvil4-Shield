@@ -1,6 +1,18 @@
 # Profiling on the Shield Tablet
 
-No K1 profile exists yet. This file says what to capture and how. The existing tooling targets a Windows PC plus a Retroid over ADB (`port/scripts/test-core-app.ps1`, key `P` = simpleperf profile; `port/tools/android_profile.py` summarizes the result). It has **not** been run against a Shield; expect to adapt device selection (`adb -s <serial>`) and the ADB lock (`port/docs/adb-coordination.md`).
+The first K1 profiles were taken on 2026-12-12 (findings.md sections 12, 13). What worked is under "Recipe that works on the Shield"; the parts below it describe the upstream tooling, which was not used.
+
+## Recipe that works on the Shield
+
+From the owner's PC with `adb`, game running at the spot to measure.
+
+- Test switches: `am force-stop com.ast.cubeevil4`, then `am start -n com.ast.cubeevil4/com.ast.re4decomp.MainActivity --es coreSettings 'NAME=1'`. They last until the app is closed. Useful: `RE4_GX_THREADS`, `RE4_GX_REUSE` (0 off, 1 on, 2 check).
+- Log: `/sdcard/Android/data/com.ast.cubeevil4/files/logs/core-log.txt`; every 600 pictures it gives the game thread's time, the render thread's split and the ring copy.
+- Thread load: read `/proc/<pid>/task/*/stat` twice, 40 s apart.
+- Profiler: the 32-bit ARM `simpleperf` from AOSP, copied to `/data/local/tmp`, then into the app's folder with `run-as com.ast.cubeevil4 cp`. First `adb shell setprop security.perf_harden 0` (lasts until reboot).
+- Record with `-e cpu-clock -f 2000` for 30 s; DWARF call chains do not work on this device. Report: `run-as com.ast.cubeevil4 ./simpleperf report -i perf.data --tids <tid> --sort dso,symbol`.
+- Function names need the unstripped libraries of the same build (artifact `symbols-<commit>`, kept 14 days).
+- Afterwards: delete both copies of `simpleperf` and `perf.data`, and set `security.perf_harden` back to 1.
 
 ## What to capture (Stage 0 of plan.md)
 

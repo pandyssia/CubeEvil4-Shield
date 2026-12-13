@@ -14,6 +14,8 @@ Evidence tags are defined in [README.md](README.md). Paths are relative to the r
 
 ## 2. Ranked causes (all `code-read`/`estimate` unless stated)
 
+Written before any tablet measurement. Since then: cause 1 was tried and gave no gain (sections 10, 11); cause 4 is changed to 2 helpers (section 9); the `fmaf` part of cause 6 is done (section 15); cause 10 did not happen (section 7). Found by measuring and not listed here: the AudioTrack busy loop (section 8) and the ring upload (section 7).
+
 | # | Cause | Evidence and location |
 |---|---|---|
 | 1 | **Every frame is re-decoded from scratch.** About 135,000 vertices per frame in busy scenes, mostly identical to the previous frame. No cross-frame cache. | `measured-other`: r10f game thread 28-30 ms with 19-21 ms drawing and 135k vertices on 3 helpers (`docs/whole-program-status.md`). `code-read`: no cache in `gx_decode.cpp`. Nightjar built one (nightjar-notes.md). |
@@ -139,7 +141,7 @@ Game thread, about 26 ms per picture (1 % is about 0.26 ms): `libre4_platform.so
 ## 14. Vertex copy and format (`code-read`, 2026-12-12)
 
 - The float vertex layout is read by offset in several places of `gx_core.cpp` (merging, figure shadows, uv lookups) and by both backends' attribute setup. Positions and texture coordinates need floats or a per-draw scale, so packing only the normals would save about a fifth, at the price of touching all of those.
-- First tried instead: `RE4_GX_RING_FLUSH=1` maps the vertex and index rings without the coherent bit and flushes each write. A log line every 600 chunks gives the size and time of the copy. Not yet measured.
+- First tried instead: `RE4_GX_RING_FLUSH=1` maps the vertex and index rings without the coherent bit and flushes each write. A log line every 600 chunks gives the size and time of the copy. Result in section 15: no gain.
 
 ## 15. VFPv4 and the ring mapping (`measured-K1`, 2026-12-12, `f260d502`)
 
