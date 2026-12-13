@@ -96,3 +96,5 @@ Same r100 view (about 145k vertices), 2x, vertex ring on, one 40 s sample each, 
 | Render thread CPU / GPU | 17.6 / 18 ms | 17.2 / 18 ms |
 
 About 3.5 ms more headroom on the game thread. Not tested: long play, heat, other rooms. The tablet was at 2.1-2.2 GHz; battery 36-38 C in both.
+
+Two helpers are now the default on the Shield Tablet (`CoreActivity`, `Build.DEVICE` "shieldtablet").

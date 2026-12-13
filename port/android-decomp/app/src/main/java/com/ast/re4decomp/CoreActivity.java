@@ -547,6 +547,11 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       coreSettings += ";RE4_SKIP_INTRO=1";
       Log.i(TAG, "skip intro: on (the game's logos before the title menu are left out)");
     }
+    // Shield Tablet: two vertex helper threads instead of the core's one on four cores (about 3.5 ms less on the game
+    // thread per picture, port/docs/shield-k1/findings.md); a test script's setting wins
+    if (!settings.contains("RE4_GX_THREADS=") && "shieldtablet".equals(Build.DEVICE)) {
+      coreSettings += ";RE4_GX_THREADS=2";
+    }
     // the app's own folder (on the shared storage, else internal), where test switches write (RE4_AUDIO_WAV)
     AppStorage.base(this);
     // Management -> "Delete All Data" (0.99.15, PlayerWipe): the memory card and the instant save go before the core
