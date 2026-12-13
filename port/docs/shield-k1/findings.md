@@ -135,3 +135,8 @@ Game thread, about 26 ms per picture (1 % is about 0.26 ms): `libre4_platform.so
 
 - Render thread (about 20 ms of CPU per picture): `memcpy` 28 %, Tegra GL driver 33 %, kernel 12 %, the app's renderer 13 %. The vertex ring copies each chunk's vertices once more (`gx_gl.cpp`, `memcpy(vring.map + vtxBase, chunk.vertices, ...)`); vertices are all floats (position and normal 12 bytes each, 8 per texture coordinate).
 - Vertex helper threads: 94 % in `libre4_platform.so`; two addresses 8 bytes apart take 27 %. Unnamed without symbols; probably the workers' 300 us spin wait (`unverified`).
+
+## 14. Vertex copy and format (`code-read`, 2026-12-12)
+
+- The float vertex layout is read by offset in several places of `gx_core.cpp` (merging, figure shadows, uv lookups) and by both backends' attribute setup. Positions and texture coordinates need floats or a per-draw scale, so packing only the normals would save about a fifth, at the price of touching all of those.
+- First tried instead: `RE4_GX_RING_FLUSH=1` maps the vertex and index rings without the coherent bit and flushes each write. A log line every 600 chunks gives the size and time of the copy. Not yet measured.
