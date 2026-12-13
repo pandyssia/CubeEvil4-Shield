@@ -130,3 +130,8 @@ Game thread, about 26 ms per picture (1 % is about 0.26 ms): `libre4_platform.so
 - `fmaf` alone is 7.0 %: the core is built for VFPv3, so the explicit `fmaf` calls of patches 0020/0021 (paired singles) go to bionic's software version. The K1 has VFPv4: `-mfpu=neon-vfpv4` would give the same results in one instruction (`-ffp-contract=off` is already set).
 - Named command feed and decode: `re4gx::drain` 6.0 %, `re4gx::feed` 2.7 %, the FIFO vector's insert 2.5 %, `re4_gx_put_*` 3 %.
 - Several hot addresses of `libre4_platform.so` have no name in the installed (stripped) libraries; the build's symbols artifact is needed to name them.
+
+## 13. The same profile, other threads (`measured-K1`, 2026-12-12)
+
+- Render thread (about 20 ms of CPU per picture): `memcpy` 28 %, Tegra GL driver 33 %, kernel 12 %, the app's renderer 13 %. The vertex ring copies each chunk's vertices once more (`gx_gl.cpp`, `memcpy(vring.map + vtxBase, chunk.vertices, ...)`); vertices are all floats (position and normal 12 bytes each, 8 per texture coordinate).
+- Vertex helper threads: 94 % in `libre4_platform.so`; two addresses 8 bytes apart take 27 %. Unnamed without symbols; probably the workers' 300 us spin wait (`unverified`).
