@@ -120,3 +120,13 @@ Slow r100 view (slightly heavier: 153k vertices), 2 helpers, `RE4_GX_REUSE=1`; t
 - Game thread CPU 27.2 ms per chunk, idle 4.2 ms: no better than without reuse (24.7 ms at 145k vertices, so about 26 ms at this view).
 
 Conclusion: reuse as built gives no gain on the K1. It stays off (`RE4_GX_REUSE` unset). A version that pays would have to skip the copy and the upload too (kept in GPU buffers), or check far more cheaply. The game thread's time is not yet broken down by function; profile it before further work.
+
+## 12. First function-level profile of the game thread (`measured-K1`, 2026-12-12, `57e77a51`)
+
+`simpleperf record -e cpu-clock -f 2000`, 30 s, slow r100 view, reuse off, 2 helpers. The NDK/AOSP 32-bit `simpleperf` runs under `run-as` after `setprop security.perf_harden 0` (no DWARF call chains on this device).
+
+Game thread, about 26 ms per picture (1 % is about 0.26 ms): `libre4_platform.so` 65 %, `libre4_main.so` (the game's own code) 19 %, `libm.so` 8 %, `libc.so` 6 %, kernel 2 %.
+
+- `fmaf` alone is 7.0 %: the core is built for VFPv3, so the explicit `fmaf` calls of patches 0020/0021 (paired singles) go to bionic's software version. The K1 has VFPv4: `-mfpu=neon-vfpv4` would give the same results in one instruction (`-ffp-contract=off` is already set).
+- Named command feed and decode: `re4gx::drain` 6.0 %, `re4gx::feed` 2.7 %, the FIFO vector's insert 2.5 %, `re4_gx_put_*` 3 %.
+- Several hot addresses of `libre4_platform.so` have no name in the installed (stripped) libraries; the build's symbols artifact is needed to name them.
