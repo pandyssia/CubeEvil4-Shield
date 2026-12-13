@@ -1418,6 +1418,7 @@ struct DrawEntry {
     u16* ix;
     u32 count, kind, o;
     bool be;
+    const u8* cached;  // the vertices converted in an earlier picture (RE4_GX_REUSE): copied instead
     u64 result;  // RE4_GX_JOB_CHECK=1: a hash of its vertices converted when the draw came
 };
 // RE4_GX_JOB_CHECK=1 (diagnosis): every draw also converted at once on the core thread; a batch
@@ -1477,7 +1478,11 @@ bool runOneJob(VertexBlock& blk)
     u32 skipped = 0;
     for (u32 e = b.begin; e < b.end; e++) {
         const DrawEntry& d = gEntries[e];
-        skipped += convertVertices(d.snap->f, d.snap->arrays, d.in, d.count, d.be, d.out, blk);
+        if (d.cached) {
+            memcpy(d.out, d.cached, (size_t) d.count * d.snap->f.stride);
+        } else {
+            skipped += convertVertices(d.snap->f, d.snap->arrays, d.in, d.count, d.be, d.out, blk);
+        }
         writeIndices(d.kind, d.count, d.o, d.ix);
         if (gJobCheck && hashBytes(d.out, (size_t) d.count * d.snap->f.stride, 0) != d.result) {
             re4_log("GX job check: a draw of %u vertices came out differently than when it came (entry %u): "
@@ -1616,6 +1621,313 @@ void handOut()
     }
 }
 
+// --- reuse of converted vertices between pictures ---------------------------------
+//
+// Most of a picture's vertices come from display lists that draw the same from one picture to the
+// next (the room). RE4_GX_REUSE=1: the converted vertices of a list's draws are kept and copied
+// the next time, as long as the list's bytes, the registers its vertex format comes from and the
+// parts of the arrays it reads are unchanged (compared by hash). A list is kept from the second
+// time it comes with the same bytes; one whose arrays change (a skinned figure) waits longer each
+// time. RE4_GX_REUSE=2 (diagnosis): convert anyway and count the lists whose kept bytes differ.
+struct ReuseKey {
+    const u8* list;
+    u32 size;
+    u64 state;
+    bool operator==(const ReuseKey& o) const { return list == o.list && size == o.size && state == o.state; }
+};
+struct ReuseKeyHash {
+    size_t operator()(const ReuseKey& k) const { return (size_t) k.state ^ (size_t) (uintptr_t) k.list; }
+};
+struct Range {
+    const u8* lo;
+    const u8* hi;  // null: the array is not read
+};
+struct Reuse {
+    u64 listHash = 0, arraysHash = 0;
+    Range range[12] = {};
+    std::vector<u8> data;  // the converted vertices of the list's draws, one after the other
+    bool valid = false;    // data and arraysHash belong to listHash
+    bool pending = false;  // waits for the jobs (storeCaptures)
+    u32 changes = 0;       // times in a row the arrays had changed
+    u32 retryAt = 0, lastUsed = 0;
+};
+enum ReuseMode { kNoReuse, kReplay, kCapture, kCheck };
+struct ListRun {  // the display list being read
+    ReuseMode mode;
+    Reuse* entry;
+    Chunk* chunk;
+    size_t start, end;  // its vertex bytes in the chunk
+    Range range[12];
+    const u8* base[12];  // the arrays the ranges are in
+};
+struct Capture {
+    Reuse* entry;
+    Chunk* chunk;
+    size_t start, bytes;
+    bool check;
+};
+struct ReuseStats {
+    double lists, replayed, captured, changed, vertices, replayedVertices, hashed, differed;
+    u32 pictures;
+};
+const size_t kReuseBytes = 32u << 20;  // at most this many kept
+int gReuseMode = -1;                   // RE4_GX_REUSE (-1: not read yet)
+std::unordered_map<ReuseKey, Reuse, ReuseKeyHash> gReuse;
+ListRun gRun;
+std::vector<Capture> gCaptures;
+ReuseStats gReuseStats;
+size_t gReuseSize;
+u32 gReuseSequence;
+
+// The vertex bytes of the lists just read, once the jobs have written them.
+void storeCaptures()
+{
+    for (const Capture& c : gCaptures) {
+        Reuse& e = *c.entry;
+        e.pending = false;
+        if (c.start + c.bytes > c.chunk->vertices.size()) {
+            continue;
+        }
+        const u8* p = c.chunk->vertices.data() + c.start;
+        if (c.check) {
+            if (e.data.size() != c.bytes || memcmp(e.data.data(), p, c.bytes) != 0) {
+                gReuseStats.differed++;
+                e.valid = false;
+            }
+        } else {
+            gReuseSize -= e.data.size();
+            e.data.assign(p, p + c.bytes);
+            gReuseSize += c.bytes;
+            e.valid = true;
+        }
+    }
+    gCaptures.clear();
+}
+
+u64 hashRanges(const Range* range)
+{
+    u64 h = 0;
+    for (int i = 0; i < 12; i++) {
+        if (range[i].hi) {
+            const size_t bytes = (size_t) (range[i].hi - range[i].lo);
+            h = hashBytes(range[i].lo, bytes, h + i + 1);
+            gReuseStats.hashed += bytes;
+        }
+    }
+    return h;
+}
+
+// Once per picture: lists not seen for a while go, and every 600 pictures a line for the log.
+void reuseNewPicture()
+{
+    if (gReuseSequence == gSequence) {
+        return;
+    }
+    gReuseSequence = gSequence;
+    if (++gReuseStats.pictures == 600) {
+        const ReuseStats& t = gReuseStats;
+        re4_log("GX reuse: per picture %.0f lists, %.0f replayed, %.0f captured, %.0f with changed arrays; "
+                "%.0f of %.0f list vertices replayed; %.0f KB hashed; %.1f MB kept for %u lists; %.0f lists differed",
+                t.lists / 600, t.replayed / 600, t.captured / 600, t.changed / 600, t.replayedVertices / 600,
+                t.vertices / 600, t.hashed / 1024 / 600, gReuseSize / 1048576.0, (unsigned) gReuse.size(),
+                t.differed);
+        gReuseStats = ReuseStats();
+    }
+    if (gSequence % 64 != 0 && gReuseSize <= kReuseBytes) {
+        return;
+    }
+    re4gx::finishJobs();  // nothing may point into an entry that goes
+    for (auto it = gReuse.begin(); it != gReuse.end();) {
+        if (it->second.lastUsed + 300 < gSequence) {
+            gReuseSize -= it->second.data.size();
+            it = gReuse.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (gReuseSize > kReuseBytes) {
+        gReuse.clear();
+        gReuseSize = 0;
+    }
+}
+
+// A display list begins: what to do with its draws.
+void reuseBegin(const u8* list, u32 size, bool be)
+{
+    gRun.mode = kNoReuse;
+    if (gReuseMode < 0) {
+        const char* env = getenv("RE4_GX_REUSE");
+        gReuseMode = env && *env ? atoi(env) : 0;
+        re4_log("GX: converted vertices of display lists kept between pictures: %s",
+                gReuseMode == 2 ? "checked only" : gReuseMode > 0 ? "on" : "off");
+    }
+    if (gReuseMode <= 0 || !chunk()) {
+        return;
+    }
+    reuseNewPicture();
+    // what the vertices depend on besides the list: the vertex formats, arrays 0-11 (12-15 are the
+    // matrices, which are not in the vertices) and the default matrix indices
+    u32 state[53];
+    int n = 0;
+    state[n++] = gGp.vcdLo;
+    state[n++] = gGp.vcdHi;
+    state[n++] = gGp.matIndexA;
+    state[n++] = gGp.matIndexB;
+    state[n++] = be;
+    for (int i = 0; i < 8; i++) {
+        state[n++] = gGp.vatA[i];
+        state[n++] = gGp.vatB[i];
+        state[n++] = gGp.vatC[i];
+    }
+    for (int i = 0; i < 12; i++) {
+        state[n++] = gGp.arrayBase[i];
+        state[n++] = gGp.arrayStride[i];
+    }
+    Reuse& e = gReuse[ReuseKey{list, size, hashWords(state, n)}];
+    e.lastUsed = gSequence;
+    gReuseStats.lists++;
+    if (e.pending) {
+        return;
+    }
+    const u64 h = hashBytes(list, size, 0);
+    gReuseStats.hashed += size;
+    if (e.listHash != h) {  // new or rewritten: kept the next time
+        e.listHash = h;
+        e.valid = false;
+        e.changes = 0;
+        e.retryAt = 0;
+        return;
+    }
+    if (gSequence < e.retryAt) {
+        return;
+    }
+    ReuseMode mode = kCapture;
+    if (e.valid) {
+        if (hashRanges(e.range) != e.arraysHash) {
+            e.valid = false;
+            e.changes = std::min(e.changes + 1, 7u);
+            e.retryAt = gSequence + (1u << e.changes);
+            gReuseStats.changed++;
+            return;
+        }
+        mode = gReuseMode == 2 ? kCheck : kReplay;
+    }
+    gRun = ListRun();
+    gRun.entry = &e;
+    gRun.mode = mode;
+}
+
+// The parts of the arrays a draw reads (the stream laid out as convertVertices reads it).
+void noteRanges(const Format& f, const DrawArrays& arrays, const u8* in, u32 count, bool be)
+{
+    struct Index {
+        u32 offset, array, bytes;
+        bool wide;
+    } index[14];
+    u32 n = 0, at = (f.pnmtx ? 1u : 0u) + f.mtxCount;
+    auto attribute = [&](u32 mode, u32 direct, u32 array, u32 bytes) {
+        if (mode == 1) {
+            at += direct;
+        } else if (mode) {
+            index[n++] = Index{at, array, bytes, mode == 3};
+            at += indexSize(mode);
+        }
+    };
+    attribute(f.posMode, f.posBytes, 0, f.posBytes);
+    if (f.nbt3 && f.nrmMode > 1) {
+        for (int part = 0; part < 3; part++) {
+            attribute(f.nrmMode, 0, 1, 9 * f.nrmCs);
+        }
+    } else {
+        attribute(f.nrmMode, f.nrmComps * f.nrmCs, 1, f.nrmComps * f.nrmCs);
+    }
+    for (int k = 0; k < 2; k++) {
+        attribute(f.clrMode[k], f.clrBytes[k], 2 + k, f.clrBytes[k]);
+    }
+    for (u32 j = 0; j < f.texCount; j++) {
+        const u32 i = f.texList[j];
+        attribute(f.texMode[i], f.texBytes[i], 4 + i, f.texBytes[i]);
+    }
+    for (u32 k = 0; k < n; k++) {
+        const Index& x = index[k];
+        const Array& a = arrays.a[x.array];
+        u32 lo = 0xFFFFFFFFu, hi = 0;
+        const u8* p = in + x.offset;
+        for (u32 v = 0; v < count; v++, p += f.inSize) {
+            const u32 offset = (x.wide ? (u32) rd16(p, be) : (u32) *p) * a.stride;
+            if (a.base && offset < a.limit && x.bytes <= a.limit - offset) {
+                lo = std::min(lo, offset);
+                hi = std::max(hi, offset + x.bytes);
+            }
+        }
+        if (!hi) {
+            continue;
+        }
+        Range& r = gRun.range[x.array];
+        if (!r.hi) {
+            r = Range{a.base + lo, a.base + hi};
+            gRun.base[x.array] = a.base;
+        } else if (gRun.base[x.array] == a.base) {
+            r = Range{std::min(r.lo, a.base + lo), std::max(r.hi, a.base + hi)};
+        } else {
+            gRun.mode = kNoReuse;  // the list moves an array: not kept
+        }
+    }
+}
+
+// A draw of the list being read, its vertices at chunk byte `base`: the kept ones, or null to
+// convert them.
+const u8* reuseDraw(Chunk* c, const Format& f, const DrawArrays& arrays, const u8* in, u32 count, bool be,
+                    size_t base, size_t bytes)
+{
+    if (gRun.mode == kNoReuse) {
+        return nullptr;
+    }
+    if (!gRun.chunk) {
+        gRun.chunk = c;
+        gRun.start = gRun.end = base;
+    }
+    if (gRun.chunk != c || gRun.end != base) {
+        gRun.mode = kNoReuse;
+        return nullptr;
+    }
+    gRun.end = base + bytes;
+    if (gRun.mode == kCapture) {
+        noteRanges(f, arrays, in, count, be);
+    } else if (gRun.mode == kReplay) {
+        const std::vector<u8>& data = gRun.entry->data;
+        const size_t at = base - gRun.start;
+        if (at + bytes <= data.size()) {
+            gReuseStats.replayedVertices += count;
+            return data.data() + at;
+        }
+    }
+    return nullptr;
+}
+
+void reuseEnd()
+{
+    if (gRun.mode != kNoReuse && gRun.chunk) {
+        Reuse& e = *gRun.entry;
+        if (gRun.mode == kReplay) {
+            e.changes = 0;
+            gReuseStats.replayed++;
+        } else if (gRun.end > gRun.start) {
+            if (gRun.mode == kCapture) {
+                memcpy(e.range, gRun.range, sizeof(e.range));
+                e.arraysHash = hashRanges(e.range);
+                gReuseStats.captured++;
+            } else {
+                e.changes = 0;
+                gReuseStats.replayed++;
+            }
+            e.pending = true;
+            gCaptures.push_back(Capture{&e, gRun.chunk, gRun.start, gRun.end - gRun.start, gRun.mode == kCheck});
+        }
+    }
+    gRun.mode = kNoReuse;
+}
+
 }  // namespace
 
 namespace re4gx {
@@ -1624,6 +1936,7 @@ void finishJobs()
 {
     handOut();
     waitHandedOut();
+    storeCaptures();
     gEntryUsed = gBatchBegin = 0;
     gSnapUsed = 0;
     gSnapVat = -1;
@@ -1637,7 +1950,7 @@ namespace {
 // A draw's vertices as an entry of the batch being filled. False when its bytes do not fit the
 // store (converted at once then).
 bool addEntry(u32 vat, const Format& f, const DrawArrays& arrays, const u8* data, bool stable, u32 count, bool be,
-              u8* out, u16* ix, u32 kind, u32 o)
+              u8* out, u16* ix, u32 kind, u32 o, const u8* cached)
 {
     const u8* in = data;
     if (!stable) {
@@ -1685,6 +1998,7 @@ bool addEntry(u32 vat, const Format& f, const DrawArrays& arrays, const u8* data
     e.kind = kind;
     e.o = o;
     e.be = be;
+    e.cached = cached;
     if (gJobCheck) {
         std::vector<u8> now((size_t) count * f.stride);
         convertVertices(f, arrays, in, count, be, now.data(), gBlock);
@@ -1770,8 +2084,17 @@ void draw(u8 op, u32 count, const u8* data, bool be, bool stable)
     const u32 o = join ? last.vertexCount : 0;
     u8* out = c->vertices.data() + base;
     u16* w = ix.data() + first;
-    if (!gJobsOn || !addEntry(vat, f, arrays, data, stable, count, be, out, w, kind, o)) {
-        gStats.skipped += convertVertices(f, arrays, data, count, be, out, gBlock);
+    const u8* cached = nullptr;
+    if (stable) {  // from a display list
+        gReuseStats.vertices += count;
+        cached = reuseDraw(c, f, arrays, data, count, be, base, (size_t) count * f.stride);
+    }
+    if (!gJobsOn || !addEntry(vat, f, arrays, data, stable, count, be, out, w, kind, o, cached)) {
+        if (cached) {
+            memcpy(out, cached, (size_t) count * f.stride);
+        } else {
+            gStats.skipped += convertVertices(f, arrays, data, count, be, out, gBlock);
+        }
         writeIndices(kind, count, o, w);
         gJobInline++;
     }
@@ -2227,6 +2550,7 @@ void callDisplayList(u32 address, u32 size, int depth)
     if (host != gHostLists.end() && host->second.size == size && hashBytes(list, size, 0) == host->second.hash) {
         be = false;
     }
+    reuseBegin(list, size, be);
     size_t at = 0;
     while (at < size) {
         size_t need = 0;
@@ -2236,6 +2560,7 @@ void callDisplayList(u32 address, u32 size, int depth)
         }
         at += used;
     }
+    reuseEnd();
 }
 
 // One command at p (n bytes available): its length, or 0 when it is cut off
