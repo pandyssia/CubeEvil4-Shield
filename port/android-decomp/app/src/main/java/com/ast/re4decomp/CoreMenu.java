@@ -838,6 +838,12 @@ final class CoreMenu extends Dialog {
   /** "Even frame pacing" (1.1.0, Performance; on by default; CoreBridge.setEvenPacing). */
   static final String EVEN_PACING = "evenPacing";
   static boolean evenPacing(SharedPreferences g) { return g.getBoolean(EVEN_PACING, true); }
+  /** "Vertex ring buffer" (Performance, Experimental; GxOptions::vertexRing): off by default, on for the Shield Tablet
+   *  (Tegra K1, device "shieldtablet"), where it cuts the vertex upload (port/docs/shield-k1/findings.md). A choice
+   *  made in the menu wins. */
+  static boolean vertexRing(SharedPreferences g) {
+    return g.getBoolean("vertexRing", "shieldtablet".equals(android.os.Build.DEVICE));
+  }
   /** "Hold higher clocks" (1.2.4, Performance → Experimental, off by default; CoreBridge.setHoldClocks). */
   static final String HOLD_CLOCKS = "holdClocks";
   static boolean holdClocks(SharedPreferences g) { return g.getBoolean(HOLD_CLOCKS, false); }
@@ -2447,7 +2453,7 @@ final class CoreMenu extends Dialog {
       graphics.edit().putBoolean("mergeDraws", on).apply(); CoreBridge.setMerge(on);
     });
     // the vertex ring at the bottom (wish of the project owner, 01.11.2026: off by default, for Mali)
-    Button ring = toggle(vkRow, R.string.ingame_vertex_ring, graphics.getBoolean("vertexRing", false), on -> {
+    Button ring = toggle(vkRow, R.string.ingame_vertex_ring, vertexRing(graphics), on -> {
       graphics.edit().putBoolean("vertexRing", on).apply(); CoreBridge.setVertexRing(on);
     });
     // "Save bandwidth (Vulkan)" (wish of the project owner, 10.11.2026): under them; Vulkan only (with OpenGL ES greyed

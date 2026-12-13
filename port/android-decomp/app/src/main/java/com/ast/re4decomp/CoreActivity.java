@@ -741,7 +741,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       CoreBridge.setMerge(g.getBoolean("mergeDraws", false));
       CoreBridge.setFarCamera(getSharedPreferences(INPUT_PREFS, MODE_PRIVATE).getBoolean(FAR_CAMERA, false));
       CoreBridge.setFov(fovOffset(getSharedPreferences(INPUT_PREFS, MODE_PRIVATE)));
-      CoreBridge.setVertexRing(g.getBoolean("vertexRing", false));
+      CoreBridge.setVertexRing(CoreMenu.vertexRing(g));
       // "Dynamic" up to the benchmark's levels on this device, when it ran
       CoreBridge.setDynamicCaps(g.getInt(CoreMenu.DYN_CAP_30, 0), g.getInt(CoreMenu.DYN_CAP_60, 0));
       CoreBridge.setFastCores(g.getInt("fastCores", 0) == 1);
