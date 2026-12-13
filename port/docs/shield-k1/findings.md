@@ -111,3 +111,12 @@ Slow r100 view, 2 helpers. `RE4_GX_REUSE=2` (check) over a walk in the first are
 | Game thread idle per chunk | 6.8 ms | 2.6 ms |
 
 The check costs the game thread more than it saves there: it hashes about 2.6 MB per picture (list bytes and array parts) on that thread. Stays off by default. Next idea: do the check on the helper threads, or a much faster (NEON) hash. Single samples; views match only roughly.
+
+## 11. Reuse with the check on the helper threads (`measured-K1`, 2026-12-12, `57e77a51`)
+
+Slow r100 view (slightly heavier: 153k vertices), 2 helpers, `RE4_GX_REUSE=1`; the check mode before it found 0 differing lists.
+
+- 92 % of list vertices replayed, but the vertex batches took 18.5 ms (7.8 ms in section 10, when the core thread did the check). The check costs about what the conversion saved; waiting for another thread's check counts into that time too.
+- Game thread CPU 27.2 ms per chunk, idle 4.2 ms: no better than without reuse (24.7 ms at 145k vertices, so about 26 ms at this view).
+
+Conclusion: reuse as built gives no gain on the K1. It stays off (`RE4_GX_REUSE` unset). A version that pays would have to skip the copy and the upload too (kept in GPU buffers), or check far more cheaply. The game thread's time is not yet broken down by function; profile it before further work.
