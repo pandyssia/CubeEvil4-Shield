@@ -167,6 +167,10 @@ final class CoreAudio {
       track.release();
       throw new IllegalStateException("AudioTrack did not start");
     }
+    // Android 7's 32-bit AudioTrack thread spins on a whole core while it has nothing to report: it sleeps for
+    // INT64_MAX ns, which overflows the 32-bit time_t of the deadline, so the wait returns at once. A position
+    // period (no listener needed) gives it a finite time to sleep (port/docs/shield-k1/findings.md).
+    if (Build.VERSION.SDK_INT < 26) track.setPositionNotificationPeriod(RATE / 10);
     // only as much of the buffer as the output needs (LatencyTuner): Bluetooth asks for a large one
     String used = "all of it";
     tuner = null;

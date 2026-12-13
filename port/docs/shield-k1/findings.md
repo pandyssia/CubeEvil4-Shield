@@ -76,3 +76,9 @@ The app's own benchmark (r11b, lake dock, rotating view, GLES), one run each. Ga
 - Core mode: in the app's process. One vertex helper thread.
 - **Not covered:** the benchmark averages a rotating view. The owner reports that some view directions run much slower in play. Those have not been measured; measure them before judging 30 fps reached.
 - Visual correctness with the ring on has not been confirmed by the owner.
+
+## 8. Android 7 AudioTrack thread burns a core (`measured-K1` + `code-read`, 2026-12-12)
+
+- Measured: the framework thread named `AudioTrack` used 95-100% of a core in play (utime, almost no stime). A larger AudioTrack buffer (2744 instead of 1368 frames) did not change it. Its stack: `AudioTrackThread::threadLoop` > `pthread_cond_timedwait_relative_np` > `clock_gettime`.
+- Cause (AOSP `android-7.0.0_r1`): for a write-mode track `processAudioBuffer()` returns `NS_WHENEVER`, `threadLoop` turns it into `INT64_MAX` ns, `Condition::waitRelative` truncates the seconds to a 32-bit `time_t` (633437444), and bionic's `now + 633437444` overflows, so the wait times out at once, every time.
+- Workaround: `setPositionNotificationPeriod` in `CoreAudio.track()` (API < 26), which makes `processAudioBuffer()` return a finite time. **Not yet verified on the tablet.** Generic to 32-bit Android 7; a candidate for upstream.
