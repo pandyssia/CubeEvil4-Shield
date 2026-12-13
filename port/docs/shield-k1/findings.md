@@ -82,3 +82,17 @@ The app's own benchmark (r11b, lake dock, rotating view, GLES), one run each. Ga
 - Measured: the framework thread named `AudioTrack` used 95-100% of a core in play (utime, almost no stime). A larger AudioTrack buffer (2744 instead of 1368 frames) did not change it. Its stack: `AudioTrackThread::threadLoop` > `pthread_cond_timedwait_relative_np` > `clock_gettime`.
 - Cause (AOSP `android-7.0.0_r1`): for a write-mode track `processAudioBuffer()` returns `NS_WHENEVER`, `threadLoop` turns it into `INT64_MAX` ns, `Condition::waitRelative` truncates the seconds to a 32-bit `time_t` (633437444), and bionic's `now + 633437444` overflows, so the wait times out at once, every time.
 - Workaround: `setPositionNotificationPeriod` in `CoreAudio.track()` (API < 26), which makes `processAudioBuffer()` return a finite time. **Verified on the tablet (2026-12-12):** the thread went from about 95% to 0.1% of a core in the same r100 view (about 142-145k vertices). Game thread CPU (about 28 ms) and vertex conversion (about 20 ms) did not change, so this did not by itself fix the slowdown. Generic to 32-bit Android 7; a candidate for upstream.
+
+## 9. One against two vertex helper threads (`measured-K1`, 2026-12-12)
+
+Same r100 view (about 145k vertices), 2x, vertex ring on, one 40 s sample each, `RE4_GX_THREADS=2` against the default of 1.
+
+| | 1 helper | 2 helpers |
+|---|---|---|
+| Game thread CPU per chunk | 28.3 ms | 24.7 ms |
+| Game thread idle per chunk | 3.1 ms | 6.8 ms |
+| Vertex batches per chunk | 20.4 ms | 19.6-19.8 ms |
+| Thread load (game, render, helpers) | 85, 58, 52 % | 74, 56, 40 + 40 % |
+| Render thread CPU / GPU | 17.6 / 18 ms | 17.2 / 18 ms |
+
+About 3.5 ms more headroom on the game thread. Not tested: long play, heat, other rooms. The tablet was at 2.1-2.2 GHz; battery 36-38 C in both.
