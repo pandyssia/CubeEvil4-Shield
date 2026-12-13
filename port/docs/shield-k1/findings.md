@@ -140,3 +140,10 @@ Game thread, about 26 ms per picture (1 % is about 0.26 ms): `libre4_platform.so
 
 - The float vertex layout is read by offset in several places of `gx_core.cpp` (merging, figure shadows, uv lookups) and by both backends' attribute setup. Positions and texture coordinates need floats or a per-draw scale, so packing only the normals would save about a fifth, at the price of touching all of those.
 - First tried instead: `RE4_GX_RING_FLUSH=1` maps the vertex and index rings without the coherent bit and flushes each write. A log line every 600 chunks gives the size and time of the copy. Not yet measured.
+
+## 15. VFPv4 and the ring mapping (`measured-K1`, 2026-12-12, `f260d502`)
+
+Slow r100 view (lighter this time: 129-137k vertices), 2 helpers, reuse off.
+
+- VFPv4: the game's "models" time fell from 3.0-3.1 to 1.4 ms per picture. Game thread 22.1 ms CPU with 9.3 ms idle (it was 28-30 ms with under 1 ms idle at the start of the day, at about 150k vertices, so not all of that is comparable). Longest picture 35 ms.
+- Ring copy: about 5 MB a picture at 1.1 GB/s, 4.4-4.6 ms of the render thread. `RE4_GX_RING_FLUSH=1` (no coherent bit, flushed by hand) gave the same rate; the switch was removed again. About 35 bytes a vertex on average.

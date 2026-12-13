@@ -584,10 +584,6 @@ struct GlRenderer final : GxCore {
   };
   Ring vring, iring;
   bool ringTried = false, ringOn = false;
-  // RE4_GX_RING_FLUSH=1: the rings mapped without GL_MAP_COHERENT_BIT, each write flushed by hand. On the Shield
-  // Tablet the copy into the coherent mapping was 28 % of the render thread (port/docs/shield-k1/findings.md);
-  // whether this mapping is faster is measured, not known.
-  bool ringFlush = false;
   double ringCopyMs = 0, ringCopyBytes = 0;  // since the last line of the log
   unsigned ringCopies = 0;
   // where this chunk's vertices and indices lie (bytes) and the buffer of the vertices
@@ -604,14 +600,12 @@ struct GlRenderer final : GxCore {
     const auto storage = reinterpret_cast<Storage>(BufferStorage());
     if (!storage)
       return false;
-    const GLbitfield flags =
-        GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT_EXT | (ringFlush ? 0 : GL_MAP_COHERENT_BIT_EXT);
+    const GLbitfield flags = GL_MAP_WRITE_BIT | GL_MAP_PERSISTENT_BIT_EXT | GL_MAP_COHERENT_BIT_EXT;
     const std::size_t size = kRingParts * part;
     glGenBuffers(1, &r.buffer);
     glBindBuffer(target, r.buffer);
     storage(target, static_cast<GLsizeiptr>(size), nullptr, flags);
-    r.map = static_cast<std::uint8_t *>(glMapBufferRange(
-        target, 0, static_cast<GLsizeiptr>(size), flags | (ringFlush ? GL_MAP_FLUSH_EXPLICIT_BIT : 0)));
+    r.map = static_cast<std::uint8_t *>(glMapBufferRange(target, 0, static_cast<GLsizeiptr>(size), flags));
     if (!r.map) {
       glDeleteBuffers(1, &r.buffer);
       r.buffer = 0;
@@ -675,15 +669,6 @@ struct GlRenderer final : GxCore {
     return true;
   }
 
-  // The bytes just written into `r` shown to the GPU (ringFlush; a coherent mapping needs none). Through the
-  // copy-write binding, which nothing else here uses.
-  void RingShow(const Ring &r, std::size_t at, std::size_t bytes) {
-    if (!ringFlush || !bytes)
-      return;
-    glBindBuffer(GL_COPY_WRITE_BUFFER, r.buffer);
-    glFlushMappedBufferRange(GL_COPY_WRITE_BUFFER, static_cast<GLintptr>(at), static_cast<GLsizeiptr>(bytes));
-  }
-
   // The chunk's vertices and indices (and the merged chains' after them) into the rings, the index ring bound
   // to vao (bound); false: not possible here, the caller uploads as before.
   bool RingUpload(const Re4GxChunk &chunk) {
@@ -691,11 +676,8 @@ struct GlRenderer final : GxCore {
       ringTried = true;
       const char *off = std::getenv("RE4_GX_VERTEX_RING"), *persistent = std::getenv("RE4_GX_PERSISTENT");
       ringOn = options.vertexRing && !(off && *off == '0') && !(persistent && *persistent == '0') && BufferStorage();
-      const char *flush = std::getenv("RE4_GX_RING_FLUSH");
-      ringFlush = flush && *flush == '1';
-      GXLOG("GX vertex ring: %s", !ringOn    ? "off (a buffer per chunk)"
-                                  : ringFlush ? "on (mapped for good, flushed by hand)"
-                                              : "on (vertices and indices into buffers mapped for good)");
+      GXLOG("GX vertex ring: %s", ringOn ? "on (vertices and indices into buffers mapped for good)"
+                                         : "off (a buffer per chunk)");
     }
     if (!ringOn)
       return false;
@@ -719,8 +701,6 @@ struct GlRenderer final : GxCore {
       std::memcpy(iring.map + idxBase, chunk.indices, own);
     if (moved)
       std::memcpy(iring.map + idxBase + own, mergeIndices.data(), moved);
-    RingShow(vring, vtxBase, chunk.vertexBytes);
-    RingShow(iring, idxBase, own + moved);
     ringCopyMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - copyStart).count();
     ringCopyBytes += static_cast<double>(chunk.vertexBytes + own + moved);
     if (++ringCopies == 600) {
