@@ -2797,24 +2797,43 @@ size_t command(const u8* p, size_t n, size_t* need, bool be, int depth)
 }
 
 // The GP's input from the FIFO: worked through as soon as a command is
-// complete.
-std::vector<u8> gStream;
+// complete. re4gx::gFifo.w is where the next byte goes.
+u8* gStream;
+size_t gCapacity;
 size_t gRead;
+size_t gCounted;  // bytes from the buffer's start already in the counters
 size_t gNeed = 1;
+
+size_t written() { return (size_t) (re4gx::gFifo.w - gStream); }
+
+// The stores below this end complete no command and fit: put() does them itself.
+void setStop()
+{
+    re4gx::gFifo.stop = gStream + std::min(gRead + gNeed, gCapacity);
+}
 
 }  // namespace
 
 namespace re4gx {
 
+Fifo gFifo;
+
 void drain()
 {
+    if (!gStream) {
+        return;
+    }
+    const size_t arrived = written() - gCounted;
+    gCounted = written();
+    gStats.bytes += (u32) arrived;
+    gFifoBytes += (double) arrived;
     for (;;) {
         size_t need = 1;
-        const size_t avail = gStream.size() - gRead;
+        const size_t avail = written() - gRead;
         const u8 op = avail ? gStream[gRead] : 0;
         const bool isDraw = op >= 0x80 && op < 0xC0 && avail >= 3;
-        const u32 count = isDraw ? rd16(gStream.data() + gRead + 1, true) : 0;
-        size_t used = command(gStream.data() + gRead, avail, &need, true, 0);
+        const u32 count = isDraw ? rd16(gStream + gRead + 1, true) : 0;
+        size_t used = command(gStream + gRead, avail, &need, true, 0);
         if (used == 0) {
             gNeed = need;
             break;
@@ -2822,22 +2841,39 @@ void drain()
         remember(op, used, count, isDraw ? vertexSize(op & 7) : 0);
         gRead += used;
     }
-    if (gRead == gStream.size()) {
-        gStream.clear();
-        gRead = 0;
+    if (gRead == written()) {
+        gFifo.w = gStream;
+        gRead = gCounted = 0;
     } else if (gRead >= 4096) {
-        gStream.erase(gStream.begin(), gStream.begin() + (long) gRead);
+        memmove(gStream, gStream + gRead, written() - gRead);
+        gFifo.w -= gRead;
+        gCounted -= gRead;
         gRead = 0;
     }
+    setStop();
 }
 
 void feed(const uint8_t* bytes, size_t n)
 {
-    gStats.bytes += (u32) n;
-    gFifoBytes += (double) n;
-    gStream.insert(gStream.end(), bytes, bytes + n);
-    if (gStream.size() - gRead >= gNeed) {
+    if (!gStream || written() + n > gCapacity) {
+        // room for it: a command longer than the buffer (a long draw) makes it grow
+        const size_t used = gStream ? written() : 0;
+        const size_t capacity = std::max((used + n) * 2, (size_t) 256 * 1024);
+        u8* grown = (u8*) realloc(gStream, capacity);
+        if (!grown) {
+            re4_log("GX: no memory for %zu bytes of the command stream", capacity);
+            abort();
+        }
+        gStream = grown;
+        gCapacity = capacity;
+        gFifo.w = gStream + used;
+    }
+    memcpy(gFifo.w, bytes, n);
+    gFifo.w += n;
+    if (written() - gRead >= gNeed) {
         drain();
+    } else {
+        setStop();
     }
 }
 

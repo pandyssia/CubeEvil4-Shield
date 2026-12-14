@@ -94,7 +94,14 @@ void toMemory(const u8* bytes, int n)
         gOverflow = false;
     }
     u32 end = (gPi[4] & 0x03FFFFFF) + 4;  // DisplayListFifo.top = list + size - 4
-    for (int i = 0; i < n; i++) {
+    int i = 0;
+    u8* span = gWrite + (u32) n <= end ? re4gx::memory(gWrite, (u32) n) : nullptr;
+    if (span) {  // the whole store fits (nearly always): at once
+        memcpy(span, bytes, (size_t) n);
+        gWrite += (u32) n;
+        i = n;
+    }
+    for (; i < n; i++) {
         u8* at = gWrite < end ? re4gx::memory(gWrite, 1) : nullptr;
         if (!at) {
             gOverflow = true;
@@ -109,12 +116,20 @@ void toMemory(const u8* bytes, int n)
     gPiSet = gPi[5];
 }
 
-void put(const u8* bytes, int n)
+// One store of N bytes (1, 2 or 4). Most complete no command: they go straight into the decoder's buffer.
+template <int N>
+inline void put(const u8* bytes)
 {
-    if (linked()) {
-        re4gx::feed(bytes, (size_t) n);
+    if (__builtin_expect(linked(), 1)) {
+        u8* w = re4gx::gFifo.w;
+        if (__builtin_expect((uintptr_t) w + N < (uintptr_t) re4gx::gFifo.stop, 1)) {
+            __builtin_memcpy(w, bytes, N);
+            re4gx::gFifo.w = w + N;
+        } else {
+            re4gx::feed(bytes, N);
+        }
     } else {
-        toMemory(bytes, n);
+        toMemory(bytes, N);
     }
 }
 
@@ -227,19 +242,19 @@ extern "C" {
 
 void re4_gx_put_u8(unsigned char v)
 {
-    put(&v, 1);
+    put<1>(&v);
 }
 
 void re4_gx_put_u16(unsigned short v)
 {
     const u8 b[2] = {(u8) (v >> 8), (u8) v};
-    put(b, 2);
+    put<2>(b);
 }
 
 void re4_gx_put_u32(unsigned int v)
 {
     const u8 b[4] = {(u8) (v >> 24), (u8) (v >> 16), (u8) (v >> 8), (u8) v};
-    put(b, 4);
+    put<4>(b);
 }
 
 // The owner of the draws that follow (re4_gx_frame.h RE4_GX_OP_OWNER, patch 0137): a command of

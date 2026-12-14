@@ -34,6 +34,15 @@ void peToken(uint16_t token, bool interrupt);
 
 // gx_decode.cpp -----------------------------------------------------------
 
+// The command stream not yet decoded, in one buffer: base + read .. w. A store that ends below `stop` completes no
+// command and fits the buffer, so put() (gx_fifo.cpp) writes it itself; any other goes through feed(), which makes
+// room and decodes. Hidden: reached without the global offset table. All zero: every store takes feed().
+struct Fifo {
+    uint8_t* w;
+    uint8_t* stop;
+};
+extern __attribute__((visibility("hidden"))) Fifo gFifo;
+
 // Bytes of the command stream, in order (the CPU FIFO linked to the GP).
 void feed(const uint8_t* bytes, size_t n);
 // Works through what has arrived (a command cut off waits for its bytes).
