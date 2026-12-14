@@ -38,8 +38,11 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <thread>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/syscall.h>
+#include <unistd.h>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -647,6 +650,89 @@ long long gChunkCpuAt;                // the core thread's processor time at the
 
 // A display copy ends the chunk: queue it, start the next one if a renderer
 // still takes chunks. Waits while every slot is queued or being read.
+// RE4_GX_MEASURE=1 (port/docs/shield-k1/gp-thread-design.md): how much of the game thread's time a thread of its own
+// for this layer could overlap. A sampler reads once a millisecond what the game thread does: in this layer, in the
+// game's code, or not running; and whether that is between a picture's first draw and its display copy. Only the
+// sampler reads the flags while they change.
+std::atomic<int> gInLayer, gInDrawing;
+std::atomic<u32> gSamples[2][3];  // [drawing][game, layer, not running]
+u32 gDrawDones, gTokens, gListChecked;
+int gMeasure = -1;  // RE4_GX_MEASURE (-1: not read yet)
+
+void sampler(int tid)
+{
+    char path[64];
+    snprintf(path, sizeof(path), "/proc/self/task/%d/stat", tid);
+    const int fd = open(path, O_RDONLY);
+    if (fd < 0) {
+        re4_log("GX overlap: cannot read %s", path);
+        return;
+    }
+    for (;;) {
+        usleep(1000);
+        char line[128];
+        const ssize_t n = pread(fd, line, sizeof(line) - 1, 0);
+        if (n <= 0) {
+            break;
+        }
+        line[n] = 0;
+        const char* name = strrchr(line, ')');
+        const bool running = name && name[1] && name[2] == 'R';
+        const int what = !running ? 2 : gInLayer.load(std::memory_order_relaxed) ? 1 : 0;
+        gSamples[gInDrawing.load(std::memory_order_relaxed)][what]++;
+    }
+    close(fd);
+}
+
+// Once per picture, on the game thread.
+void measurePicture(long long now)
+{
+    static long long last;
+    static double wall, longest;
+    static unsigned pictures, slow;
+    if (gMeasure < 0) {
+        const char* env = getenv("RE4_GX_MEASURE");
+        gMeasure = env && *env == '1';
+        if (gMeasure) {
+            re4_log("GX overlap: measuring, a line every 600 pictures");
+            std::thread(sampler, (int) syscall(SYS_gettid)).detach();
+        }
+    }
+    if (!gMeasure) {
+        return;
+    }
+    if (last) {
+        const double ms = (double) (now - last);
+        wall += ms;
+        longest = std::max(longest, ms);
+        slow += ms > 40;
+        pictures++;
+    }
+    last = now;
+    if (pictures < 600) {
+        return;
+    }
+    double c[2][3], all = 0;
+    for (int d = 0; d < 2; d++) {
+        for (int w = 0; w < 3; w++) {
+            c[d][w] = gSamples[d][w].exchange(0);
+            all += c[d][w];
+        }
+    }
+    const double each = all > 0 ? wall / pictures / all : 0;
+    re4_log("GX overlap: %u pictures, %.1f ms each, %u over 40 ms (longest %.0f ms); while drawing: layer %.1f ms, "
+            "game %.1f ms, not running %.1f ms; before drawing: layer %.1f ms, game %.1f ms, not running %.1f ms",
+            pictures, wall / pictures, slow, longest, c[1][1] * each, c[1][0] * each, c[1][2] * each, c[0][1] * each,
+            c[0][0] * each, c[0][2] * each);
+    re4_log("GX overlap: a thread of its own could run at most %.1f ms a picture side by side; %.1f draw-done and "
+            "%.1f token signals, %.0f KB of lists checked a picture; %.0f samples",
+            std::min(c[1][0], c[1][1]) * each, (double) gDrawDones / pictures, (double) gTokens / pictures,
+            gListChecked / 1024.0 / pictures, all);
+    wall = longest = 0;
+    pictures = slow = 0;
+    gDrawDones = gTokens = gListChecked = 0;
+}
+
 void chunkBoundary(u32 xfb, u32 width, u32 height)
 {
     re4gx::finishJobs();  // the chunk's vertices complete before it is queued
@@ -656,6 +742,8 @@ void chunkBoundary(u32 xfb, u32 width, u32 height)
     const long long cpuNow = re4cpu::ThreadNs();
     const long long cpuUs = gChunkCpuAt && cpuNow > gChunkCpuAt ? (cpuNow - gChunkCpuAt) / 1000 : 0;
     gChunkCpuAt = cpuNow;
+    measurePicture(start);
+    gInDrawing.store(0, std::memory_order_relaxed);
     if (gBoundaryAt && gWanted.load()) {
         gFrameMs += start - gBoundaryAt;
         gCoreUse.Picture();
@@ -2554,14 +2642,17 @@ void bpWrite(u32 word)
     switch (reg) {
     case 0x45:  // PE_DONE: everything before it is drawn (the vertex jobs read their memory)
         re4gx::finishJobs();
+        gDrawDones++;
         re4gx::peFinish();
         return;
     case 0x47:  // PE_TOKEN: the token register, no interrupt
         re4gx::finishJobs();
+        gTokens++;
         re4gx::peToken((u16) now, false);
         return;
     case 0x48:  // PE_TOKEN_INT
         re4gx::finishJobs();
+        gTokens++;
         re4gx::peToken((u16) now, true);
         return;
     case 0x64:  // TLUT source, loaded with 0x65
@@ -2600,6 +2691,9 @@ void callDisplayList(u32 address, u32 size, int depth)
     gListBytes += size;
     bool be = true;
     auto host = gHostLists.find((uintptr_t) list);
+    if (host != gHostLists.end() && host->second.size == size) {
+        gListChecked += size;
+    }
     if (host != gHostLists.end() && host->second.size == size && hashBytes(list, size, 0) == host->second.hash) {
         be = false;
     }
@@ -2780,6 +2874,7 @@ size_t command(const u8* p, size_t n, size_t* need, bool be, int depth)
             return 0;
         }
         gStats.commands++;
+        gInDrawing.store(1, std::memory_order_relaxed);
         if (chunk()) {
             bindTextures();
         }
@@ -2823,6 +2918,7 @@ void drain()
     if (!gStream) {
         return;
     }
+    gInLayer.store(1, std::memory_order_relaxed);
     const size_t arrived = written() - gCounted;
     gCounted = written();
     gStats.bytes += (u32) arrived;
@@ -2851,6 +2947,7 @@ void drain()
         gRead = 0;
     }
     setStop();
+    gInLayer.store(0, std::memory_order_relaxed);
 }
 
 void feed(const uint8_t* bytes, size_t n)

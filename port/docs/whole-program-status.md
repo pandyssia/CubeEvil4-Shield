@@ -22,6 +22,9 @@ Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/`
   Schreibzugriff, der keinen Befehl abschließt, landet direkt darin (vorher `feed` und `std::vector::insert` je
   Zugriff). Dekodiert wird zum selben Zeitpunkt wie bisher. Display-Listen aufnehmen (`toMemory`): ganzer Zugriff
   auf einmal statt Byte für Byte.
+- **Testschalter `RE4_GX_MEASURE=1`** (`gx_decode.cpp`; im Testbranch auf dem Shield Tablet voreingestellt): ein
+  Abtast-Thread liest jede Millisekunde, was der Spiel-Thread tut, und alle 600 Bilder steht „GX overlap: …“ im
+  Protokoll (wie viel ein eigener Thread der Schicht parallel laufen könnte).
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostet den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild (Testschalter `RE4_GX_NULL`, nur Branch `shield-gx-null-test`). Vorschlag, noch nicht
   beschlossen: die Schicht auf einen eigenen Thread (`port/docs/shield-k1/plan.md`).

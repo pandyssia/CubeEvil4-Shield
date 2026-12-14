@@ -552,6 +552,11 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     if (!settings.contains("RE4_GX_THREADS=") && "shieldtablet".equals(Build.DEVICE)) {
       coreSettings += ";RE4_GX_THREADS=2";
     }
+    // TEST BUILD ONLY (branch shield-gx-putpath): log how much a thread of its own for the GX layer could overlap
+    // (gx_decode.cpp, measurePicture)
+    if (!settings.contains("RE4_GX_MEASURE=") && "shieldtablet".equals(Build.DEVICE)) {
+      coreSettings += ";RE4_GX_MEASURE=1";
+    }
     // the app's own folder (on the shared storage, else internal), where test switches write (RE4_AUDIO_WAV)
     AppStorage.base(this);
     // Management -> "Delete All Data" (0.99.15, PlayerWipe): the memory card and the instant save go before the core
