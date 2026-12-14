@@ -1,6 +1,6 @@
 # Design: the GX layer on its own thread (draft, 2026-12-14)
 
-Plan.md "Proposal after the layer test", phase 2. Built on `shield-gp-thread`;
+Plan.md "Proposal after the layer test", phase 2. Built and on `master`;
 results in findings.md section 18.
 
 ## Today

@@ -18,6 +18,8 @@
 extern "C" {
 #endif
 
+/* GXWaitDrawDone (patch 0281): the decoder, which may run on its own thread, has reached the draw-done. */
+void re4_gx_gp_wait(void);
 void re4_gx_put_u8(unsigned char v);
 void re4_gx_put_u16(unsigned short v);
 void re4_gx_put_u32(unsigned int v);

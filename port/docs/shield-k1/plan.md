@@ -88,4 +88,4 @@ the PC room tour (needs a compiler and the disc data; the owner's PC has no comp
 tablet. Dropped for now: replacing the SDK's GX functions, packing the vertex format, more work on vertex reuse.
 
 **Result (2026-12-14):** step 2 built on `shield-gp-thread` and measured on the K1: about 8-9 ms of the game thread's
-33 ms freed, no crash after one fix (findings.md section 18). Not yet on `master`.
+33 ms freed, no crash after one fix (findings.md section 18). On `master`, on by default for the Shield Tablet.

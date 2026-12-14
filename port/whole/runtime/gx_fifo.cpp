@@ -20,6 +20,7 @@
 #include "gx_internal.h"
 #include "re4_runtime.h"
 
+#include <atomic>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -89,6 +90,7 @@ void toMemory(const u8* bytes, int n)
     if (gPi[5] != gPiSet) {
         // the library attached another FIFO (GXSetCPUFifo): start at its pointer (a list may be
         // recorded over one the vertex jobs still read)
+        re4gx::sync();
         re4gx::finishJobs();
         gWrite = gPi[5] & 0x03FFFFE0;
         gOverflow = false;
@@ -135,9 +137,10 @@ inline void put(const u8* bytes)
 
 // --- the PE -------------------------------------------------------------------
 
-bool gPendingFinish;
-bool gPendingToken;
-u16 gToken;
+// raised by the decoder (its own thread, if it has one), delivered on the game thread
+std::atomic<bool> gPendingFinish;
+std::atomic<bool> gPendingToken;
+std::atomic<u16> gToken;
 bool gDelivering;
 
 }  // namespace
@@ -538,14 +541,12 @@ void re4_gx_deliver_interrupts(void)
         return;
     }
     gDelivering = true;
-    re4gx::drain();
-    if (gPendingToken) {
-        gPendingToken = false;
-        gPe[7] = gToken;
+    re4gx::poll();
+    if (gPendingToken.exchange(false)) {
+        gPe[7] = gToken.load();
         re4_os_hw_interrupt(0x12);  // __OS_INTERRUPT_PI_PE_TOKEN
     }
-    if (gPendingFinish) {
-        gPendingFinish = false;
+    if (gPendingFinish.exchange(false)) {
         re4_os_hw_interrupt(0x13);  // __OS_INTERRUPT_PI_PE_FINISH
     }
     gDelivering = false;
