@@ -3155,11 +3155,11 @@ void drain()
         gRead += used;
     }
     if (gRead == written()) {
-        gFifo.w = gStream;
+        *gEnd = gStream;  // the stream's end: put()'s pointer only while the decoder is on the game thread
         gRead = gCounted = 0;
     } else if (gRead >= 4096) {
         memmove(gStream, gStream + gRead, written() - gRead);
-        gFifo.w -= gRead;
+        *gEnd -= gRead;
         gCounted -= gRead;
         gRead = 0;
     }
