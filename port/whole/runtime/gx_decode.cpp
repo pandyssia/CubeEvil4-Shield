@@ -652,10 +652,12 @@ long long gChunkCpuAt;                // the core thread's processor time at the
 // still takes chunks. Waits while every slot is queued or being read.
 // RE4_GX_MEASURE=1 (port/docs/shield-k1/gp-thread-design.md): how much of the game thread's time a thread of its own
 // for this layer could overlap. A sampler reads once a millisecond what the game thread does: in this layer, in the
-// game's code, or not running; and whether that is between a picture's first draw and its display copy. Only the
-// sampler reads the flags while they change.
-std::atomic<int> gInLayer, gInDrawing;
-std::atomic<u32> gSamples[2][3];  // [drawing][game, layer, not running]
+// game's code, or not running; whether that is between a picture's first draw and its display copy; and after how
+// many of the picture's draw-done waits (a second thread could only overlap between two waits). "Running" is running
+// or ready to run, so the log also gives the thread's processor time. Only the sampler reads the flags.
+constexpr int kParts = 4;  // parts of a picture between draw-done waits (the last takes any further ones)
+std::atomic<int> gInLayer, gInDrawing, gPart;
+std::atomic<u32> gSamples[2][kParts][3];  // [drawing][part][game, layer, not running]
 u32 gDrawDones, gTokens, gListChecked;
 int gMeasure = -1;  // RE4_GX_MEASURE (-1: not read yet)
 
@@ -679,16 +681,16 @@ void sampler(int tid)
         const char* name = strrchr(line, ')');
         const bool running = name && name[1] && name[2] == 'R';
         const int what = !running ? 2 : gInLayer.load(std::memory_order_relaxed) ? 1 : 0;
-        gSamples[gInDrawing.load(std::memory_order_relaxed)][what]++;
+        gSamples[gInDrawing.load(std::memory_order_relaxed)][gPart.load(std::memory_order_relaxed)][what]++;
     }
     close(fd);
 }
 
 // Once per picture, on the game thread.
-void measurePicture(long long now)
+void measurePicture(long long now, long long cpuUs)
 {
     static long long last;
-    static double wall, longest;
+    static double wall, longest, cpu;
     static unsigned pictures, slow;
     if (gMeasure < 0) {
         const char* env = getenv("RE4_GX_MEASURE");
@@ -706,29 +708,39 @@ void measurePicture(long long now)
         wall += ms;
         longest = std::max(longest, ms);
         slow += ms > 40;
+        cpu += cpuUs / 1000.0;
         pictures++;
     }
     last = now;
     if (pictures < 600) {
         return;
     }
-    double c[2][3], all = 0;
-    for (int d = 0; d < 2; d++) {
-        for (int w = 0; w < 3; w++) {
-            c[d][w] = gSamples[d][w].exchange(0);
-            all += c[d][w];
+    double c[2][3] = {}, all = 0, side = 0;
+    for (int p = 0; p < kParts; p++) {
+        double part[3];
+        for (int d = 0; d < 2; d++) {
+            for (int w = 0; w < 3; w++) {
+                const double n = gSamples[d][p][w].exchange(0);
+                c[d][w] += n;
+                all += n;
+                if (d) {
+                    part[w] = n;
+                }
+            }
         }
+        side += std::min(part[0], part[1]);
     }
     const double each = all > 0 ? wall / pictures / all : 0;
-    re4_log("GX overlap: %u pictures, %.1f ms each, %u over 40 ms (longest %.0f ms); while drawing: layer %.1f ms, "
-            "game %.1f ms, not running %.1f ms; before drawing: layer %.1f ms, game %.1f ms, not running %.1f ms",
-            pictures, wall / pictures, slow, longest, c[1][1] * each, c[1][0] * each, c[1][2] * each, c[0][1] * each,
-            c[0][0] * each, c[0][2] * each);
-    re4_log("GX overlap: a thread of its own could run at most %.1f ms a picture side by side; %.1f draw-done and "
-            "%.1f token signals, %.0f KB of lists checked a picture; %.0f samples",
-            std::min(c[1][0], c[1][1]) * each, (double) gDrawDones / pictures, (double) gTokens / pictures,
+    re4_log("GX overlap: %u pictures, %.1f ms each, %u over 40 ms (longest %.0f ms), game thread %.1f ms of processor "
+            "time each; while drawing: layer %.1f ms, game %.1f ms, not running %.1f ms; before drawing: layer %.1f ms, "
+            "game %.1f ms, not running %.1f ms (running or ready to run)",
+            pictures, wall / pictures, slow, longest, cpu / pictures, c[1][1] * each, c[1][0] * each, c[1][2] * each,
+            c[0][1] * each, c[0][0] * each, c[0][2] * each);
+    re4_log("GX overlap: a thread of its own could run at most %.1f ms a picture side by side (between the draw-done "
+            "waits); %.1f draw-done and %.1f token signals, %.0f KB of lists checked a picture; %.0f samples",
+            side * each, (double) gDrawDones / pictures, (double) gTokens / pictures,
             gListChecked / 1024.0 / pictures, all);
-    wall = longest = 0;
+    wall = longest = cpu = 0;
     pictures = slow = 0;
     gDrawDones = gTokens = gListChecked = 0;
 }
@@ -742,8 +754,9 @@ void chunkBoundary(u32 xfb, u32 width, u32 height)
     const long long cpuNow = re4cpu::ThreadNs();
     const long long cpuUs = gChunkCpuAt && cpuNow > gChunkCpuAt ? (cpuNow - gChunkCpuAt) / 1000 : 0;
     gChunkCpuAt = cpuNow;
-    measurePicture(start);
+    measurePicture(start, cpuUs);
     gInDrawing.store(0, std::memory_order_relaxed);
+    gPart.store(0, std::memory_order_relaxed);
     if (gBoundaryAt && gWanted.load()) {
         gFrameMs += start - gBoundaryAt;
         gCoreUse.Picture();
@@ -2643,6 +2656,7 @@ void bpWrite(u32 word)
     case 0x45:  // PE_DONE: everything before it is drawn (the vertex jobs read their memory)
         re4gx::finishJobs();
         gDrawDones++;
+        gPart.store(std::min(gPart.load(std::memory_order_relaxed) + 1, kParts - 1), std::memory_order_relaxed);
         re4gx::peFinish();
         return;
     case 0x47:  // PE_TOKEN: the token register, no interrupt
