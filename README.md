@@ -13,9 +13,11 @@ own images of both discs of your own copy.
 **Goal:** a steady 30 fps on the Shield Tablet, which also means full game speed (the game logic
 runs at 30 Hz).
 
-**Status (2026-12-12):** in progress, tested on one tablet. In a slow view of the first area the game
-now holds 30 pictures a second, and the game thread needs about 22 of its 33 ms. Busy scenes, fights and
-long sessions have not been measured yet.
+**Status (2026-12-14):** in progress, tested on one tablet. In a slow view of the first area the game holds
+30 pictures a second, with the game thread busy for about 25 of its 33 ms. A test showed that about 9-11 ms of
+that is the layer that stands in for the GameCube's graphics chip; moving it to its own processor core is the
+next step proposed, not yet started. Busy scenes, fights and long sessions have not been measured, and the
+slowdowns noticed in play have not been captured yet.
 
 What this fork changes:
 

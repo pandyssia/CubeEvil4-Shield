@@ -14,6 +14,12 @@ From the owner's PC with `adb`, game running at the spot to measure.
 - Function names need the unstripped libraries of the same build (artifact `symbols-<commit>`, kept 14 days).
 - Afterwards: delete both copies of `simpleperf` and `perf.data`, and set `security.perf_harden` back to 1.
 
+## Without `adb`
+
+- The app keeps its own log: **SELECT > Management > Error log > Save report** gives a zip with `logs/core-log.txt` (this run) and `logs/previous/`. Save it before closing the game, or take the previous run from the next one.
+- Test switches cannot be set from the menu. A test build has to turn them on itself (`CoreActivity`, gated on `Build.DEVICE` `shieldtablet`) on its own branch, as `shield-gx-null-test` does with `RE4_GX_NULL`.
+- When comparing halves or runs, compare cycles (ms x MHz): a lighter load lowers the clock and inflates the milliseconds.
+
 ## What to capture (Stage 0 of plan.md)
 
 For each of two fixed scenes (worst view direction and a light direction in the first village area; room r10f in the upstream status doc is the known worst case):

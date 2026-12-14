@@ -1,6 +1,7 @@
 # Findings: why CubeEvil4 runs poorly on the Tegra K1
 
 Evidence tags are defined in [README.md](README.md). Paths are relative to the repo root.
+**Measured since (2026-12-14):** section 16 puts the GX layer above command reading at 9-11 ms of the game thread's 25-27 ms.
 **Bottom line (`estimate`):** the K1 is mainly **CPU-bound**, not GPU-bound. The port emulates the GameCube's graphics processor (GP) in software on the CPU every frame. The K1's four Cortex-A15 cores are fast enough for the game logic but not for logic plus that emulation plus the GL driver calls. The Kepler GPU is probably not the limit at low resolution.
 
 ## 1. How a frame is produced (architecture, `code-read`)

@@ -1,6 +1,6 @@
 # Plan: K1 performance work
 
-Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.md](decisions.md). Status (2026-12-12): parts of stages 0, 1, 2 and 4 are done, see "Results" at the end; the rest is still a proposal. The user's stated direction: get culling in place, build a GameCube-like efficient CPU/GPU relationship, drop Vulkan and extras on the K1.
+Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.md](decisions.md). Status (2026-12-14): parts of stages 0, 1, 2 and 4 are done, see "Results"; what is proposed now is at the end, "Proposal after the layer test", and takes the place of the order of stages 3-5. The user's stated direction: get culling in place, build a GameCube-like efficient CPU/GPU relationship, drop Vulkan and extras on the K1.
 
 ## Ground rules
 
@@ -69,3 +69,20 @@ Game logic is locked at 30 Hz, so 60 fps means interpolated frames (existing 60 
 | 4 | Reuse of converted vertices (`RE4_GX_REUSE=1`) | r100, 153k vertices | about 26 ms (scaled from 24.7 ms) | 27.2 ms, no gain, left off | 2026-12-12 | `57e77a51` |
 | 1 | 32-bit core built for VFPv4, so `fmaf` is in hardware | r100, lighter view | game "models" 3.0-3.1 ms | 1.4 ms | 2026-12-12 | `24c9d505` |
 | 2 | Ring mapped without the coherent bit | r100 | copy 4.4 ms for 5.0 MB | 4.6 ms for 5.3 MB, no gain, removed | 2026-12-12 | `08004d82` |
+| 0 | Cost of the GX layer above command reading (`RE4_GX_NULL`, test branch) | r100, 150k vertices | game thread 58-60 M cycles a picture | 34-35 M with it off: 9-11 ms at 2.2 GHz | 2026-12-14 | `db950a36` |
+
+## Proposal after the layer test (2026-12-14, not yet approved)
+
+Order suggested by a second review and agreed with here. Savings are estimates for the game thread, not measurements.
+
+| Phase | What | Game thread | Visual risk |
+|---|---|---|---|
+| 0 | Measure the layer's cost by switching it off | done: 9-11 ms, above the 6 ms condition | none |
+| 1 | Cheap command put path: inline store into a fixed buffer instead of `put` > `feed` > `vector::insert`; `memcpy` in `toMemory` (`gx_fifo.cpp`, `re4_gx_fifo.h`, `gx_decode.cpp`) | 1.5-2.5 ms | none expected (same bytes) |
+| 2 | GP thread: the game thread only writes the command bytes into a ring; decode, display lists, state and textures run on their own thread. It must catch up at PE_DONE, the tokens and the retrace | 5-10 ms | medium: the layer reads game memory later than now |
+| 3 | Keep static display-list geometry converted and in graphics memory | 1-3 ms; much less helper and render work | high: stale geometry if a change is missed |
+| 4 | Vertex conversion in the vertex shader, only if still limited | little | not rated |
+
+Phase 2 behind a switch, so both ways can be compared and the old one kept. Check: the same chunk bytes as today over
+the PC room tour (needs a compiler and the disc data; the owner's PC has no compiler), then fewer slow pictures on the
+tablet. Dropped for now: replacing the SDK's GX functions, packing the vertex format, more work on vertex reuse.

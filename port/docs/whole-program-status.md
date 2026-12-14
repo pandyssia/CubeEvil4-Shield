@@ -3,7 +3,7 @@
 Diese Datei ist das Gedächtnis zwischen den Sitzungen. Jede Sitzung liest sie
 zuerst und aktualisiert sie am Ende (siehe `CLAUDE.md`).
 
-## Shield-Tablet-Fork: Änderungen am Port (Stand 12.12.2026, Branch `shield-k1-docs`)
+## Shield-Tablet-Fork: Änderungen am Port (Stand 14.12.2026, Branch `master`)
 
 Fork `pandyssia/CubeEvil4-Shield` für das NVIDIA Shield Tablet (Tegra K1, 32 bit, Android 7.0). Messwerte und
 Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/` sind unverändert.
@@ -18,6 +18,9 @@ Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/`
   aus, weil ohne Gewinn.
 - **Protokollzeile „GX vertex ring: … copied in …“** (`gx_gl.cpp`): Größe und Dauer der Ring-Kopie alle 600 Bilder.
 - **APK-Bau mit GitHub Actions:** `.github/workflows/android.yml`.
+- **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostet den Spiel-Thread in der langsamen
+  r100-Ansicht 9–11 ms je Bild (Testschalter `RE4_GX_NULL`, nur Branch `shield-gx-null-test`). Vorschlag, noch nicht
+  beschlossen: die Schicht auf einen eigenen Thread (`port/docs/shield-k1/plan.md`).
 
 Getestet auf einem Shield Tablet in ruhigen Ansichten von r100 und im Benchmark der App (r11b). Nicht getestet:
 belebte Szenen, lange Spielzeit, andere Geräte.
