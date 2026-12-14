@@ -1,7 +1,9 @@
 # Findings: why CubeEvil4 runs poorly on the Tegra K1
 
 Evidence tags are defined in [README.md](README.md). Paths are relative to the repo root.
-**Measured since (2026-12-14):** section 16 puts the GX layer above command reading at 9-11 ms of the game thread's 25-27 ms.
+**Measured since (2026-12-14):** section 16 puts the GX layer above command reading at 9-11 ms of the game thread's 25-27 ms,
+and section 18 moves the layer to its own thread. Sections 1-6 are the analysis from before; sections 7 on are measurements in order.
+
 **Bottom line (`estimate`):** the K1 is mainly **CPU-bound**, not GPU-bound. The port emulates the GameCube's graphics processor (GP) in software on the CPU every frame. The K1's four Cortex-A15 cores are fast enough for the game logic but not for logic plus that emulation plus the GL driver calls. The Kepler GPU is probably not the limit at low resolution.
 
 ## 1. How a frame is produced (architecture, `code-read`)
@@ -43,7 +45,7 @@ Written before any tablet measurement. Since then: cause 1 was tried and gave no
 ## 4. Other repo observations
 
 - `gx_gl.cpp` uses a per-chunk `glBufferData` upload in `UploadChunk` because `vertexRing` is off by default (`code-read`). A persistent-mapped ring is possible on the K1 and is a candidate small win (`unverified`).
-- An async PBO depth readback already exists (`SnapshotDepth`/`DeliverDepth`, `kDepthWidth` x `kDepthHeight`). It is a possible source for occlusion culling (plan.md, stage 3).
+- An async PBO depth readback already exists (`SnapshotDepth`/`DeliverDepth`, `kDepthWidth` x `kDepthHeight`). It is a possible source for occlusion culling (plan.md, "Remaining ideas").
 - `glFinish` appears only in env-gated debug timing (`RE4_GX_COPY_TIME`). `GxCore::Split` timers are sampled since 1.2.2, so clock reads are not per draw.
 - Own-buffer MSAA is used on the K1 because `EXT_multisampled_render_to_texture` is absent (`measured-K1`: 4x MSAA costs about +2.9 ms at native resolution).
 - `gx_vk.cpp` lines 983 and 5150 use `timestampPeriod`. The K1 reports 3 ns but the real value is about 2.606 ns, so Vulkan GPU times are overstated by about 15%. Irrelevant while Vulkan is out of scope.
@@ -213,6 +215,7 @@ doubled to a game frame.
   it 34.6-34.7 ms; gaps over 40 ms between refreshes per half: 2 with, 23 and 27 without.
 - First build (`59d0da85`) died at the first switch: `drain()` rewound and compacted `gFifo.w`, by then the game
   thread's write position in a queue piece. Fixed in `6020df0e`.
-- Not reviewed by a second reader (the owner skipped it). Open before general use: with the thread on,
-  `hintChunk()` is skipped, so the performance hint and the core placement checks stop (no effect on the K1's four
-  equal cores).
+- Not reviewed by a second reader (the owner skipped it).
+- On `master` since `c3bdd469` with the test code removed and the thread always on; `hintChunk()`, skipped in this
+  test build, runs again there. Core placement still does not include the layer thread (no effect on the K1's four
+  equal cores). That build has not been run on the tablet yet.

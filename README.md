@@ -13,11 +13,11 @@ own images of both discs of your own copy.
 **Goal:** a steady 30 fps on the Shield Tablet, which also means full game speed (the game logic
 runs at 30 Hz).
 
-**Status (2026-12-14):** in progress, tested on one tablet. In a slow view of the first area the game holds
-30 pictures a second, with the game thread busy for about 25 of its 33 ms. A test showed that about 9-11 ms of
-that is the layer that stands in for the GameCube's graphics chip; moving it to its own processor core is the
-next step proposed, not yet started. Busy scenes, fights and long sessions have not been measured, and the
-slowdowns noticed in play have not been captured yet.
+**Status (2026-12-14):** in progress, tested on one tablet. The layer that stands in for the GameCube's graphics
+chip now runs on a processor core of its own, which frees about 8-9 ms of each 33 ms game frame on the busiest
+core. In the measured views of the first area the game holds full speed standing still. Slowdowns have been
+recorded while playing; how many remain with the second core has not been measured properly. Fights, crowded
+scenes and long sessions have not been tested.
 
 What this fork changes:
 
@@ -27,6 +27,7 @@ What this fork changes:
 | Fixed a sound thread that ran in a busy loop on 32-bit Android 7 | freed almost a whole core |
 | Two vertex helper threads instead of one | about 3.5 ms a picture off the game thread |
 | 32-bit core built for VFPv4 | about 1.5 ms a picture off the game's model work |
+| The graphics-chip layer on its own core (Shield Tablet only) | about 8-9 ms of each game frame off the busiest core |
 
 The 32-bit build therefore **needs a processor with VFPv4** (Cortex-A7, A15 or newer). It no longer runs on
 Cortex-A8 or A9 devices.
@@ -37,8 +38,8 @@ and notes with all measurements in [port/docs/shield-k1/](port/docs/shield-k1/RE
 ## Building
 
 [GitHub Actions](https://github.com/pandyssia/CubeEvil4-Shield/actions/workflows/android.yml) builds
-the game core and a debug APK on every push that changes the code. It can also be started by hand once
-the workflow is on the default branch. Each successful run offers:
+the game core and a debug APK on every push that changes the code, and it can be started by hand. Each
+successful run offers:
 
 | Artifact | Contents |
 |---|---|

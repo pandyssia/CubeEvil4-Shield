@@ -11,7 +11,7 @@ This is the best evidence that a comparable CPU class stays well below 30 fps in
 
 ## Techniques worth borrowing (ranked by expected value, `estimate`)
 
-1. **Cross-frame decode and vertex cache** (`runtime/src/hle/gx/fifo_parser.cpp`: `deccache`, `s_vtx_cache`). About 200,000 decoded vertices per frame are mostly identical frame to frame. Additive fallback for display lists that change, plus "volatile overlay" tracking for data that is rewritten. CubeEvil4 has no such cache (`gx_decode.cpp`), so this is the largest gap. Plan stage 4.
+1. **Cross-frame decode and vertex cache** (`runtime/src/hle/gx/fifo_parser.cpp`: `deccache`, `s_vtx_cache`). About 200,000 decoded vertices per frame are mostly identical frame to frame. Additive fallback for display lists that change, plus "volatile overlay" tracking for data that is rewritten. CubeEvil4 has no such cache (`gx_decode.cpp`), so this is the largest gap. See plan.md "Remaining ideas"; the reuse tried on the K1 gave no gain (findings.md sections 10, 11).
 2. **Prefetching pointer chains during decode**, in the same file. Cortex-A15 DRAM latency is 126-141 ns (`measured-K1`), so prefetch matters.
 3. **A separate FIFO parse thread.** CubeEvil4 already has vertex helper threads but a different split; compare before adopting.
 4. **Hard thread pinning on homogeneous 4-core devices** (`runtime/src/core/thread_place.cpp`). CubeEvil4 leaves placement to Android when all cores are alike (`KeepOffSlowCores` in `port/whole/runtime/re4_cpu_info.h`). Only worth testing if the profile shows migration costs.

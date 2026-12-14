@@ -1,6 +1,6 @@
 # Profiling on the Shield Tablet
 
-The first K1 profiles were taken on 2026-12-12 (findings.md sections 12, 13). What worked is under "Recipe that works on the Shield"; the parts below it describe the upstream tooling, which was not used.
+The first K1 profiles were taken on 2026-12-12 (findings.md sections 12, 13).
 
 ## Recipe that works on the Shield
 
@@ -16,41 +16,26 @@ From the owner's PC with `adb`, game running at the spot to measure.
 
 ## Without `adb`
 
-- The app keeps its own log: **SELECT > Management > Error log > Save report** gives a zip with `logs/core-log.txt` (this run) and `logs/previous/`. Save it before closing the game, or take the previous run from the next one.
-- Test switches cannot be set from the menu. A test build has to turn them on itself (`CoreActivity`, gated on `Build.DEVICE` `shieldtablet`) on its own branch, as `shield-gx-null-test` does with `RE4_GX_NULL`.
-- When comparing halves or runs, compare cycles (ms x MHz): a lighter load lowers the clock and inflates the milliseconds.
+- The app keeps its own log: **SELECT > Management > Error log > Save report** gives a zip with `logs/core-log.txt` (this run), `logs/previous/` and `logs/last-crash/`. Save it before closing the game, or take the previous run from the next one. Check the times: an old crash stays in `last-crash`.
+- Test switches cannot be set from the menu. A test build has to turn them on itself (`CoreActivity`, gated on `Build.DEVICE` `shieldtablet`) on its own branch.
+- When comparing halves or runs, compare cycles (ms x MHz): a lighter load lowers the clock and inflates the milliseconds. A test that alternates every 30 s in one view compares best.
 
-## What to capture (Stage 0 of plan.md)
+## Reading `core-log.txt`
 
-For each of two fixed scenes (worst view direction and a light direction in the first village area; room r10f in the upstream status doc is the known worst case):
-1. Frame pacing: achieved fps and whether game speed holds 100%.
-2. Per-thread CPU: game thread, vertex helper, render thread, audio. Use simpleperf.
-3. Counts per frame: draws, triangles, converted vertices (the port prints "GX core" log lines and has a debug HUD, `RE4_DEBUG_HUD`).
-4. CPU clock during the run (`/sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq`) to confirm the clock sag seen in K1Bench.
-5. Core mode: search logcat for `MEM1 is taken in the app's process` (core process fallback) versus none (in-process core).
-6. Repeat with `RE4_GX_THREADS=0`, `1`, `2` and with view distance Short and None (settings key `RE4_GX_THREADS` in `test-core-app.ps1:515`, option `-GxThreads`).
+- `GX core: 600 chunks, ...` every 600 game pictures: time per picture, waiting for the renderer, idle, FIFO and list bytes, vertices, processor time, clock. With the layer thread on, the processor time is the layer thread's.
+- `GX thread: the layer on its own thread` once, when the thread starts.
+- `VIFlush` comes twice per game picture, so anything counted per `VIFlush` is per half picture.
+- `GX: the command stream lost its place` or `unknown command`: the decoder is out of step; the lines before it matter.
+- Threads worth looking at: the game thread, `re4-gx-layer`, the two vertex helpers, the render thread, `AudioTrack`.
 
-## Reading the result
+## Reading a `simpleperf` profile with upstream's tool
 
 ```
 python3 port/tools/android_profile.py RAW.txt THREADS.txt [symbol dirs...]
 ```
 - `RAW.txt`: `simpleperf report --sort tid,dso,vaddr_in_file -n`
 - `THREADS.txt`: `simpleperf report --sort tid,comm -n`
-- Needs the NDK (`ANDROID_NDK_HOME`, default `/opt/android-ndk-r28c`) for `llvm-symbolizer`, and unstripped ARM32 libraries from the core build (`port/tools/whole_build_android.sh`).
-
-## Hypotheses to confirm or refute with the profile
-
-| Hypothesis | Confirming signal |
-|---|---|
-| Decode dominates (findings cause 1) | `convertVertices` and FIFO parse top the game or helper thread |
-| Per-draw port overhead dominates (cause 2) | render thread time per draw far above 1 us; time in `gx_gl.cpp`/`gx_core.cpp` state and uniform code, not in the GL driver (`libGLES_*`/`libnvrm*`) |
-| Too few helpers (cause 4) | game thread waits on vertex jobs; changing `RE4_GX_THREADS` moves frame time |
-| Software math (cause 5) | `sqrtf`, `sinf`, `cosf`, fdlibm functions or vector-assembly replacements show in hot functions |
-| CPU clock sag (cause 7) | `scaling_cur_freq` far below 2218 MHz during the run |
-| GPU-bound at the chosen scale | frame time scales with the resolution scale setting; use `EXT_disjoint_timer_query` (present on K1) |
-
-If the GPU turns out to be the limit at a given scale, revisit stages 1 (scale/MSAA defaults) before the CPU stages.
+- Needs the NDK (`ANDROID_NDK_HOME`, default `/opt/android-ndk-r28c`) for `llvm-symbolizer`, and the unstripped libraries of the same build.
 
 ## Static check
 
@@ -61,4 +46,4 @@ Last run on upstream `dd6efc3a`: 0 errors, 164 warnings, 2,226 notices (mostly `
 
 ## Handoff convention
 
-Because only the fork owner can run the tablet: give exact PowerShell and adb commands to copy, say where results land (the upstream scripts write to the Desktop folders `RE4-Kern-App` / `RE4-Kern-Pruefung`), and ask for the files back. In the cloud workspace the files can be read after the owner attaches them.
+Only the fork owner can run the tablet: give exact PowerShell or `adb` commands to copy, or ask for the saved report, and say what to do in the game while it records.

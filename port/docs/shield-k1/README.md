@@ -3,14 +3,15 @@
 **Audience:** AI agents (and humans) working on this fork. Read this file first, then only the files your task needs.
 **Fork:** `pandyssia/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
 **Goal:** make CubeEvil4 run well on the NVIDIA Shield Tablet (Tegra K1, 32-bit ARM, Android 7.0). Today it runs 10-60 fps in the first area depending on view direction and cannot hold 100% game speed (user observation, one tablet).
-**Status (2026-12-14):** four speed changes are in and measured on the tablet (findings.md sections 7-15, plan.md "Results"), and the cost of the GX layer on the game thread is measured (section 16). Older sections that are tagged `code-read` or `estimate` are the analysis from before any measurement; where they disagree with a `measured-K1` section, the measurement wins. `master` is the working state; the timed test build is on branch `shield-gx-null-test` and is not meant to be merged.
+**Status (2026-12-14):** the GX layer runs on its own thread on the Shield Tablet (findings.md section 18), on top of four smaller changes (sections 7-15). `master` is the working state. The `master` build with the thread always on (`c3bdd469`) has not yet been run on the tablet; the thread itself was tested in a build that switched it off and on. Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
 
 ## Files
 
 | File | Read it when |
 |---|---|
 | [findings.md](findings.md) | You need to know why the port is slow on the K1, with evidence levels and code locations |
-| [plan.md](plan.md) | You are about to implement something; staged work plan, gating rules, expected gain |
+| [plan.md](plan.md) | You are about to implement something; what is done, what is next, the ground rules |
+| [gp-thread-design.md](gp-thread-design.md) | You touch `gx_decode.cpp` or `gx_fifo.cpp`: how the layer thread works and what can go wrong |
 | [k1-hardware.md](k1-hardware.md) | You need K1 facts (CPU, GPU, GL extensions, measured costs) condensed for this project |
 | [decisions.md](decisions.md) | You wonder why something is out of scope (Vulkan, extras, exactness) or what the user decided |
 | [profiling.md](profiling.md) | You want to capture a profile on the tablet or check a hypothesis |
@@ -41,8 +42,21 @@
 
 ## Open items (as of 2026-12-14)
 
-1. Decide on the GP thread (plan.md, "Proposal after the layer test"). Proposed, not yet approved.
-2. Capture the slowdown the owner notices: log every slow picture with clock and temperature while playing normally. Standing still in the test view gave no picture over 40 ms.
+1. Run the `master` build on the tablet: startup, title screen, a video, inventory and map, a change of area, saving at a typewriter. The layer thread has never been on during startup or the title.
+2. Measure play with the thread on: how many late pictures are left, and what the slow ones cost.
 3. Measure busy scenes (village, fights) and a session of 30 minutes or more (heat, clocks). Every number so far is from quiet views.
-4. A profile of a build with matching symbols: most of `libre4_platform.so`'s time on the game thread is still unnamed.
-5. License check of upstream (the app's name among other terms) before publishing builds from the fork.
+4. A profile of a build with matching symbols: most of `libre4_platform.so`'s time is still unnamed.
+5. Before the thread is used on any other device: core placement and the performance hint do not know about it, and `coreCpuUs` (the app's benchmark) now times it instead of the game thread.
+6. License check of upstream (the app's name among other terms) before publishing builds from the fork.
+
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| `master` | the working state |
+| `shield-gp-thread` | the layer thread's test build (switches every 30 s, logs each half) |
+| `shield-gx-putpath` | the overlap measurement (`RE4_GX_MEASURE`) |
+| `shield-gx-null-test` | the layer switched off on a timer (`RE4_GX_NULL`) |
+| `shield-k1-docs` | early notes, all merged |
+
+The three test branches are records of how the numbers were taken and are not to be merged.
