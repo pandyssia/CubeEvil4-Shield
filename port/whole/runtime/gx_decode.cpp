@@ -37,6 +37,7 @@
 #include <mutex>
 #include <pthread.h>
 #include <stdlib.h>
+#include <time.h>
 #include <thread>
 #include <fcntl.h>
 #include <stdio.h>
@@ -745,13 +746,23 @@ void measurePicture(long long now, long long cpuUs)
     gDrawDones = gTokens = gListChecked = 0;
 }
 
+thread_local bool tOnLayerThread;
+
 void chunkBoundary(u32 xfb, u32 width, u32 height)
 {
     re4gx::finishJobs();  // the chunk's vertices complete before it is queued
-    hintChunk();
+    if (!tOnLayerThread) {
+        hintChunk();  // it takes its caller for the game thread
+    }
     const long long start = nowMs();
     // the core thread's processor time for this chunk (Re4GxChunk::coreCpuUs, the app's benchmark)
     const long long cpuNow = re4cpu::ThreadNs();
+    static bool lastOnLayer;
+    if (tOnLayerThread != lastOnLayer) {  // another thread since the chunk before: its clock starts over
+        lastOnLayer = tOnLayerThread;
+        gChunkCpuAt = 0;
+        gCoreUse.lastNs = 0;
+    }
     const long long cpuUs = gChunkCpuAt && cpuNow > gChunkCpuAt ? (cpuNow - gChunkCpuAt) / 1000 : 0;
     gChunkCpuAt = cpuNow;
     measurePicture(start, cpuUs);
@@ -2912,13 +2923,205 @@ size_t gCapacity;
 size_t gRead;
 size_t gCounted;  // bytes from the buffer's start already in the counters
 size_t gNeed = 1;
+u8* gLayerEnd;                  // the stream's end while the layer has its own thread
+u8** gEnd = &re4gx::gFifo.w;    // else put()'s pointer is the end
 
-size_t written() { return (size_t) (re4gx::gFifo.w - gStream); }
+size_t written() { return (size_t) (*gEnd - gStream); }
 
 // The stores below this end complete no command and fit: put() does them itself.
 void setStop()
 {
-    re4gx::gFifo.stop = gStream + std::min(gRead + gNeed, gCapacity);
+    if (gEnd == &re4gx::gFifo.w) {
+        re4gx::gFifo.stop = gStream + std::min(gRead + gNeed, gCapacity);
+    }
+}
+
+// Bytes appended to the stream and worked through, on whichever thread the decoder runs.
+void decode(const u8* bytes, size_t n)
+{
+    if (!gStream || written() + n > gCapacity) {
+        // room for it: a command longer than the buffer (a long draw) makes it grow
+        const size_t used = gStream ? written() : 0;
+        const size_t capacity = std::max((used + n) * 2, (size_t) 256 * 1024);
+        u8* grown = (u8*) realloc(gStream, capacity);
+        if (!grown) {
+            re4_log("GX: no memory for %zu bytes of the command stream", capacity);
+            abort();
+        }
+        gStream = grown;
+        gCapacity = capacity;
+        *gEnd = gStream + used;
+    }
+    memcpy(*gEnd, bytes, n);
+    *gEnd += n;
+    if (written() - gRead >= gNeed) {
+        re4gx::drain();
+    } else {
+        setStop();
+    }
+}
+
+// --- a thread of the layer's own -------------------------------------------------
+//
+// RE4_GX_GPTHREAD (port/docs/shield-k1/gp-thread-design.md): 1 the decoder runs on its own thread, 2 (test) it does
+// every other 30 s, 0 or unset never. While it does, put() writes into pieces of a queue; a full piece, a sync()
+// and a poll() hand one over. The game thread waits (sync) where it reads or changes what the decoder uses: at
+// GXDrawDone (patch 0281), VIFlush, a display list being recorded, and the port's calls into the decoder. The
+// decoder reads vertex arrays, display lists and textures later than before, as the GameCube's GP did.
+constexpr size_t kPieceBytes = 2048;
+constexpr u32 kPieceCount = 256;
+struct Piece {
+    u32 n;
+    u8 bytes[kPieceBytes];
+};
+Piece gPieces[kPieceCount];
+std::mutex gLayerMutex;
+std::condition_variable gLayerWork, gLayerDone;
+u32 gPiecesIn, gPiecesOut;  // handed over (written by the game thread), decoded; under gLayerMutex
+bool gLayerOn;              // the game thread's: the decoder runs on its own thread
+bool gLayerStarted;
+clockid_t gLayerClock;
+long long gLayerWaitNs;     // the game thread's waits since the last log line
+u32 gLayerWaits;
+
+void layerThread()
+{
+    tOnLayerThread = true;
+    pthread_setname_np(pthread_self(), "re4-gx-layer");
+    for (;;) {
+        std::unique_lock<std::mutex> lock(gLayerMutex);
+        gLayerWork.wait(lock, [] { return gPiecesIn != gPiecesOut; });
+        const Piece& piece = gPieces[gPiecesOut % kPieceCount];
+        lock.unlock();
+        decode(piece.bytes, piece.n);
+        lock.lock();
+        gPiecesOut++;
+        gLayerDone.notify_all();
+    }
+}
+
+// put() writes into the next free piece from here on.
+void openPiece()
+{
+    Piece& piece = gPieces[gPiecesIn % kPieceCount];
+    re4gx::gFifo.w = piece.bytes;
+    re4gx::gFifo.stop = piece.bytes + kPieceBytes;
+}
+
+void handOverPiece()
+{
+    Piece& piece = gPieces[gPiecesIn % kPieceCount];
+    piece.n = (u32) (re4gx::gFifo.w - piece.bytes);
+    if (piece.n == 0) {
+        return;
+    }
+    {
+        std::unique_lock<std::mutex> lock(gLayerMutex);
+        gPiecesIn++;
+        gLayerWork.notify_one();
+        if (gPiecesIn - gPiecesOut >= kPieceCount) {  // the queue is full
+            const long long from = nowNs();
+            gLayerDone.wait(lock, [] { return gPiecesIn - gPiecesOut < kPieceCount; });
+            gLayerWaitNs += nowNs() - from;
+            gLayerWaits++;
+        }
+    }
+    openPiece();
+}
+
+// The decoder to its own thread or back; only between two commands, with everything decoded.
+void setLayerThread(bool on)
+{
+    if (on == gLayerOn || !gStream || written() != gRead) {
+        return;
+    }
+    if (on) {
+        if (!gLayerStarted) {
+            gLayerStarted = true;
+            std::thread thread(layerThread);
+            pthread_getcpuclockid(thread.native_handle(), &gLayerClock);
+            thread.detach();
+        }
+        gLayerEnd = gStream;
+        gEnd = &gLayerEnd;
+        gRead = gCounted = 0;
+        openPiece();
+        gLayerOn = true;
+    } else {
+        gLayerOn = false;
+        gEnd = &re4gx::gFifo.w;
+        re4gx::gFifo.w = gStream;
+        gRead = gCounted = 0;
+        setStop();
+    }
+}
+
+long long clockNs(clockid_t clock)
+{
+    timespec t;
+    return clock_gettime(clock, &t) == 0 ? t.tv_sec * 1000000000LL + t.tv_nsec : 0;
+}
+
+// Once per picture on the game thread, after sync(): the test's switching and its log line.
+constexpr int kLayerHalf = 30, kLayerSettle = 3;  // seconds
+void layerPicture()
+{
+    static int mode = -1;
+    static long long start, halfStart, last, gameAt, layerAt;
+    static unsigned pictures, slow, clocks;
+    static double wall, longest, game, layer, khz;
+    static u32 verticesAt;
+    if (mode < 0) {
+        const char* env = getenv("RE4_GX_GPTHREAD");
+        mode = env ? atoi(env) : 0;
+        start = halfStart = nowMs();
+        if (mode) {
+            re4_log("GX thread: the layer on its own thread %s", mode == 2 ? "every other 30 s (test)" : "always");
+        }
+    }
+    if (!mode) {
+        return;
+    }
+    const long long now = nowMs();
+    const bool want = mode == 1 || (now - start) / (kLayerHalf * 1000) % 2 == 1;
+    const long long gameNow = re4cpu::ThreadNs(), layerNow = gLayerStarted ? clockNs(gLayerClock) : 0;
+    const bool ends = mode == 2 ? want != gLayerOn : pictures >= 600;
+    if (ends) {
+        if (pictures) {
+            re4_log("GX thread: %s: %u pictures, %.1f ms each, %u over 40 ms (longest %.0f ms), game thread %.1f ms "
+                    "of processor time each, layer thread %.1f ms, game waited %.1f ms in %.1f waits, %.0f vertices, "
+                    "%.0f MHz",
+                    gLayerOn ? "on" : "off", pictures, wall / pictures, slow, longest, game / pictures,
+                    layer / pictures, gLayerWaitNs / 1e6 / pictures, (double) gLayerWaits / pictures,
+                    (double) (gStats.vertices - verticesAt) / pictures, clocks ? khz / clocks / 1000 : 0);
+        }
+        pictures = slow = clocks = 0;
+        wall = longest = game = layer = khz = 0;
+        halfStart = now;
+    }
+    if (now - halfStart >= kLayerSettle * 1000 || mode == 1) {
+        if (pictures == 0) {
+            verticesAt = gStats.vertices;
+            gLayerWaitNs = 0;
+            gLayerWaits = 0;
+        } else {
+            const double ms = (double) (now - last);
+            wall += ms;
+            longest = std::max(longest, ms);
+            slow += ms > 40;
+            game += (gameNow - gameAt) / 1e6;
+            layer += gLayerOn ? (layerNow - layerAt) / 1e6 : 0;
+            if (pictures % 30 == 0) {
+                khz += re4cpu::CurrentKHz(sched_getcpu());
+                clocks++;
+            }
+        }
+        pictures++;
+    }
+    last = now;
+    gameAt = gameNow;
+    layerAt = layerNow;
+    setLayerThread(want);
 }
 
 }  // namespace
@@ -2966,25 +3169,43 @@ void drain()
 
 void feed(const uint8_t* bytes, size_t n)
 {
-    if (!gStream || written() + n > gCapacity) {
-        // room for it: a command longer than the buffer (a long draw) makes it grow
-        const size_t used = gStream ? written() : 0;
-        const size_t capacity = std::max((used + n) * 2, (size_t) 256 * 1024);
-        u8* grown = (u8*) realloc(gStream, capacity);
-        if (!grown) {
-            re4_log("GX: no memory for %zu bytes of the command stream", capacity);
-            abort();
+    if (gLayerOn) {  // put()'s piece is full
+        if (gFifo.w + n > gFifo.stop) {
+            handOverPiece();
         }
-        gStream = grown;
-        gCapacity = capacity;
-        gFifo.w = gStream + used;
+        memcpy(gFifo.w, bytes, n);
+        gFifo.w += n;
+        return;
     }
-    memcpy(gFifo.w, bytes, n);
-    gFifo.w += n;
-    if (written() - gRead >= gNeed) {
+    decode(bytes, n);
+}
+
+void sync()
+{
+    if (tOnLayerThread) {
+        return;
+    }
+    if (!gLayerOn) {
         drain();
+        return;
+    }
+    handOverPiece();
+    const long long from = nowNs();
+    std::unique_lock<std::mutex> lock(gLayerMutex);
+    gLayerDone.wait(lock, [] { return gPiecesOut == gPiecesIn; });
+    gLayerWaitNs += nowNs() - from;
+    gLayerWaits++;
+}
+
+void poll()
+{
+    if (tOnLayerThread) {
+        return;
+    }
+    if (gLayerOn) {
+        handOverPiece();
     } else {
-        setStop();
+        drain();
     }
 }
 
@@ -3002,6 +3223,7 @@ void re4_gx_set_fast_cores(int on)
 
 void re4_gx_mark(void)
 {
+    re4gx::sync();
     // the chunk being recorded carries the mark; the next one starts over, so
     // that the app can keep it (and those after it) as files of their own
     if (Chunk* c = chunk()) {
@@ -3047,6 +3269,7 @@ void re4_gx_host_order_list(const void* list, unsigned int size)
     HostList h;
     h.size = size;
     h.hash = hashBytes((const u8*) list, size, 0);
+    re4gx::sync();
     gHostLists[(uintptr_t) list] = h;
     gStats.hostLists++;
 }
@@ -3096,9 +3319,18 @@ void re4_gx_vi_black(int black)
 // made before it is shown, or held when the VI stays on the other XFB.
 void re4_gx_vi_flush(void)
 {
-    re4gx::drain();
-    std::lock_guard<std::mutex> lock(gMutex);
-    publishPendingLocked();
+    re4gx::sync();
+    {
+        std::lock_guard<std::mutex> lock(gMutex);
+        publishPendingLocked();
+    }
+    layerPicture();
+}
+
+// GXWaitDrawDone (patch 0281): the decoder has reached the draw-done before the game goes on.
+void re4_gx_gp_wait(void)
+{
+    re4gx::sync();
 }
 
 void re4_core_gx_notify(void (*notify)(void))
@@ -3118,7 +3350,7 @@ void re4_core_gx_detach(void)
 // writes memory a draw before read).
 void re4_gx_wait_jobs(void)
 {
-    re4gx::drain();
+    re4gx::sync();
     re4gx::finishJobs();
 }
 
@@ -3126,6 +3358,7 @@ void re4_gx_wait_jobs(void)
 // (0: every draw on the core thread) or as by default (-1). Returns the workers running.
 int re4_gx_threads(int n)
 {
+    re4gx::sync();
     re4gx::finishJobs();
     if (gWorkers < 0) {
         gWorkers = 0;
@@ -3143,7 +3376,7 @@ int re4_gx_threads(int n)
 // Tests (runtime_tests.cpp, gx_probe.cpp): what the GP has seen.
 void re4_gx_stats(unsigned out[11])
 {
-    re4gx::drain();
+    re4gx::sync();
     re4gx::finishJobs();
     const u32 v[11] = {gStats.bytes, gStats.commands, gStats.bp, gStats.cp, gStats.xf, gStats.xfIndexed,
                        gStats.draws, gStats.vertices, gStats.calls, gStats.unknown, gStats.dlBytes};
@@ -3155,7 +3388,7 @@ void re4_gx_stats(unsigned out[11])
 // vertices.
 void re4_gx_stats2(unsigned out[9])
 {
-    re4gx::drain();
+    re4gx::sync();
     re4gx::finishJobs();
     const u32 v[9] = {gStats.xfbCopies, gStats.texCopies, gStats.tlutLoads, gStats.textures, gStats.textureBytes,
                       gStats.chunks, gStats.dropped, gStats.hostLists, gStats.skipped};
@@ -3164,13 +3397,13 @@ void re4_gx_stats2(unsigned out[9])
 
 unsigned re4_gx_bp(unsigned reg)
 {
-    re4gx::drain();
+    re4gx::sync();
     return gGp.bp[reg & 0xFF];
 }
 
 unsigned re4_gx_xf(unsigned address)
 {
-    re4gx::drain();
+    re4gx::sync();
     u32* slot = xfSlot(address);
     return slot ? *slot : 0;
 }

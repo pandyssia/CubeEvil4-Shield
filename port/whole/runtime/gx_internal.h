@@ -47,6 +47,11 @@ extern __attribute__((visibility("hidden"))) Fifo gFifo;
 void feed(const uint8_t* bytes, size_t n);
 // Works through what has arrived (a command cut off waits for its bytes).
 void drain();
+// The layer may have a thread of its own (RE4_GX_GPTHREAD). Both are for the game thread:
+// everything it has written so far is decoded when sync() returns (before it reads or changes what the decoder
+// uses); poll() hands the decoder what there is, without waiting for it.
+void sync();
+void poll();
 // Waits until the vertex jobs of the draws so far are converted (the core thread helps): before
 // memory the GP read may change (a display list recorded over it).
 void finishJobs();

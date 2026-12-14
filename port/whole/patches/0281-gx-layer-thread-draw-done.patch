@@ -1,0 +1,11 @@
+diff -ru a/src/lib/GXMisc.c b/src/lib/GXMisc.c
+--- a/src/lib/GXMisc.c
++++ b/src/lib/GXMisc.c
+@@ -146,6 +146,7 @@ void GXWaitDrawDone(void) {
+     BOOL enabled;
+ 
+     CHECK_GXBEGIN(534, "GXWaitDrawDone");
++    re4_gx_gp_wait(); /* port: patch 0281, the GX layer may run on a thread of its own */
+ 
+     enabled = OSDisableInterrupts();
+     while (!DrawDone) {

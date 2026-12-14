@@ -18,6 +18,10 @@ Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/`
   aus, weil ohne Gewinn.
 - **Protokollzeile „GX vertex ring: … copied in …“** (`gx_gl.cpp`): Größe und Dauer der Ring-Kopie alle 600 Bilder.
 - **APK-Bau mit GitHub Actions:** `.github/workflows/android.yml`.
+- **GX-Schicht auf eigenem Thread** (`RE4_GX_GPTHREAD`: 1 immer, 2 im Wechsel alle 30 s zum Messen; sonst aus;
+  `gx_decode.cpp`, Entwurf `port/docs/shield-k1/gp-thread-design.md`). Neuer Patch **0281**
+  (`GXWaitDrawDone` wartet, bis die Schicht das Bildende erreicht hat). Nur Branch `shield-gp-thread`, dort auf
+  dem Shield Tablet mit 2 voreingestellt.
 - **Befehlseingang der GX-Schicht** (`gx_fifo.cpp` `put`, `gx_decode.cpp` `feed`/`drain`): ein fester Puffer; ein
   Schreibzugriff, der keinen Befehl abschließt, landet direkt darin (vorher `feed` und `std::vector::insert` je
   Zugriff). Dekodiert wird zum selben Zeitpunkt wie bisher. Display-Listen aufnehmen (`toMemory`): ganzer Zugriff
