@@ -18,6 +18,10 @@ Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/`
   aus, weil ohne Gewinn.
 - **Protokollzeile „GX vertex ring: … copied in …“** (`gx_gl.cpp`): Größe und Dauer der Ring-Kopie alle 600 Bilder.
 - **APK-Bau mit GitHub Actions:** `.github/workflows/android.yml`.
+- **Befehlseingang der GX-Schicht** (`gx_fifo.cpp` `put`, `gx_decode.cpp` `feed`/`drain`): ein fester Puffer; ein
+  Schreibzugriff, der keinen Befehl abschließt, landet direkt darin (vorher `feed` und `std::vector::insert` je
+  Zugriff). Dekodiert wird zum selben Zeitpunkt wie bisher. Display-Listen aufnehmen (`toMemory`): ganzer Zugriff
+  auf einmal statt Byte für Byte.
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostet den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild (Testschalter `RE4_GX_NULL`, nur Branch `shield-gx-null-test`). Vorschlag, noch nicht
   beschlossen: die Schicht auf einen eigenen Thread (`port/docs/shield-k1/plan.md`).
