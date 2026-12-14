@@ -193,3 +193,26 @@ Faster put path in; a 1 ms sampler on the game thread (`RE4_GX_MEASURE`). Standi
 - 2 draw-done and 2 token signals a picture; 14-22 KB of host-order lists hashed a picture (small; left as it is).
 - Put path: no lost-stream or unknown-command lines. Its saving is **not** established: no run at the same view.
   Indication only: 186k vertices cost 24.7-25.6 ms, against 24.6 ms for 151k vertices before (section 16).
+
+## 18. The GX layer on its own thread (`measured-K1`, 2026-12-14, `shield-gp-thread` `6020df0e`)
+
+Built as in `gp-thread-design.md` (strict: the game thread waits at GXDrawDone, patch 0281), switched off and on
+every 30 s (`RE4_GX_GPTHREAD=2`). A five-minute run, no crash, no lost-stream line, no shader error.
+
+The "pictures" of the `GX thread:` log lines are screen refreshes (VIFlush), two to a game frame; times below are
+doubled to a game frame.
+
+| Standing view, 174k vertices, per 33.4 ms game frame | One thread | Layer thread on |
+|---|---|---|
+| Game thread, processor time | 23.0-24.8 ms | 11.0 ms |
+| Game thread waiting for the layer | 0 | 4.0-4.8 ms |
+| Layer thread, processor time | - | 11.8-12.4 ms |
+
+- **About 8-9 ms of every game frame freed** on the thread that limits the game.
+- In play (scenes not identical between halves): 20 s windows with the thread on ran at 33.4-33.5 ms a frame, without
+  it 34.6-34.7 ms; gaps over 40 ms between refreshes per half: 2 with, 23 and 27 without.
+- First build (`59d0da85`) died at the first switch: `drain()` rewound and compacted `gFifo.w`, by then the game
+  thread's write position in a queue piece. Fixed in `6020df0e`.
+- Not reviewed by a second reader (the owner skipped it). Open before general use: with the thread on,
+  `hintChunk()` is skipped, so the performance hint and the core placement checks stop (no effect on the K1's four
+  equal cores).

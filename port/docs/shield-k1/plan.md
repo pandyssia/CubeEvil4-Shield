@@ -86,3 +86,6 @@ Order suggested by a second review and agreed with here. Savings are estimates f
 Phase 2 behind a switch, so both ways can be compared and the old one kept. Check: the same chunk bytes as today over
 the PC room tour (needs a compiler and the disc data; the owner's PC has no compiler), then fewer slow pictures on the
 tablet. Dropped for now: replacing the SDK's GX functions, packing the vertex format, more work on vertex reuse.
+
+**Result (2026-12-14):** step 2 built on `shield-gp-thread` and measured on the K1: about 8-9 ms of the game thread's
+33 ms freed, no crash after one fix (findings.md section 18). Not yet on `master`.
