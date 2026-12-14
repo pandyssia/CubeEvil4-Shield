@@ -36,6 +36,7 @@
 #include <deque>
 #include <mutex>
 #include <pthread.h>
+#include <sched.h>
 #include <stdlib.h>
 #include <thread>
 #include <stdio.h>
@@ -326,8 +327,18 @@ Chunk* chunk()
     return gCurrent >= 0 ? &gSlots[gCurrent] : nullptr;
 }
 
+// RE4_GX_NULL=<seconds> (test, port/docs/shield-k1/): what the layer costs the game thread. After that lead-in the
+// layer's work above reading the command stream is switched off for 30 s and on again for 30 s, six times over, and
+// each half logs the game thread's time. Off: the commands are still read and the registers kept (the game waits for
+// PE_DONE and the tokens), but no draw is converted, no texture and no state goes to the renderer, so the screen
+// shows nothing new. Only the core thread touches these.
+bool gNull;                  // off now
+int gNullLead = -1;          // the lead-in in seconds (-1: not read yet, 0: no test)
 void emit(u32 op, const u32* payload, u32 n)
 {
+    if (gNull) {
+        return;
+    }
     Chunk* c = chunk();
     c->ops.push_back(op | n << 8);
     c->ops.insert(c->ops.end(), payload, payload + n);
@@ -346,6 +357,9 @@ u32 blobAppend(const u8* data, u32 n)
 
 void emitXfRange(u32 address, u32 count)
 {
+    if (gNull) {
+        return;
+    }
     std::vector<u32> payload(count + 1);
     payload[0] = address;
     for (u32 i = 0; i < count; i++) {
@@ -647,6 +661,93 @@ long long gChunkCpuAt;                // the core thread's processor time at the
 
 // A display copy ends the chunk: queue it, start the next one if a renderer
 // still takes chunks. Waits while every slot is queued or being read.
+constexpr int kNullHalf = 30, kNullSettle = 3, kNullRounds = 6;  // seconds, seconds, times
+
+struct NullHalf {
+    unsigned pictures, slow, clocks;
+    double cpuMs, wallMs, waitMs, khz, longest;
+    long long idleAt;
+    u32 verticesAt;
+};
+NullHalf gNullHalf;
+double gNullCpu[2];  // [off] the processor time of all halves so far
+unsigned gNullPictures[2];
+long long gNullStart, gNullLast, gNullWaited;  // ms, ms, ns
+
+// Once per picture, at its end: `cpuUs` the game thread's processor time for it.
+void nullTest(long long now, long long cpuUs)
+{
+    if (gNullLead < 0) {
+        const char* env = getenv("RE4_GX_NULL");
+        gNullLead = env ? atoi(env) : 0;
+        if (gNullLead > 0) {
+            re4_log("GX null test: the first switch off in %d s, then %d x (%d s off, %d s on)", gNullLead,
+                    kNullRounds, kNullHalf, kNullHalf);
+            gNullStart = now;
+        }
+    }
+    const long long last = gNullLast, waited = gNullWaited;
+    gNullLast = now;
+    gNullWaited = 0;
+    if (gNullLead <= 0) {
+        return;
+    }
+    const long long t = now - gNullStart - gNullLead * 1000LL;
+    if (t < 0) {
+        return;
+    }
+    const long long half = t / (kNullHalf * 1000LL), in = t % (kNullHalf * 1000LL);
+    const bool done = half >= 2 * kNullRounds;
+    const bool off = !done && half % 2 == 0;
+    NullHalf& h = gNullHalf;
+    if (!done && off == gNull && in >= kNullSettle * 1000) {
+        if (h.pictures == 0) {
+            h.idleAt = re4_idle_ns();
+            h.verticesAt = gStats.vertices;
+        } else {
+            const double wall = (double) (now - last);
+            h.cpuMs += cpuUs / 1000.0;
+            h.wallMs += wall;
+            h.waitMs += waited / 1e6;
+            h.longest = std::max(h.longest, wall);
+            h.slow += wall > 40;
+        }
+        if (h.pictures % 30 == 0) {
+            h.khz += re4cpu::CurrentKHz(sched_getcpu());
+            h.clocks++;
+        }
+        h.pictures++;
+        return;
+    }
+    if (off == gNull && !done) {
+        return;  // settling
+    }
+    if (h.pictures > 1) {
+        const unsigned n = h.pictures - 1;
+        re4_log("GX null test: round %d of %d, layer %s: %u pictures, game thread %.1f ms of processor time each, "
+                "%.1f ms a picture, %.1f ms idle, %.1f ms waiting for the renderer, %u over 40 ms (longest %.0f ms), "
+                "%.0f vertices, %.0f MHz",
+                (int) (half + (gNull ? 1 : 0)) / 2, kNullRounds, gNull ? "OFF" : "on", n, h.cpuMs / n, h.wallMs / n,
+                (re4_idle_ns() - h.idleAt) / 1e6 / n, h.waitMs / n, h.slow, h.longest,
+                (double) (gStats.vertices - h.verticesAt) / n, h.clocks ? h.khz / h.clocks / 1000 : 0);
+        gNullCpu[gNull] += h.cpuMs;
+        gNullPictures[gNull] += n;
+    }
+    h = NullHalf{};
+    if (gNull && !off) {
+        gNeedReset = true;  // the renderer missed the state meanwhile: the next chunk starts over
+    }
+    gNull = off;
+    if (done) {
+        if (gNullPictures[0] && gNullPictures[1]) {
+            const double on = gNullCpu[0] / gNullPictures[0], none = gNullCpu[1] / gNullPictures[1];
+            re4_log("GX null test: done. Game thread %.1f ms a picture with the layer, %.1f ms without: "
+                    "%.1f ms difference", on, none, on - none);
+        }
+        gNullLead = 0;
+    }
+}
+
 void chunkBoundary(u32 xfb, u32 width, u32 height)
 {
     re4gx::finishJobs();  // the chunk's vertices complete before it is queued
@@ -656,6 +757,7 @@ void chunkBoundary(u32 xfb, u32 width, u32 height)
     const long long cpuNow = re4cpu::ThreadNs();
     const long long cpuUs = gChunkCpuAt && cpuNow > gChunkCpuAt ? (cpuNow - gChunkCpuAt) / 1000 : 0;
     gChunkCpuAt = cpuNow;
+    nullTest(start, cpuUs);
     if (gBoundaryAt && gWanted.load()) {
         gFrameMs += start - gBoundaryAt;
         gCoreUse.Picture();
@@ -692,7 +794,9 @@ void chunkBoundary(u32 xfb, u32 width, u32 height)
         ~WaitTimer()
         {
             gWaitMs += nowMs() - from;
-            gHintWait += nowNs() - fromNs;
+            const long long ns = nowNs() - fromNs;
+            gHintWait += ns;
+            gNullWaited += ns;
         }
     } waited = {start, nowNs()};
     // "Native": what this picture's first load of the camera's projection was; the next picture decides anew,
@@ -2072,7 +2176,7 @@ void draw(u8 op, u32 count, const u8* data, bool be, bool stable)
     gStats.vertices += count;
     gFifoVertices += count;
     Chunk* c = chunk();
-    if (!c || count == 0) {
+    if (!c || count == 0 || gNull) {
         return;
     }
     if (gWorkers < 0) {
@@ -2780,7 +2884,7 @@ size_t command(const u8* p, size_t n, size_t* need, bool be, int depth)
             return 0;
         }
         gStats.commands++;
-        if (chunk()) {
+        if (chunk() && !gNull) {
             bindTextures();
         }
         draw(op, count, p + 3, be, depth > 0);

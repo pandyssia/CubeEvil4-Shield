@@ -18,6 +18,10 @@ Plan: `port/docs/shield-k1/` (englisch). Kein neuer Patch; `src/` und `include/`
   aus, weil ohne Gewinn.
 - **Protokollzeile „GX vertex ring: … copied in …“** (`gx_gl.cpp`): Größe und Dauer der Ring-Kopie alle 600 Bilder.
 - **APK-Bau mit GitHub Actions:** `.github/workflows/android.yml`.
+- **Testschalter `RE4_GX_NULL=<Sekunden>`** (`gx_decode.cpp`, nur Branch `shield-gx-null-test`, dort auf dem
+  Shield Tablet voreingestellt mit 180): misst, was die GX-Schicht den Spiel-Thread kostet. Nach dem Vorlauf wird
+  sie sechsmal 30 s aus- und 30 s eingeschaltet (Befehle werden weiter gelesen, aber nichts gezeichnet); jede Hälfte
+  schreibt „GX null test: …“ in `core-log.txt`. Nicht nach `master` übernehmen.
 
 Getestet auf einem Shield Tablet in ruhigen Ansichten von r100 und im Benchmark der App (r11b). Nicht getestet:
 belebte Szenen, lange Spielzeit, andere Geräte.

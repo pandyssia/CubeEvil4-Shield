@@ -552,6 +552,11 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     if (!settings.contains("RE4_GX_THREADS=") && "shieldtablet".equals(Build.DEVICE)) {
       coreSettings += ";RE4_GX_THREADS=2";
     }
+    // TEST BUILD ONLY (branch shield-gx-null-test): what the GameCube layer costs, measured by itself after 3 minutes
+    // (gx_decode.cpp, nullTest)
+    if (!settings.contains("RE4_GX_NULL=") && "shieldtablet".equals(Build.DEVICE)) {
+      coreSettings += ";RE4_GX_NULL=180";
+    }
     // the app's own folder (on the shared storage, else internal), where test switches write (RE4_AUDIO_WAV)
     AppStorage.base(this);
     // Management -> "Delete All Data" (0.99.15, PlayerWipe): the memory card and the instant save go before the core
