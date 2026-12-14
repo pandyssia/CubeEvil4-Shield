@@ -149,3 +149,24 @@ Slow r100 view (lighter this time: 129-137k vertices), 2 helpers, reuse off.
 
 - VFPv4: the game's "models" time fell from 3.0-3.1 to 1.4 ms per picture. Game thread 22.1 ms CPU with 9.3 ms idle (it was 28-30 ms with under 1 ms idle at the start of the day, at about 150k vertices, so not all of that is comparable). Longest picture 35 ms.
 - Ring copy: about 5 MB a picture at 1.1 GB/s, 4.4-4.6 ms of the render thread. `RE4_GX_RING_FLUSH=1` (no coherent bit, flushed by hand) gave the same rate; the switch was removed again. About 35 bytes a vertex on average.
+
+## 16. What the GX layer costs the game thread (`measured-K1`, 2026-12-14, branch `shield-gx-null-test`, `db950a36`)
+
+`RE4_GX_NULL`: after a lead-in, 30 s with the layer's work above reading the command stream switched off (no draw
+converted, no texture or state sent; commands still read, registers kept), 30 s on, six times. Slow r100 view,
+150k vertices, not moving.
+
+| Half | Game thread a picture | Clock | Cycles (ms x MHz) |
+|---|---|---|---|
+| layer on (6 halves) | 26.3-26.9 ms | 2218 MHz | 58.3-59.7 M |
+| layer off (6 halves) | 15.9-25.2 ms | 1349-2120 MHz | 33.6-34.8 M |
+| after the test, layer on, steady | 24.6 ms | 2218 MHz | 54.6 M |
+
+- With the layer off the CPU clock falls, so the milliseconds mislead (the app's own "3.6 ms difference" line is
+  wrong); compare cycles. The layer above byte reading is 20-25 M cycles, **9-11 ms a picture at 2.2 GHz**, about 40 %
+  of the game thread. It includes any slowing from the render and helper threads being busy at the same time.
+- Byte reading and register tracking stay in the "off" figure, so the whole layer is more than that.
+- Pictures over 40 ms: 30-43 of 809 in each "on" half, 0-2 when off. But the steady run after the test had none
+  (longest 35-39 ms over 600 pictures), so those came with the switching and are not the owner's hesitation.
+- The "on" halves ran about 2 ms slower than the steady run after the test; cause unknown.
+- Result: above the 6 ms that was the condition for moving the layer to its own thread (go).
