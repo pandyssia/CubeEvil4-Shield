@@ -171,3 +171,25 @@ converted, no texture or state sent; commands still read, registers kept), 30 s 
   (longest 35-39 ms over 600 pictures), so those came with the switching and are not the owner's hesitation.
 - The "on" halves ran about 2 ms slower than the steady run after the test; cause unknown.
 - Result: above the 6 ms that was the condition for moving the layer to its own thread (go).
+
+## 17. Overlap a GP thread could use, and the slow pictures in play (`measured-K1`, 2026-12-14, `shield-gx-putpath` `37633df3`)
+
+Faster put path in; a 1 ms sampler on the game thread (`RE4_GX_MEASURE`). Standing still in a heavy r100 view
+(186k vertices), then about two minutes of play.
+
+| A picture, game thread | Standing | Playing |
+|---|---|---|
+| While drawing: in the GX layer | 13.2-13.6 ms | 12.3-15.5 ms |
+| While drawing: in the game's own code | 10.7-11.4 ms | 10.7-11.8 ms |
+| Before drawing (logic) | 2.3-2.5 ms | 2.5-2.9 ms |
+| Processor time | 24.7-25.6 ms | 22.1-26.0 ms |
+| Upper bound of side-by-side work | 10.7-11.4 ms | 10.7-11.8 ms |
+| Pictures over 40 ms, of 600 | 1-7 | 36-67 (longest 81 ms) |
+
+- The slowdown the owner noticed is now captured: in play 6-11 % of pictures are late, with the game thread the
+  limit (0.1-0.3 ms waiting for the renderer).
+- The bound is well above the 4 ms condition for building the GP thread. It is a bound: hand-over costs, waits and
+  contention for four cores come off it. "Running" samples include ready-to-run.
+- 2 draw-done and 2 token signals a picture; 14-22 KB of host-order lists hashed a picture (small; left as it is).
+- Put path: no lost-stream or unknown-command lines. Its saving is **not** established: no run at the same view.
+  Indication only: 186k vertices cost 24.7-25.6 ms, against 24.6 ms for 151k vertices before (section 16).
