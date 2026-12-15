@@ -14,6 +14,7 @@
 | [gp-thread-design.md](gp-thread-design.md) | You touch `gx_decode.cpp` or `gx_fifo.cpp`: how the layer thread works and what can go wrong |
 | [k1-hardware.md](k1-hardware.md) | You need K1 facts (CPU, GPU, GL extensions, measured costs) condensed for this project |
 | [decisions.md](decisions.md) | You wonder why something is out of scope (Vulkan, extras, exactness) or what the user decided |
+| [agent-review.md](agent-review.md) | You want to use many small agents for code review: what worked, what did not |
 | [profiling.md](profiling.md) | You want to capture a profile on the tablet or check a hypothesis |
 | [nightjar-notes.md](nightjar-notes.md) | You want ideas from the other port (`st4rwhx/Resident-Evil-4-Native-Port`) |
 | [reference/k1-reference.md](reference/k1-reference.md) | Full K1 measurement reference supplied by the user (K1Bench app, 36 KB; open one section at a time) |
