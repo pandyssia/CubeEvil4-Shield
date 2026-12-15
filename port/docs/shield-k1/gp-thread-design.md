@@ -33,6 +33,27 @@ arrays reused inside one picture without a wait. To rule the thread out, run wit
 Shared state without a lock, relying on the syncs above: `gAlias` (written by the game thread before the command
 that uses it is handed over), `gWide`, the peek marks.
 
+## Code-read check of the game side (2026-12-14, `code-read`)
+
+Fourteen small agents read the 20 patches that touch GX and the port files that call it, looking for code that changes
+memory a command points at before the layer has read it, or reads a layer result without waiting. Every finding was
+checked against the code. Nothing real was found. What makes it hold:
+
+- Every picture ends with `GXDrawDone` after the display copy, so the layer has finished the whole picture before the
+  next picture's logic runs. `Render_done` calls it directly; when it runs inside a scenario task (`checkCTaskRange()
+  != 0`) it defers to the scheduler (`sce_sys.cpp`, `checkDrawDone`), which calls it before the next scenario step.
+- The four effects that peek the depth call `GXDrawDone` first (`esp09`, `esp0e`, `esp45`, `espgen01`), and the glow
+  test (patch 0213) is called from them. The peek variables are plain, but no copy for the same picture can be
+  decoded while they are used.
+- Matrices, colours, fog and lights are copied into the stream by value. The port's shadow and owner calls copy too.
+- The flags the layer samples at the display copy (wide, still, movie, photo) are set before the picture's copy and
+  read after the draw-done, so they cannot land on another picture.
+- Fine as a latency only: token callbacks, which nothing sleeps on, can arrive up to one field late.
+
+Not covered by that check: textures or palettes the game rewrites after loading them (not found, not searched for
+specifically), and `aliasOf` in `gx_fifo.cpp`, which returns 0 when all 16 address windows are taken (older than the
+thread; how likely it is has not been looked at).
+
 ## Not done
 
 - Core placement and the performance hint do not include the layer thread (no effect on the K1's four equal cores).
