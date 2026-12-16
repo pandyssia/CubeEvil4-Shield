@@ -2624,6 +2624,7 @@ void GxCore::Run(const Re4GxChunk &chunk) {
   if (m.roomDirty && m.stats.chunks - m.roomSaved >= 900)  // every 30 s while new keys come
     m.SaveRoom();
   m.mergeValid = false;
+  m.ApplyMips();  // before RunBegin, which forgets the API's cached bindings
   // the splits of this chunk timed or not (Split): one chunk of kSplitEvery, its times counted kSplitEvery times (the
   // performance log averages over 300 chunks); RE4_GX_SPLIT=1 (PC checks, a device's exact split) every chunk
   static const bool splitEvery = [] {
@@ -3509,6 +3510,8 @@ void GxCore::DropTextures() {
   for (auto &t : textures)
     DeleteTexture(t.second.id);
   textures.clear();
+  if (mipWorker)
+    mipWorker->Clear();
   hdBytes = 0;
   stats.hdBytesNow = 0;
   wordBytes = 0;
@@ -4048,6 +4051,44 @@ std::uint32_t GxCore::DrawMerged(const Re4GxChunk &chunk, std::uint32_t at) {
   return next;
 }
 
+// The counters and the log line of the textures that got their made levels; `started`: when the render thread began
+// its part of it.
+void GxCore::NoteMips(const MipJob &job, std::chrono::steady_clock::time_point started) {
+  for (const std::vector<std::uint8_t> &level : job.lower)
+    stats.mipBytes += level.size();
+  stats.mipTextures++;
+  stats.mipCutouts += job.cutout ? 1 : 0;
+  stats.mipUs += static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
+  if (stats.mipTextures == 1 || stats.mipTextures % 500 == 0)
+    GXLOG("mipmaps made for the game's textures without: %u so far (%u cut-outs), %.1f MB more, %.1f ms of the render "
+          "thread in all; %u left without (new texels at the same place soon again)", stats.mipTextures,
+          stats.mipCutouts, stats.mipBytes / 1048576.0, stats.mipUs / 1000.0, stats.mipSkippedDynamic);
+}
+
+void GxCore::ApplyMips() {
+  if (!mipWorker)
+    return;
+  for (const MipJob &job : mipWorker->Take()) {
+    auto it = textures.find(job.key);
+    if (it == textures.end() || it->second.mipJob != job.serial)
+      continue;  // deleted or made anew since
+    const auto started = std::chrono::steady_clock::now();
+    Texture &tex = it->second;
+    AppendLevels(tex.id, job.width, job.height, job.lower);
+    tex.mipJob = 0;
+    tex.levels = static_cast<unsigned>(job.lower.size()) + 1;
+    tex.made = true;
+    // a map that has it bound keeps drawing with it: its sampler now goes through the levels
+    for (auto &b : bound)
+      if (b.id == tex.id) {
+        b.levels = tex.levels;
+        b.made = true;
+      }
+    NoteMips(job, started);
+  }
+}
+
 void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
   const std::uint64_t key = static_cast<std::uint64_t>(t.keyHi) << 32 | t.keyLo;
   if (t.dataBytes == 0 || t.dataOffset + t.dataBytes > chunk.blobBytes)
@@ -4128,38 +4169,42 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     w = std::max(1u, w / 2);
     h = std::max(1u, h / 2);
   }
+  // on a thread of its own on the device (RE4_GX_MIPS_THREAD=0: here, as on a PC, whose checks compare pictures)
+  static const bool mipThread = [] {
+    const char *v = std::getenv("RE4_GX_MIPS_THREAD");
+#ifdef __ANDROID__
+    return !v || *v != '0';
+#else
+    return v && *v == '1';
+#endif
+  }();
   if (make && levels == 1) {
-    // the levels below, each the 2x2 average of the one above (a cut-out by alpha, its coverage kept); rgba keeps
-    // level 0 for the menu word below (made only where it is none)
-    const auto started = std::chrono::steady_clock::now();
-    // (the intensity formats I4 and I8 have alpha = intensity: their colour stays the plain average, as the game's own
-    // levels of them, only their coverage is kept)
-    const bool cutout = GxCutout(rgba.data(), t.width, t.height);
-    const bool byAlpha = cutout && t.format != 0 && t.format != 1;
-    const float coverage = cutout ? GxCoverage(rgba.data(), t.width, t.height) : 0.0f;
-    static thread_local std::vector<std::uint8_t> above, below;
-    above.assign(rgba.begin(), rgba.end());
-    unsigned lw = t.width, lh = t.height;
-    for (unsigned l = 1; l < tex.levels; l++) {
-      GxMipDown(above.data(), lw, lh, byAlpha, below);
-      lw = std::max(1u, lw / 2);
-      lh = std::max(1u, lh / 2);
-      if (cutout)
-        GxKeepCoverage(below.data(), lw, lh, coverage);
-      TextureLevel(tex.id, l, lw, lh, below.data());
-      stats.mipBytes += below.size();
-      above.swap(below);
-      levels++;
+    // rgba keeps level 0 for the menu word below (made only where it is none)
+    MipJob job;
+    job.key = key;
+    job.width = t.width;
+    job.height = t.height;
+    job.levels = tex.levels;
+    job.format = t.format;
+    job.level0.assign(rgba.begin(), rgba.end());
+    if (mipThread && CanAppendLevels()) {
+      job.serial = tex.mipJob = ++mipSerial;
+      if (!mipWorker)
+        mipWorker = std::make_unique<MipWorker>();
+      mipWorker->Add(std::move(job));
+    } else {
+      const auto started = std::chrono::steady_clock::now();
+      MakeMips(job);
+      unsigned lw = t.width, lh = t.height;
+      for (const std::vector<std::uint8_t> &level : job.lower) {
+        lw = std::max(1u, lw / 2);
+        lh = std::max(1u, lh / 2);
+        TextureLevel(tex.id, levels, lw, lh, level.data());
+        levels++;
+      }
+      tex.made = true;
+      NoteMips(job, started);
     }
-    tex.made = true;
-    stats.mipTextures++;
-    stats.mipCutouts += cutout ? 1 : 0;
-    stats.mipUs += static_cast<std::uint64_t>(
-        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
-    if (stats.mipTextures == 1 || stats.mipTextures % 500 == 0)
-      GXLOG("mipmaps made for the game's textures without: %u so far (%u cut-outs), %.1f MB more, %.1f ms in all; "
-            "%u left without (new texels at the same place soon again)", stats.mipTextures, stats.mipCutouts,
-            stats.mipBytes / 1048576.0, stats.mipUs / 1000.0, stats.mipSkippedDynamic);
   }
   tex.levels = std::max(1u, levels);
   EndTexture(tex.id, tex.levels);
