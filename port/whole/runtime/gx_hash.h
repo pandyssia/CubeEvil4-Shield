@@ -20,10 +20,12 @@ inline std::uint64_t contentHash(const std::uint8_t* p, std::size_t n, std::uint
         V x, y;
         std::memcpy(&x, block, 16);
         std::memcpy(&y, block + 16, 16);
-        a ^= x * 0xCC9E2D51u;
-        b ^= y * 0x1B873593u;
-        a = ((a << 15) | (a >> 17)) * 5u + 0xE6546B64u;
-        b = ((b << 13) | (b >> 19)) * 5u + 0x561CCD1Bu;
+        // xxHash32's round: the multiply after the rotation keeps one bit's change from being undone by a
+        // change in a later block
+        a += x * 0x85EBCA77u;
+        b += y * 0x85EBCA77u;
+        a = ((a << 13) | (a >> 19)) * 0x9E3779B1u;
+        b = ((b << 13) | (b >> 19)) * 0x9E3779B1u;
     };
     std::size_t i = 0;
     for (; i + 32 <= n; i += 32) {
