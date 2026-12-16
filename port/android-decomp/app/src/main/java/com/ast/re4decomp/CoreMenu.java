@@ -1474,9 +1474,10 @@ final class CoreMenu extends Dialog {
     toggle(textureRow, R.string.ingame_sharper_text, sharperText(graphics), on -> {
       graphics.edit().putBoolean(SHARPER_TEXT, on).apply(); CoreBridge.setSharperText(on);
     });
-    // in quarters of a mipmap level: below 0 sharper (and more shimmer in motion), above blurrier
+    // the mipmap bias in quarters of a level: below 0 sharper (and more shimmer in motion)
     graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
-        new String[] {"-1", "-0.5", "0", "+0.5", "+1"}, new int[] {-4, -2, 0, 2, 4}, 0, Integer.MAX_VALUE);
+        new String[] {s(R.string.ingame_mip_normal), s(R.string.ingame_mip_sharp),
+            s(R.string.ingame_mip_sharpest)}, new int[] {0, -2, -4}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_fxaa_help));
     indentedHelp(s(R.string.ingame_soft_alpha_help));
     indentedHelp(s(R.string.ingame_msaa_help));

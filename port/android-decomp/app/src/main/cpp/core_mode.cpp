@@ -5097,6 +5097,7 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_ast_re4decomp_CoreBridge_cardNote(
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setGraphics(JNIEnv *, jclass, jint scale,
                                                                                jint samples, jint anisotropy,
                                                                                jint aspect, jint mipBias) {
+  mipBias = std::min<jint>(mipBias, 0);  // (a blurrier choice an earlier build saved: Normal)
   const bool rebuild = optScale.load() != scale || optSamples.load() != samples || optAnisotropy.load() != anisotropy ||
                        optMipBias.load() != mipBias;
   optMipBias = mipBias;
