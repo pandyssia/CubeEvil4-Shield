@@ -326,7 +326,7 @@ void source(AXPB& pb, Reader& in, s16* out)
 // the voice's depop value for that bus (AXSPB.c __AXDepopVoice).
 void mixInto(s32* bus, const s16* in, u16& volume, u16 delta, bool ramp, s16& dpop)
 {
-    dpop = dspmix::mix(bus, in, kMs, volume, ramp ? delta : 0);
+    dpop = dspmix::mix(reinterpret_cast<int32_t*>(bus), in, kMs, volume, ramp ? delta : 0);
 }
 
 // The PB updates of millisecond `ms` (AXSetVoiceUpdateWrite: word offset into
