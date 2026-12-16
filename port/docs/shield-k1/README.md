@@ -3,7 +3,7 @@
 **Audience:** AI agents (and humans) working on this fork. Read this file first, then only the files your task needs.
 **Fork:** `pandyssia/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
 **Goal:** make CubeEvil4 run well on the NVIDIA Shield Tablet (Tegra K1, 32-bit ARM, Android 7.0). Today it runs 10-60 fps in the first area depending on view direction and cannot hold 100% game speed (user observation, one tablet).
-**Status (2026-12-14):** the GX layer runs on its own thread on the Shield Tablet (findings.md section 18), on top of four smaller changes (sections 7-15). `master` is the working state. The `master` build with the thread always on (`c3bdd469`) has not yet been run on the tablet; the thread itself was tested in a build that switched it off and on. Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
+**Status (2026-12-15):** the GX layer runs on its own thread on the Shield Tablet (findings.md section 18), on top of four smaller changes (sections 7-15). `master` is the working state. A 23-minute session with the thread always on had no crash; the village arrival ran below full speed for about 40 s (section 19). Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
 
 ## Files
 
@@ -41,11 +41,11 @@
 | `estimate` | Reasoned arithmetic or heuristic |
 | `unverified` | Needs a measurement on the K1 before anyone relies on it |
 
-## Open items (as of 2026-12-14)
+## Open items (as of 2026-12-15)
 
-1. Run the `master` build on the tablet: startup, title screen, a video, inventory and map, a change of area, saving at a typewriter. The layer thread has never been on during startup or the title.
+1. Confirm on the `master` build what the session in section 19 does not show in its analysis: a video, inventory and map, saving at a typewriter.
 2. Measure play with the thread on: how many late pictures are left, and what the slow ones cost.
-3. Measure busy scenes (village, fights) and a session of 30 minutes or more (heat, clocks). Every number so far is from quiet views.
+3. The village fight's limit is the render thread (section 19, from log lines only): profile it. Still open: a session of 30 minutes or more (heat, clocks).
 4. A profile of a build with matching symbols: most of `libre4_platform.so`'s time is still unnamed.
 5. Before the thread is used on any other device: core placement and the performance hint do not know about it, and `coreCpuUs` (the app's benchmark) now times it instead of the game thread.
 6. License check of upstream (the app's name among other terms) before publishing builds from the fork.

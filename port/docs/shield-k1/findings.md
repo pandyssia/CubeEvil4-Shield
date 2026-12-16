@@ -219,3 +219,29 @@ doubled to a game frame.
 - On `master` since `c3bdd469` with the test code removed and the thread always on; `hintChunk()`, skipped in this
   test build, runs again there. Core placement still does not include the layer thread (no effect on the K1's four
   equal cores). That build has not been run on the tablet yet.
+
+## 19. First play session on the layer-thread build: village fight (`measured-K1`, 2026-12-15)
+
+Source: the owner's error report `cubeevil4-report-20261215-165544.zip` (app 1.3.2-core), session 16:32-16:56,
+log lines only (no profile). The report names no commit; `c3bdd469` is assumed. `GX thread: the layer on its own
+thread` is in the log. Dynamic resolution at 1.5x, 1 sample, 16:9; view distance set to Normal (100 %) from 16:37.
+
+- No crash in the session. Startup, menus and the change from r100 to the village (r101) went through with the
+  thread on. Audio: no blocks lost.
+- **Village arrival, about 16:46:50-16:47:30, below full speed.** 10 s windows had 227-260 new pictures (full: 300),
+  up to 43 % of intervals more than 2 ms off 33.3 ms.
+- In that stretch: about 900-1070 draws a picture; game thread `frame:` line 16:47:24 logic 8.1 + drawing 18.0 +
+  frame end 12.6 ms, waiting 2.7 ms. `GX core:` 41.3 ms a chunk, 19.4 ms processor time, 4.5 ms waiting for the
+  renderer. **Render thread: 33 ms of processor time a chunk** (16:47:04, 16:47:16), GPU about 20-23 ms. All four
+  cores at 2218 MHz (16:47:22).
+- So the render thread is at the 33.4 ms budget there and is the likely limit, not the GPU (inference from these
+  lines; no profile). Its largest parts: vertex buffers 11.6-12.3 ms, draw calls 7.6-7.9, uniform blocks and binds
+  3.5-4.5 each.
+- Rest of the village (16:47:30-16:55:30): median 300 new pictures per 10 s, one window under 285 (269).
+- Hitches: longest frame 739-742 ms at the start of the village (not explained); 155 ms at 16:47:04, of which 110 ms
+  loading (one program made, not from the cache).
+- Longest frames of 7-47 s in the `frame:` lines are pauses in the app's menu (`core: paused`), not freezes.
+- Not covered: heat over 30 minutes or more (23 minutes, plugged in, Android 7 reports no thermal status); no
+  comparison with the thread off, so its effect in the village is unknown.
+- The same report's `logs/last-crash` (2026-12-14 12:13) is the `59d0da85` stream corruption fixed in `6020df0e`
+  (section 18), going by its time and symptoms.
