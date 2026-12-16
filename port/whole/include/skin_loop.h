@@ -26,9 +26,9 @@ static inline void re4_skin_vertex(void* dst, const void* src, unsigned i, const
     /* the fourth column from one float earlier, so as not to read past the matrix */
     const float32x4_t last = vld1q_f32(m + 8);
     float32x4_t r = vextq_f32(last, last, 1);
-    r = vfmaq_lane_f32(r, vld1q_f32(m), vget_low_f32(v), 0);
-    r = vfmaq_lane_f32(r, vld1q_f32(m + 3), vget_low_f32(v), 1);
-    r = vfmaq_lane_f32(r, vld1q_f32(m + 6), vget_high_f32(v), 0);
+    r = vfmaq_f32(r, vld1q_f32(m), vdupq_lane_f32(vget_low_f32(v), 0));
+    r = vfmaq_f32(r, vld1q_f32(m + 3), vdupq_lane_f32(vget_low_f32(v), 1));
+    r = vfmaq_f32(r, vld1q_f32(m + 6), vdupq_lane_f32(vget_high_f32(v), 0));
     /* truncates, saturates, NaN to 0: re4_quantize */
     const int16x4_t q = vqmovn_s32(vcvtq_s32_f32(vmulq_n_f32(r, st)));
     if (bytes) {
