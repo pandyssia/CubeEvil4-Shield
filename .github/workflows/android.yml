@@ -59,6 +59,13 @@ jobs:
           g++ -O2 -std=c++17 -I $d/app/src/main/cpp $d/tools/test_gx_texture.cpp $d/app/src/main/cpp/gx_texture.cpp -o /tmp/test_gx_texture
           /tmp/test_gx_texture
 
+      - name: Check the NEON code on ARM
+        run: |
+          command -v qemu-arm-static || { sudo apt-get update && sudo apt-get install -y qemu-user-static; }
+          cxx="$ANDROID_HOME/ndk/$NDK_VERSION/toolchains/llvm/prebuilt/linux-x86_64/bin/armv7a-linux-androideabi24-clang++"
+          "$cxx" -O2 -std=c++17 -mfpu=neon-vfpv4 -static -I port/whole/runtime port/whole/tests/neon_test.cpp -o /tmp/neon_test
+          qemu-arm-static /tmp/neon_test
+
       - name: Build the game core
         run: bash port/tools/whole_build_android.sh --ndk "$ANDROID_HOME/ndk/$NDK_VERSION" --abi "$CORE_ABI"
 
