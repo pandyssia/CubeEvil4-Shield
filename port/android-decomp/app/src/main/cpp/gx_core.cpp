@@ -4070,7 +4070,11 @@ void GxCore::NoteMips(const MipJob &job, std::chrono::steady_clock::time_point s
 void GxCore::ApplyMips() {
   if (!mipWorker)
     return;
-  for (const MipJob &job : mipWorker->Take()) {
+  // only so much of a picture's time (many textures of a new place finish together: up to 56 ms at once on the
+  // Shield, report of 16.12.2026); the rest at the next
+  const auto budgetEnd = std::chrono::steady_clock::now() + std::chrono::milliseconds(3);
+  MipJob job;
+  while (std::chrono::steady_clock::now() < budgetEnd && mipWorker->Take(job)) {
     auto it = textures.find(job.key);
     if (it == textures.end() || it->second.mipJob != job.serial)
       continue;  // deleted or made anew since

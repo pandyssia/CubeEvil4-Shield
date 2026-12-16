@@ -71,12 +71,14 @@ class MipWorker {
     }
     wake_.notify_one();
   }
-  // The jobs finished since the last call.
-  std::vector<MipJob> Take() {
-    std::vector<MipJob> out;
+  // The oldest finished job; false: none.
+  bool Take(MipJob &out) {
     std::lock_guard<std::mutex> lock(mutex_);
-    out.swap(done_);
-    return out;
+    if (done_.empty())
+      return false;
+    out = std::move(done_.front());
+    done_.pop_front();
+    return true;
   }
   // Nothing waiting or finished is wanted any more (all textures dropped).
   void Clear() {
@@ -107,7 +109,7 @@ class MipWorker {
   std::mutex mutex_;
   std::condition_variable wake_;
   std::deque<MipJob> todo_;
-  std::vector<MipJob> done_;
+  std::deque<MipJob> done_;
   bool stop_ = false;
   std::thread thread_;  // last: it uses all of the above
 };
