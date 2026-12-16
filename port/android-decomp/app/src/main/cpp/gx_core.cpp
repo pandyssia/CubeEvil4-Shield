@@ -2624,7 +2624,8 @@ void GxCore::Run(const Re4GxChunk &chunk) {
   if (m.roomDirty && m.stats.chunks - m.roomSaved >= 900)  // every 30 s while new keys come
     m.SaveRoom();
   m.mergeValid = false;
-  m.ApplyMips();  // before RunBegin, which forgets the API's cached bindings
+  if (!m.interpPass)  // (the in-between pass keeps and restores the bound textures: none swapped under it)
+    m.ApplyMips();    // before RunBegin, which forgets the API's cached bindings
   // the splits of this chunk timed or not (Split): one chunk of kSplitEvery, its times counted kSplitEvery times (the
   // performance log averages over 300 chunks); RE4_GX_SPLIT=1 (PC checks, a device's exact split) every chunk
   static const bool splitEvery = [] {
@@ -4075,16 +4076,25 @@ void GxCore::ApplyMips() {
       continue;  // deleted or made anew since
     const auto started = std::chrono::steady_clock::now();
     Texture &tex = it->second;
-    AppendLevels(tex.id, job.width, job.height, job.lower);
+    const unsigned id = MakeMipped(job.width, job.height, job.level0.data(), job.lower);
+    if (!id)
+      continue;
+    const unsigned was = tex.id;
     tex.mipJob = 0;
     tex.levels = static_cast<unsigned>(job.lower.size()) + 1;
     tex.made = true;
     // a map that has it bound keeps drawing with it: its sampler now goes through the levels
     for (auto &b : bound)
-      if (b.id == tex.id) {
+      if (b.id == was) {
+        b.id = id;
         b.levels = tex.levels;
         b.made = true;
       }
+    for (ShadowCut &c : shadowCuts)
+      if (c.tex == was)
+        c.tex = id;
+    DeleteTexture(was);
+    tex.id = id;
     NoteMips(job, started);
   }
 }
@@ -4187,7 +4197,7 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     job.levels = tex.levels;
     job.format = t.format;
     job.level0.assign(rgba.begin(), rgba.end());
-    if (mipThread && CanAppendLevels()) {
+    if (mipThread && CanMakeMipped()) {
       job.serial = tex.mipJob = ++mipSerial;
       if (!mipWorker)
         mipWorker = std::make_unique<MipWorker>();

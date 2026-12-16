@@ -23,7 +23,7 @@ struct MipJob {
   std::uint64_t key = 0;     // the texture's
   std::uint32_t serial = 0;  // Texture::mipJob: a texture deleted or made anew since no longer has it
   unsigned width = 0, height = 0, levels = 1, format = 0;
-  std::vector<std::uint8_t> level0;               // RGBA; empty once made
+  std::vector<std::uint8_t> level0;               // RGBA; uploaded again with them
   std::vector<std::vector<std::uint8_t>> lower;   // levels 1 and on
   bool cutout = false;
 };
@@ -99,7 +99,6 @@ class MipWorker {
       todo_.pop_front();
       lock.unlock();
       MakeMips(job);
-      std::vector<std::uint8_t>().swap(job.level0);
       lock.lock();
       done_.push_back(std::move(job));
     }

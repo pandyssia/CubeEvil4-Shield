@@ -3630,19 +3630,25 @@ struct GlRenderer final : GxCore {
   void EndTexture(unsigned, unsigned levels) override {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(levels - 1));
   }
-  bool CanAppendLevels() const override { return true; }
-  // levels 1 and on of an RGBA texture of `w` x `h` that has level 0 alone so far
-  void AppendLevels(unsigned id, unsigned w, unsigned h, const std::vector<std::vector<std::uint8_t>> &lower) override {
-    Touched(); // binds the texture
+  bool CanMakeMipped() const override { return true; }
+  // Storage for all levels at once: a level added to a texture already in use (glTexImage2D) makes the Shield's
+  // driver build it anew and wait, about 5 ms each (report of 16.12.2026).
+  unsigned MakeMipped(unsigned w, unsigned h, const std::uint8_t *level0,
+                      const std::vector<std::vector<std::uint8_t>> &lower) override {
+    Touched(); // binds the new texture
+    GLuint id = 0;
+    glGenTextures(1, &id);
     glBindTexture(GL_TEXTURE_2D, id);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    for (std::size_t l = 0; l < lower.size(); l++) {
+    glTexStorage2D(GL_TEXTURE_2D, static_cast<GLsizei>(lower.size() + 1), GL_RGBA8, static_cast<GLsizei>(w),
+                   static_cast<GLsizei>(h));
+    for (std::size_t l = 0; l <= lower.size(); l++) {
+      glTexSubImage2D(GL_TEXTURE_2D, static_cast<GLint>(l), 0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h),
+                      GL_RGBA, GL_UNSIGNED_BYTE, l == 0 ? level0 : lower[l - 1].data());
       w = w > 1 ? w / 2 : 1;
       h = h > 1 ? h / 2 : 1;
-      glTexImage2D(GL_TEXTURE_2D, static_cast<GLint>(l + 1), GL_RGBA8, static_cast<GLsizei>(w), static_cast<GLsizei>(h),
-                   0, GL_RGBA, GL_UNSIGNED_BYTE, lower[l].data());
     }
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(lower.size()));
+    return id;
   }
   // an HD replacement (GxCore::UploadHd): ETC2 / EAC levels as they are (OpenGL ES 3 always has them)
   GLenum compressedFormat = 0;

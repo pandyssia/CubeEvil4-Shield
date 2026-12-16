@@ -974,8 +974,11 @@ struct GxCore {
   std::uint32_t mipSerial = 0;
   void ApplyMips();  // the finished ones into their textures (the start of Run)
   void NoteMips(const MipJob &job, std::chrono::steady_clock::time_point started);
-  virtual bool CanAppendLevels() const { return false; }
-  virtual void AppendLevels(unsigned, unsigned, unsigned, const std::vector<std::vector<std::uint8_t>> &) {}
+  // a new RGBA texture of `w` x `h` with `level0` and the levels below it, all there before its first use; 0: the
+  // API has none (its mipmaps are then made on the render thread, at the upload)
+  virtual bool CanMakeMipped() const { return false; }
+  virtual unsigned MakeMipped(unsigned, unsigned, const std::uint8_t *,
+                              const std::vector<std::vector<std::uint8_t>> &) { return 0; }
   virtual void Touched() = 0;
   virtual void DeleteTexture(unsigned id) = 0;
   unsigned whiteTex = 0;  // the white stand-in texture (the API's handle)
