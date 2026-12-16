@@ -102,6 +102,8 @@ android {
         // a data folder of the player's choice (DataFolder): only the flavour "sideload" (1.0, the project owner's
         // wish of 16.11.2026); every other flavour keeps the app's own folder, with no menu entry and no permission
         buildConfigField 'boolean', 'CUSTOM_DATA_FOLDER', 'false'
+        // the commit of this build, for the error report (GitHub Actions sets GITHUB_SHA; "local" elsewhere)
+        buildConfigField 'String', 'GIT_COMMIT', "\"${(System.getenv('GITHUB_SHA') ?: 'local').take(9)}\""
     }
     buildFeatures { buildConfig true }
     // classic: the app's own game modules (arm64-v8a), as before; since

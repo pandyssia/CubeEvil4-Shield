@@ -23,6 +23,7 @@
 #include "gx_selfcheck.h"
 #include "minimap_view.h"
 #include "picture_cadence.h"
+#include "slow_log.h"
 #include "potato_bits.h"
 #include "re4_card_files.h"
 #include "re4_core_client.h"
@@ -616,6 +617,8 @@ std::atomic<int> optInvalidate{-1}, optTiled{0}, optHalfDof{1};
 std::atomic<unsigned> optSerial{0};
 unsigned optApplied = ~0u;
 std::atomic<bool> corePaused{false};
+// the app menu's "Record the error log" (setLogFile): off, the "slow:" line's samples are not taken either
+std::atomic<bool> logRecording{false};
 // photo mode (1.1.0) as the chunks say: on, and a request refused (CoreBridge.photoState takes it)
 std::atomic<bool> photoOn{false}, photoRefused{false};
 // what photo mode hides (CoreBridge.photoMode's mask; 1 the HUD: the minimap goes with it, not with Leon)
@@ -2140,6 +2143,43 @@ void longRunLine(double ms, long long cpuNs, const re4gx::GxStats &a, const re4g
       now, allowed);
 }
 
+// The "slow:" line (slow_log.h), after each new picture of the game. The in-between pictures of 60 FPS are not
+// counted: the game's own rate is what shows whether it keeps up.
+void SlowLook(long long now) {
+  static re4slow::Window window;
+  static std::map<int, re4slow::ThreadCpu> threads;
+  static re4gx::GxStats stats;
+  static unsigned pictures = 0;
+  if (!logRecording.load())
+    return;
+  pictures++;
+  const bool ended = window.Picture(now);
+  const bool restarted = window.Restarted();
+  if (!ended && !restarted)
+    return;
+  std::map<int, re4slow::ThreadCpu> after = re4slow::ReadThreads();
+  const re4gx::GxStats b = gx->Stats();
+  if (ended && window.Slow() && !corePaused.load()) {
+    const double n = pictures;
+    char gpu[32] = "not measured";
+    if (b.gpuTimed > stats.gpuTimed)
+      std::snprintf(gpu, sizeof(gpu), "%.1f ms", (b.gpuMicros - stats.gpuMicros) / 1000.0 / (b.gpuTimed - stats.gpuTimed));
+    std::string clocks;
+    const int cores = static_cast<int>(sysconf(_SC_NPROCESSORS_CONF));
+    for (int cpu = 0; cpu < cores; cpu++)
+      clocks += " " + std::to_string(re4cpu::CurrentKHz(cpu) / 1000);
+    LOG("slow: r%03x, %.1f new pictures/s for %.1f s, longest gap %.0f ms; per picture %.0f draws, GPU %s, "
+        "loading %.0f ms in all, %u programs made, %u textures decoded; busy (%% of one core, core last on): %s; "
+        "clocks%s MHz",
+        frame.room, window.Rate(), window.Seconds(), window.LongestNs() / 1e6, (b.draws - stats.draws) / n, gpu,
+        (b.loadUs - stats.loadUs) / 1000.0, b.programs - stats.programs, b.textures - stats.textures,
+        re4slow::BusyText(threads, after, window.Seconds()).c_str(), clocks.c_str());
+  }
+  threads = std::move(after);
+  stats = b;
+  pictures = 0;
+}
+
 // Runs the chunks the core has finished and shows the latest display copy.
 // False while there is nothing to show yet (the caller draws the bridge).
 // The benchmark's level on the renderer (no in-between picture across the change); each level gets its own chance
@@ -3145,6 +3185,7 @@ bool drawGx() {
       picturesMade++;
       drewNew = true;
       NotePicture(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());
+      SlowLook(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());
       if (smoothPrev) {
         api.gxRelease(smoothPrev);
         smoothPrev = nullptr;
@@ -5082,6 +5123,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setCrashFile
 // The core process takes the file from the environment when it starts (RE4_LOG_FILE).
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setLogFile(JNIEnv *env, jclass, jstring path) {
   const auto file = text(env, path);
+  logRecording.store(!file.empty());
   if (file.empty()) {
     unsetenv("RE4_LOG_FILE");
   } else {

@@ -156,6 +156,7 @@ volatile int gGameTid;
 void* gameThread(void*)
 {
     gGameTid = (int) syscall(SYS_gettid);
+    pthread_setname_np(pthread_self(), "re4-game");  // in the log's "slow:" line, profiles and crash reports
     re4_log("core: starting the game");
     int ret = re4_os_run(gEntry);
     char text[64];

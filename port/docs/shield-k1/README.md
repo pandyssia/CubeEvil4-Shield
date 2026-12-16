@@ -48,7 +48,8 @@
 3. The village fight's limit is the render thread (section 19, from log lines only): profile it. Still open: a session of 30 minutes or more (heat, clocks).
 4. A profile of a build with matching symbols: most of `libre4_platform.so`'s time is still unnamed.
 5. Before the thread is used on any other device: core placement and the performance hint do not know about it, and `coreCpuUs` (the app's benchmark) now times it instead of the game thread.
-6. License check of upstream (the app's name among other terms) before publishing builds from the fork.
+6. Branch `shield-slow-log` adds a `slow:` line to the error log (2 s windows under 28.5 new pictures a second: busy share of each thread, draws, GPU, loading, clocks) and the build's commit to `device.txt`. Not yet run on the tablet. Off with the app menu's "Record the error log".
+7. License check of upstream (the app's name among other terms) before publishing builds from the fork.
 
 ## Branches
 
