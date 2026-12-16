@@ -4,11 +4,11 @@ Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.m
 
 ## Where it stands (2026-12-16)
 
-The GX layer is on a second core (findings.md section 18, [gp-thread-design.md](gp-thread-design.md)). Since then: a `slow:` log line, mipmaps for game textures, menu changes and NEON loops (sections 20, 21), on branch `shield-loops`.
+The GX layer is on a second core (findings.md section 18, [gp-thread-design.md](gp-thread-design.md)). Since then: a `slow:` log line, mipmaps for game textures, menu changes and NEON loops (sections 20, 21), all in `master`.
 
 ## Next
 
-1. Play-test the `shield-loops` build (list in [README.md](README.md), "Open items"), then merge into `master`.
+1. Play-test further (list in [README.md](README.md), "Open items").
 2. Profile with matching symbols; read the `slow:` lines of play reports.
 3. Only then choose among PGO, Cortex-A15 tuning and the ideas below.
 

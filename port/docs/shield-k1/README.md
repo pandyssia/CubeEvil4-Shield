@@ -3,7 +3,7 @@
 **Audience:** AI agents (and humans) working on this fork. Read this file first, then only the files your task needs.
 **Fork:** `pandyssia/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
 **Goal:** make CubeEvil4 run well on the NVIDIA Shield Tablet (Tegra K1, 32-bit ARM, Android 7.0). Today it runs 10-60 fps in the first area depending on view direction and cannot hold 100% game speed (user observation, one tablet).
-**Status (2026-12-16):** work since the layer thread is on branch `shield-loops`: play-report fixes and menu changes (findings.md section 20), NEON and loop work (section 21), and upstream 1.3.5 merged in. `master` holds the layer thread and these notes up to section 19 and none of the later work. Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
+**Status (2026-12-16):** `master` is the working state: the layer thread, the play-report fixes and menu changes (findings.md section 20), the NEON and loop work (section 21) and upstream 1.3.5. The owner played the build of `679108de` and reported that everything looks good (no timings taken). Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
 
 ## Files
 
@@ -43,7 +43,7 @@
 
 ## Open items (as of 2026-12-16)
 
-1. Play-test the `shield-loops` build: characters (skinning), sound (mixing), surfaces (decoder, hash), the new menu entries, the mipmap cap. Then merge into `master`.
+1. Read a play report of the current build: the mipmap cap has no numbers yet.
 2. Profile on the tablet with matching symbols. The NEON work of section 21 is untimed, and most of `libre4_platform.so`'s time is still unnamed.
 3. The village fight and r104 are limited by the render thread, r106 by the GPU (sections 19, 20).
 4. Grain or dithering the owner sees: needs a PNG screenshot (section 20).
@@ -54,9 +54,9 @@
 
 | Branch | What it holds |
 |---|---|
-| `shield-loops` | the current work |
-| `master` | the fork's base: layer thread, notes to section 19 |
-| `shield-slow-log`, `shield-mip-test`, `shield-filter-menu`, `shield-mip-thread` | steps of the work of 2026-12-16, all contained in `shield-loops` |
+| `master` | the working state |
+| `shield-loops` | merged into `master` (2026-12-16) |
+| `shield-slow-log`, `shield-mip-test`, `shield-filter-menu`, `shield-mip-thread` | steps of the work of 2026-12-16, all contained in `master` |
 | `shield-gp-thread` | the layer thread's test build (switches every 30 s, logs each half) |
 | `shield-gx-putpath` | the overlap measurement (`RE4_GX_MEASURE`) |
 | `shield-gx-null-test` | the layer switched off on a timer (`RE4_GX_NULL`) |

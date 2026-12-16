@@ -21,7 +21,7 @@ core. In the measured views of the first area the game holds full speed standing
 recorded while playing; how many remain with the second core has not been measured properly. Fights, crowded
 scenes and long sessions have not been measured in full.
 
-The newest work is on branch `shield-loops` and has **not yet been played on the tablet**.
+The newest changes have been played on the tablet without a reported problem; their speed has not been measured.
 
 What this fork changes:
 
@@ -36,7 +36,7 @@ What this fork changes:
 The 32-bit build therefore **needs a processor with VFPv4** (Cortex-A7, A15 or newer). It no longer runs on
 Cortex-A8 or A9 devices.
 
-Further changes on `shield-loops`:
+Further changes:
 
 - Mipmaps for the game's textures, made off the graphics thread, against shimmering in the distance.
 - Faster texture decoding, skinning, sound mixing and texture fingerprinting (NEON). Not yet timed on the tablet.

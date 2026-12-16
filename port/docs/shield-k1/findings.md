@@ -259,7 +259,7 @@ Reports from the owner's tablet. Settings in the later one: 720p output, FSR, re
 
 ## 21. NEON and loop work (`code-read` + CI, 2026-12-16, branch `shield-loops`)
 
-None of this has run or been timed on the tablet.
+None of this has been timed on the tablet. The owner played the build of `679108de` and reported no problem.
 
 | Code | Change | Check in the GitHub build |
 |---|---|---|
