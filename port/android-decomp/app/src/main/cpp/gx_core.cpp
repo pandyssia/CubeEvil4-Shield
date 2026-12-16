@@ -8,6 +8,7 @@
 #include "tex_pack.h"
 #include "word_sharpen.h"
 
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -657,6 +658,21 @@ void GxCore::FillPixel(const ShaderKey &k) {
       bias -= 256;
     px.mapSize[i][0] = static_cast<float>(bound[i].width);
     px.mapSize[i][1] = static_cast<float>(bound[i].height);
+    // TEST (shimmer, shield-mip-test): each new set of the game's mipmap settings once into the log, as the game set
+    // them; with anisotropic filtering off a negative bias is taken as 0 (the level caps are lifted in Upload)
+    if (bound[i].width > 0 && ((mode0 >> 5) & 3) != 0) {
+      static std::set<std::uint64_t> seen;
+      const unsigned mode1 = bp[(i < 4 ? 0x84 : 0xA4) + (i & 3)];
+      const std::uint64_t set = static_cast<std::uint64_t>(room) << 32 | ((mode0 >> 5) & 0x1FFFF) << 16 |
+                                (mode1 & 0xFFFF);
+      if (seen.size() < 80 && seen.insert(set).second)
+        GXLOG("mip settings: r%03x, map %ux%u, bias %.2f, level %.2f..%.2f, game anisotropy %ux, min filter %u, "
+              "menu anisotropy %.0f", room, static_cast<unsigned>(bound[i].width),
+              static_cast<unsigned>(bound[i].height), bias / 32.0, (mode1 & 0xFF) / 16.0,
+              ((mode1 >> 8) & 0xFF) / 16.0, 1u << ((mode0 >> 19) & 3), (mode0 >> 5) & 7, anisotropy);
+    }
+    if (anisotropy <= 1.0f && bias < 0)
+      bias = 0;
     px.mapSize[i][2] = static_cast<float>(bias) / 32.0f;
     // PSone demake: the 3D textures no finer than the grid shows them (a cell is `halves` screen pixels
     // wide): sharper mip levels flickered as the camera moved (fine planks, the owner's report 03.11.2026)
@@ -4060,8 +4076,18 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     const char *v = std::getenv("RE4_GX_MAKE_MIPS");
     return v && *v == '0';
   }();
-  bool make = makeMips && !mipsOff && GxWantsMips(tex.levels, t.width, t.height) &&
+  // TEST (shimmer, shield-mip-test): with anisotropic filtering off, a game texture whose own chain stops short gets
+  // a full one made from level 0 (the game's data may hold no further levels, so none are read past its cap)
+  const bool lift = anisotropy <= 1.0f && tex.levels > 1 && tex.levels < GxMipCount(t.width, t.height);
+  bool make = makeMips && !mipsOff && GxWantsMips(lift ? 1 : tex.levels, t.width, t.height) &&
               !(wordActive && MaybeMenuWord(t.format, t.width, t.height));
+  if (lift && make) {
+    static unsigned lifted = 0;
+    if (++lifted == 1 || lifted % 200 == 0)
+      GXLOG("mip test: full chain made for %u game textures (last %ux%u, the game gave %u of %u levels)", lifted,
+            static_cast<unsigned>(t.width), static_cast<unsigned>(t.height), tex.levels,
+            GxMipCount(t.width, t.height));
+  }
   if (make) {
     if (uploadsAt.size() > 8192)
       uploadsAt.clear();
