@@ -27,6 +27,14 @@ Plan: `port/docs/shield-k1/` (englisch). Ein neuer Patch (0281); `src/` und `inc
   wartet, bis die Schicht das Bildende erreicht hat). Auf dem Tablet gemessen: etwa 8–9 ms je Spielbild frei
   (`port/docs/shield-k1/findings.md` Abschnitt 18). Offen vor anderen Geräten: die Kern-Zuordnung berücksichtigt
   den neuen Thread nicht, und `coreCpuUs` (Benchmark) misst dann ihn statt den Spiel-Thread.
+- **Stand 16.12.2026, Branch `shield-loops` (noch nicht auf dem Tablet gespielt):** Upstream 1.3.5 eingemischt;
+  `slow:`-Zeile im Fehlerprotokoll (`slow_log.h`); Mipmaps der Spieltexturen auf eigenem Thread
+  (`mip_worker.h`); Menü: „Distance sharpness“, „Smooth cutout edges“, Hilfetexte, ohne „GameCube look“;
+  keine Update-Prüfung, Links auf den Fork.
+- **NEON und Schleifen (16.12.2026):** Texturen dekodieren (`gx_texture.cpp`), ein Skinning-Vertex
+  (`include/skin_loop.h`, über Patch 0021), Ton mischen (`runtime/dsp_mix.h`), Inhalts-Hash
+  (`runtime/gx_hash.h`). Jeweils im GitHub-Build geprüft (`tools/test_gx_texture.cpp`,
+  `port/whole/tests/neon_test.cpp` auf emuliertem ARM); Geschwindigkeit auf dem Tablet nicht gemessen.
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostete den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild; deshalb der eigene Thread. Die Messschalter liegen nur in den Testbranches
   `shield-gx-null-test`, `shield-gx-putpath` und `shield-gp-thread`.

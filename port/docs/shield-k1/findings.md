@@ -245,3 +245,38 @@ thread` is in the log. Dynamic resolution at 1.5x, 1 sample, 16:9; view distance
   comparison with the thread off, so its effect in the village is unknown.
 - The same report's `logs/last-crash` (2026-12-14 12:13) is the `59d0da85` stream corruption fixed in `6020df0e`
   (section 18), going by its time and symptoms.
+
+## 20. Play reports: mipmaps and touch controls (`measured-K1`, 2026-12-16)
+
+Reports from the owner's tablet. Settings in the later one: 720p output, FSR, render scale 2x, 4x MSAA, 4x anisotropic.
+
+- Without anisotropic filtering all distant textures shimmered. With full mip chains for game textures the owner saw no shimmering (blurrier, as expected). A mip bias of 0 with 4x anisotropic was judged best.
+- Making the mipmaps cost about 5 ms a texture. Moving their generation to a thread (`mip_worker.h`, build `88bc19e7`) barely changed that: the cost was the GPU upload. Fixed by building a new texture with all its storage and swapping it in (`1201ef58`).
+- With that fix (37 minutes, no crash): about 2.8 ms a texture on average (2000 in 4.7 s), spikes up to 56 ms. Handover is now capped at about 3 ms a picture (`695b7063`); the cap has no report yet.
+- r106 was GPU-bound, 27-37 ms a picture. r104: GL thread 80-89 % busy at 24-28 fps.
+- With the touch controls shown, Android's `RenderThread` used 10-40 % of a core, about 0 with them hidden. A frame-rate difference was not proven.
+- The owner sees grain or dithering. No grain or dither pass was found in the app's shaders, the GX layer or the game (`code-read`; `GL_DITHER` is off, only the retro filter dithers and it was off). **Unresolved:** an original PNG screenshot is needed.
+
+## 21. NEON and loop work (`code-read` + CI, 2026-12-16, branch `shield-loops`)
+
+None of this has run or been timed on the tablet.
+
+| Code | Change | Check in the GitHub build |
+|---|---|---|
+| `gx_texture.cpp` `GxDecodeTexture` | a word a texel; 4- and 8-bit palettes converted once | byte for byte against the old decoder, 4400 cases |
+| `skin_loop.h` (patch 0021, `CalcSk1`) | the three rows of a vertex in one NEON register, `vfma` | against the old loop, 400,000 cases, on emulated 32-bit ARM |
+| `dsp_mix.h` (`dsp.cpp`) | envelope and bus mixing, eight samples a step | against plain loops, 200,000 runs, same place |
+| `gx_hash.h` (content hash of textures, palettes, lists) | eight lanes, 32 bytes a step, xxHash32's round | every single-bit flip of 0-200 bytes gives a new value |
+
+Times of the decoder on the GitHub runner (x86, **not** the K1): 4- and 8-bit palettes about 12x faster, CMPR and I4 about 2x, the others 1.0-1.7x.
+
+Lessons:
+
+- A hash step of multiply, xor, rotate, `*5 +` lets a one-bit change in one block be undone by a one-bit change in a later block. The first eight-lane version repeated about 480 of 161,001 values. The old two-lane hash used the same kind of step (`code-read`; no visible fault was seen from it).
+- 32-bit ARM has no `vfmaq_lane_f32`; use `vfmaq_f32` with `vdupq_lane_f32`.
+- `s32` of the game's types is `long` there, not `int32_t`.
+- NEON flushes denormals to zero. The skinned vertex is stored as an integer, so the result is the same.
+
+Left alone: vertex conversion (already one routine per format, on helper threads), `sqrt` (the system library), matrix math (denormals could change results).
+
+Open: profile on the tablet; try profile-guided optimisation (`RE4_PGO` in `port/whole/CMakeLists.txt`, not used by the GitHub build) and Cortex-A15 tuning.
