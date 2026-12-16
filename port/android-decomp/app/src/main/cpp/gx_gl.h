@@ -182,6 +182,8 @@ struct GxStats {
 struct GxOptions {
   int samples = 1;          // 1 (off), 2, 4
   float anisotropy = 1.0f;  // 1 (off) .. 16
+  bool bilinear = false;  // the menu's "Bilinear": the nearest mipmap level, no blend between two
+  float mipBias = 0.0f;   // the menu's "Mipmap bias", in levels
   // the GPU may forget what a copy's target, the blur and the focus of the autofocus held before
   // they are drawn over completely (glInvalidateFramebuffer, GPU step b, 19.10.2026); poison
   // (tests, RE4_GX_INVALIDATE_POISON=1 in gx_chunk_render): they are painted magenta instead, so

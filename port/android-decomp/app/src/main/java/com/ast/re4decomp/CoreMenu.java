@@ -1461,13 +1461,16 @@ final class CoreMenu extends Dialog {
       graphics.edit().putBoolean("fxaa", on).apply(); CoreBridge.setFxaa(on);
     });
     MenuLayout.Buttons textureRow = buttonsRow(filtering);
-    graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {s(R.string.ingame_off), "2×", "4×",
-        "8×", "16×"}, new int[] {1, 2, 4, 8, 16}, 1, anisotropy);
+    graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {"Bilinear",
+        "Trilinear", "2× AF", "4× AF", "8× AF", "16× AF"}, new int[] {0, 1, 2, 4, 8, 16}, 1, anisotropy);
     // "Sharper menu text" (1.0.0, decision of the project owner, 16.11.2026: "Bitte baue den Schärfefilter für die
     // Schrift auch in 1.0.0 ein."): the game's own menu words drawn sharper at high resolutions; on by default
     toggle(textureRow, R.string.ingame_sharper_text, sharperText(graphics), on -> {
       graphics.edit().putBoolean(SHARPER_TEXT, on).apply(); CoreBridge.setSharperText(on);
     });
+    // in quarters of a mipmap level: below 0 sharper (and more shimmer in motion), above blurrier
+    graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
+        new String[] {"-1", "-0.5", "0", "+0.5", "+1"}, new int[] {-4, -2, 0, 2, 4}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_fxaa_help));
     indentedHelp(s(R.string.ingame_sharper_text_help));
     heading(R.string.ingame_postprocessing);

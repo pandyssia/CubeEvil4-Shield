@@ -10,6 +10,7 @@
     <string name="ingame_antialiasing">Сглаживание</string>
     <string name="ingame_off">Выкл.</string>
     <string name="ingame_texture_filter">Фильтрация текстур</string>
+    <string name="ingame_mip_bias">Смещение мип-уровней</string>
     <string name="ingame_picture">Формат изображения</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

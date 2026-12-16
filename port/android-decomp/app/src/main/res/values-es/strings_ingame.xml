@@ -10,6 +10,7 @@
     <string name="ingame_antialiasing">Suavizado de bordes</string>
     <string name="ingame_off">Desactivado</string>
     <string name="ingame_texture_filter">Filtro de texturas</string>
+    <string name="ingame_mip_bias">Sesgo de mipmaps</string>
     <string name="ingame_picture">Formato de imagen</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

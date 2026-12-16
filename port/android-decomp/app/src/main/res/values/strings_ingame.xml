@@ -19,6 +19,7 @@
     <string name="ingame_antialiasing">Anti-aliasing</string>
     <string name="ingame_off">Off</string>
     <string name="ingame_texture_filter">Texture filter</string>
+    <string name="ingame_mip_bias">Mipmap bias</string>
     <string name="ingame_picture">Picture</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

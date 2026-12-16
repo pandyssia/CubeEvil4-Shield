@@ -11,6 +11,7 @@
     <string name="ingame_antialiasing">Anti-aliasing</string>
     <string name="ingame_off">Nonaktif</string>
     <string name="ingame_texture_filter">Filter tekstur</string>
+    <string name="ingame_mip_bias">Bias mipmap</string>
     <string name="ingame_picture">Gambar</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

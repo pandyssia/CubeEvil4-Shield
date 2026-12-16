@@ -10,6 +10,7 @@
     <string name="ingame_antialiasing">Kantenglättung</string>
     <string name="ingame_off">Aus</string>
     <string name="ingame_texture_filter">Texturfilter</string>
+    <string name="ingame_mip_bias">Mipmap-Bias</string>
     <string name="ingame_picture">Bildformat</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

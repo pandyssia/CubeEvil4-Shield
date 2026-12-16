@@ -952,7 +952,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     applyOutputSize();
     SharedPreferences g = getSharedPreferences(GRAPHICS_PREFS, MODE_PRIVATE);
     CoreBridge.setGraphics(CoreMenu.scaleHalves(g), g.getInt("samples", 1), g.getInt("anisotropy", 1),
-        g.getInt("aspect", 0));
+        g.getInt("aspect", 0), g.getInt("mipBias", 0));
     CoreBridge.setUpscaler(CoreMenu.upscaler(g));
     TexturePacks.apply(this, g);
   }
@@ -3532,7 +3532,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       // benchmark sets the level and 60 FPS itself
       SharedPreferences g = graphics();
       CoreActivity.this.applyOptions();
-      CoreBridge.setGraphics(CoreMenu.scaleHalves(g), 1, 1, 5);
+      CoreBridge.setGraphics(CoreMenu.scaleHalves(g), 1, 1, 5, g.getInt("mipBias", 0));
       CoreBridge.setFxaa(false);
       CoreMenu.sendFrameSkip(0);
       CoreBridge.setFastCores(true);
@@ -3542,7 +3542,8 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     @Override public void applyValues(int[] v) {
       SharedPreferences g = graphics();
       CoreActivity.this.applyOptions();
-      CoreBridge.setGraphics(v[PerfProfile.SCALE], v[PerfProfile.SAMPLES], v[PerfProfile.ANISO], g.getInt("aspect", 0));
+      CoreBridge.setGraphics(v[PerfProfile.SCALE], v[PerfProfile.SAMPLES], v[PerfProfile.ANISO], g.getInt("aspect", 0),
+        g.getInt("mipBias", 0));
       CoreBridge.setFxaa(v[PerfProfile.FXAA] != 0);
       CoreBridge.setSmooth(v[PerfProfile.SMOOTH] != 0);
       CoreMenu.sendFrameSkip(v[PerfProfile.SMOOTH] == 0 ? v[PerfProfile.SKIP] : 0);

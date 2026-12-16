@@ -12,6 +12,7 @@
     <string name="ingame_antialiasing">Anticrénelage</string>
     <string name="ingame_off">Désactivé</string>
     <string name="ingame_texture_filter">Filtrage des textures</string>
+    <string name="ingame_mip_bias">Biais des mipmaps</string>
     <string name="ingame_picture">Format d’image</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

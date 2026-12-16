@@ -590,6 +590,7 @@ bool vulkanFailed = false;
 // starts over with the full state); 0 scale: automatic
 // optScale: the EFB scale in halves (0: dynamic; 2: 1x, 3: 1.5x ... 8: 4x; the menu's in-between levels)
 std::atomic<int> optScale{0}, optSamples{1}, optAnisotropy{1}, optAspect{-1};
+std::atomic<int> optMipBias{0};  // quarters of a level
 int letterboxSent = -1;  // what the core was told last (drawGx; -1: nothing yet)
 int viewAspectSent = -1;  // "Native": the 3D's aspect the core was told last (drawGx; -1: nothing yet)
 re4mm::HudLayout hudSent{-1, -1, -1, -1};  // the life gauge's corner the core was told last (drawGx)
@@ -1743,6 +1744,8 @@ static void replayWork(const std::vector<std::unique_ptr<re4gxio::Loaded>> &chun
         re4gx::GxOptions options;
         options.samples = std::max(1, optSamples.load());
         options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+        options.bilinear = optAnisotropy.load() == 0;
+        options.mipBias = optMipBias.load() / 4.0f;
         options.halfDof = optHalfDof.load() != 0;
         r->SetOptions(options);
         std::string error;
@@ -1850,6 +1853,8 @@ void replayGx(int halves) {
           re4gx::GxOptions options;
           options.samples = v.samples;
           options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+          options.bilinear = optAnisotropy.load() == 0;
+          options.mipBias = optMipBias.load() / 4.0f;
           options.centroid = v.centroid;
           options.fullResolve = v.fullResolve;
           options.halfDof = optHalfDof.load() != 0;
@@ -2657,6 +2662,8 @@ bool drawGx() {
     re4gx::GxOptions options;
     options.samples = std::max(1, optSamples.load());
     options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+    options.bilinear = optAnisotropy.load() == 0;
+    options.mipBias = optMipBias.load() / 4.0f;
     if (optInvalidate.load() < 0) {
       const char *invalidate = getenv("RE4_GX_INVALIDATE");
       optInvalidate = invalidate && *invalidate == '1' ? 1 : 0;
@@ -5080,15 +5087,17 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_ast_re4decomp_CoreBridge_cardNote(
 // scale: in halves (0: dynamic; 2: 1x, 3: 1.5x ... 8: 4x)
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setGraphics(JNIEnv *, jclass, jint scale,
                                                                                jint samples, jint anisotropy,
-                                                                               jint aspect) {
-  const bool rebuild = optScale.load() != scale || optSamples.load() != samples || optAnisotropy.load() != anisotropy;
+                                                                               jint aspect, jint mipBias) {
+  const bool rebuild = optScale.load() != scale || optSamples.load() != samples || optAnisotropy.load() != anisotropy ||
+                       optMipBias.load() != mipBias;
+  optMipBias = mipBias;
   optScale = scale;
   optSamples = samples;
   optAnisotropy = anisotropy;
   optAspect = aspect;
   if (rebuild) optSerial++;
-  LOG("picture options: scale %s, %d samples, anisotropy %d, %s", scale ? ScaleName(scale).c_str() : "dynamic",
-      samples, anisotropy,
+  LOG("picture options: scale %s, %d samples, anisotropy %d (0: bilinear), mipmap bias %.2f, %s", scale ? ScaleName(scale).c_str() : "dynamic",
+      samples, anisotropy, mipBias / 4.0,
       aspect == 1   ? "4:3"
       : aspect == 2 ? "stretched"
       : aspect == 3 || aspect == 4 ? "4:3 without the bars"

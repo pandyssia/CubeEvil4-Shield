@@ -658,8 +658,8 @@ void GxCore::FillPixel(const ShaderKey &k) {
       bias -= 256;
     px.mapSize[i][0] = static_cast<float>(bound[i].width);
     px.mapSize[i][1] = static_cast<float>(bound[i].height);
-    // TEST (shimmer, shield-mip-test): each new set of the game's mipmap settings once into the log, as the game set
-    // them; with anisotropic filtering off a negative bias is taken as 0 (the level caps are lifted in Upload)
+    // each new set of the game's mipmap settings once into the log, as the game set
+    // them
     if (bound[i].width > 0 && ((mode0 >> 5) & 3) != 0) {
       static std::set<std::uint64_t> seen;
       const unsigned mode1 = bp[(i < 4 ? 0x84 : 0xA4) + (i & 3)];
@@ -671,9 +671,9 @@ void GxCore::FillPixel(const ShaderKey &k) {
               static_cast<unsigned>(bound[i].height), bias / 32.0, (mode1 & 0xFF) / 16.0,
               ((mode1 >> 8) & 0xFF) / 16.0, 1u << ((mode0 >> 19) & 3), (mode0 >> 5) & 7, anisotropy);
     }
-    if (anisotropy <= 1.0f && bias < 0)
-      bias = 0;
-    px.mapSize[i][2] = static_cast<float>(bias) / 32.0f;
+    // the game's sharpening bias shimmered on the Shield Tablet: a negative one counts as 0, then the menu's
+    // "Mipmap bias" (default 0) on top, with every texture filter
+    px.mapSize[i][2] = static_cast<float>(std::max(bias, 0)) / 32.0f + options.mipBias;
     // PSone demake: the 3D textures no finer than the grid shows them (a cell is `halves` screen pixels
     // wide): sharper mip levels flickered as the camera moved (fine planks, the owner's report 03.11.2026)
     if (psxOn && !(xfReg[0x26] & 1))
@@ -4076,15 +4076,15 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     const char *v = std::getenv("RE4_GX_MAKE_MIPS");
     return v && *v == '0';
   }();
-  // TEST (shimmer, shield-mip-test): with anisotropic filtering off, a game texture whose own chain stops short gets
-  // a full one made from level 0 (the game's data may hold no further levels, so none are read past its cap)
-  const bool lift = anisotropy <= 1.0f && tex.levels > 1 && tex.levels < GxMipCount(t.width, t.height);
+  // a game texture whose own chain stops short gets a full one made from level 0 (the game's data may hold no
+  // further levels, so none are read past its cap)
+  const bool lift = tex.levels > 1 && tex.levels < GxMipCount(t.width, t.height);
   bool make = makeMips && !mipsOff && GxWantsMips(lift ? 1 : tex.levels, t.width, t.height) &&
               !(wordActive && MaybeMenuWord(t.format, t.width, t.height));
   if (lift && make) {
     static unsigned lifted = 0;
     if (++lifted == 1 || lifted % 200 == 0)
-      GXLOG("mip test: full chain made for %u game textures (last %ux%u, the game gave %u of %u levels)", lifted,
+      GXLOG("mipmaps: full chain made for %u game textures (last %ux%u, the game gave %u of %u levels)", lifted,
             static_cast<unsigned>(t.width), static_cast<unsigned>(t.height), tex.levels,
             GxMipCount(t.width, t.height));
   }
@@ -4404,6 +4404,8 @@ GxSamplerDesc GxCore::SamplerFor(std::uint32_t mode0, std::uint32_t mode1, unsig
       s.maxLod = 0.0f;
       s.anisotropy = 1.0f;
     }
+    if (options.bilinear && s.mip == 2)
+      s.mip = 1;  // the menu's "Bilinear"
     return s;
   }
   if (lodShift > 0.0f && levels > 1 && !point) {
@@ -4425,6 +4427,8 @@ GxSamplerDesc GxCore::SamplerFor(std::uint32_t mode0, std::uint32_t mode1, unsig
     }
     s.anisotropy = anisotropy > 1.0f && ((mode0 >> 4) & 1) && s.minLinear ? anisotropy : 1.0f;
   }
+  if (options.bilinear && s.mip == 2)
+    s.mip = 1;  // the menu's "Bilinear"
   return s;
 }
 
