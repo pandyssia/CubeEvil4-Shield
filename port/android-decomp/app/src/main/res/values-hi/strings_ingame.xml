@@ -13,6 +13,13 @@
     <string name="ingame_mip_bias">मिपमैप बायस</string>
     <string name="ingame_soft_alpha">कटआउट के कोमल किनारे</string>
     <string name="ingame_soft_alpha_help">कटआउट के कोमल किनारे: MSAA चालू होने पर हर पिक्सेल का केवल कुछ हिस्सा ढककर पत्तियों, बाड़ और बालों के किनारे नरम करता है। MSAA के बिना कोई असर नहीं। चीज़ें गायब हों तो बंद करें।</string>
+    <string name="ingame_picture_help">चित्र: 4:3 (GC) काली पट्टियों वाला GameCube का फ़्रेम है; 4:3 पट्टियाँ हटाता है; 16:9 और नेटिव चौड़ा चित्र दिखाते हैं (नेटिव: आपकी स्क्रीन के आकार का); स्ट्रेच्ड 4:3 चित्र को पूरी स्क्रीन पर खींचता है।</string>
+    <string name="ingame_resolution_help">रिज़ॉल्यूशन: खेल का 3D कितनी बारीकी से बनता है। 1× GameCube वाला है; ऊँचा अधिक साफ़ पर ग्राफ़िक्स पर भारी है। डायनेमिक गति बनाए रखने के लिए इसे खुद बदलता है, बेंचमार्क की सीमा तक।</string>
+    <string name="ingame_msaa_help">MSAA एंटी-एलियासिंग: 3D वस्तुओं के सीढ़ीदार किनारे चिकने करता है। 4×, 2× से अधिक चिकना और ग्राफ़िक्स पर भारी है।</string>
+    <string name="ingame_texture_filter_help">टेक्सचर फ़िल्टर: दूर या तिरछी सतहें कैसे बनती हैं। बाइलीनियर में विवरण बदलने की जगह रेखा दिख सकती है; ट्राइलीनियर उसे मिटाता है; 2× से 16× एनिसोट्रोपिक तिरछे फ़र्श और दीवारें भी साफ़ रखते हैं, जितना ऊँचा उतना थोड़ा महँगा।</string>
+    <string name="ingame_mip_bias_help">Mipmap बायस: 0 से कम पर दूर की सतहें साफ़ पर हिलने पर झिलमिला सकती हैं; 0 से अधिक पर धुंधली और स्थिर। 0 तटस्थ है।</string>
+    <string name="ingame_tv_filter_help">GameCube TV फ़िल्टर: TV की झिलमिल रोकने के लिए कंसोल की तरह हर लाइन को पड़ोसी लाइनों से मिलाता है। चित्र नरम होता है।</string>
+    <string name="ingame_psx_help">रेट्रो पिक्सेल फ़िल्टर: 3D को PlayStation की तरह बनाता है: मोटे पिक्सेल, कम रंग और हिलते कोने।</string>
     <string name="ingame_picture">चित्र अनुपात</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
@@ -340,7 +347,7 @@
     <string name="ingame_music_volume">संगीत</string>
     <string name="ingame_effects_volume">साउंड इफ़ेक्ट</string>
     <string name="ingame_volume_help">संगीत पृष्ठभूमि संगीत है; साउंड इफ़ेक्ट बाकी सभी आवाज़ें हैं (गोलियाँ, आवाज़ें, कदम)। फ़िल्मों की आवाज़ वैसी ही रहती है। दोनों बटन संगीत या साउंड इफ़ेक्ट को पूरी तरह बंद कर देते हैं।</string>
-    <string name="ingame_smooth_help">अतिरिक्त बीच के फ़्रेम। गेम लॉजिक 30 फ़्रेम/सेकंड पर रहता है।</string>
+    <string name="ingame_smooth_help">60 FPS सहज गति के लिए बीच के चित्र जोड़ता है। खेल अब भी प्रति सेकंड 30 कदम चलता है, इसलिए नियंत्रण तेज़ नहीं होते, और ग्राफ़िक्स पर भार बढ़ता है।</string>
     <string name="ingame_smooth60_uneven">यह स्क्रीन %1$d Hz पर चलती है: इस पर 60 FPS एक समान नहीं दिख सकता और अटक सकता है। यहाँ 30 FPS (60 FPS बंद) ज़्यादा सहज चलता है।</string>
     <string name="ingame_instant_save">सेव करें</string>
     <string name="ingame_instant_load">लोड करें</string>

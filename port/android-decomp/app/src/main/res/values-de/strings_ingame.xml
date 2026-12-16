@@ -13,6 +13,13 @@
     <string name="ingame_mip_bias">Mipmap-Bias</string>
     <string name="ingame_soft_alpha">Weiche Ausschnittkanten</string>
     <string name="ingame_soft_alpha_help">Weiche Ausschnittkanten: glättet bei aktivem MSAA die Ränder von Laub, Zäunen und Haaren, indem nur ein Teil jedes Pixels bedeckt wird. Ohne MSAA ohne Wirkung. Falls etwas verschwindet, ausschalten.</string>
+    <string name="ingame_picture_help">Bildformat: 4:3 (GC) ist das Bild des GameCube mit seinen schwarzen Balken; 4:3 lässt die Balken weg; 16:9 und Nativ zeigen ein breites Bild (Nativ: in der Form deines Bildschirms); Gestreckt zieht das 4:3-Bild über den Bildschirm.</string>
+    <string name="ingame_resolution_help">Auflösung: wie fein das 3D des Spiels gezeichnet wird. 1× ist die des GameCube; höher ist schärfer und kostet mehr Grafikleistung. Dynamisch ändert sie selbst, um das Tempo zu halten, bis zu den Grenzen aus dem Benchmark.</string>
+    <string name="ingame_msaa_help">MSAA-Kantenglättung: glättet die Treppenkanten von 3D-Objekten. 4× ist glatter als 2× und kostet mehr Grafikleistung.</string>
+    <string name="ingame_texture_filter_help">Texturfilter: wie ferne oder schräg gesehene Flächen gezeichnet werden. Bilinear kann eine sichtbare Stufe zeigen, wo sich die Detailstufe ändert; Trilinear blendet sie weg; 2× bis 16× anisotrop halten auch schräge Böden und Wände scharf, je höher, desto etwas teurer.</string>
+    <string name="ingame_mip_bias_help">Mipmap-Bias: unter 0 sind ferne Flächen schärfer, können aber in Bewegung flimmern; über 0 sind sie weicher und ruhiger. 0 ist neutral.</string>
+    <string name="ingame_tv_filter_help">GameCube-TV-Filter: mischt jede Zeile mit ihren Nachbarn, wie es die Konsole gegen das Flimmern am Fernseher tat. Das Bild wird weicher.</string>
+    <string name="ingame_psx_help">Retro-Pixelfilter: zeichnet das 3D wie eine PlayStation: grobe Pixel, weniger Farben und wackelnde Ecken.</string>
     <string name="ingame_picture">Bildformat</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
@@ -340,7 +347,7 @@
     <string name="ingame_music_volume">Musik</string>
     <string name="ingame_effects_volume">Soundeffekte</string>
     <string name="ingame_volume_help">Musik ist die Hintergrundmusik; Soundeffekte sind alles andere (Schüsse, Stimmen, Schritte). Filme behalten ihren Ton. Die beiden Schalter schalten Musik oder Soundeffekte ganz aus.</string>
-    <string name="ingame_smooth_help">Zusätzliche Zwischenbilder. Die Spiellogik bleibt bei 30 Bildern/s.</string>
+    <string name="ingame_smooth_help">60 FPS fügt Zwischenbilder für flüssigere Bewegung ein. Das Spiel läuft weiter mit 30 Schritten pro Sekunde, die Steuerung reagiert also nicht schneller, und es kostet mehr Grafikleistung.</string>
     <string name="ingame_smooth60_uneven">Dieser Bildschirm läuft mit %1$d Hz: 60 FPS lassen sich darauf nicht gleichmäßig zeigen und können ruckeln. 30 FPS (60 FPS aus) laufen hier ruhiger.</string>
     <string name="ingame_instant_save">Speichern</string>
     <string name="ingame_instant_load">Laden</string>

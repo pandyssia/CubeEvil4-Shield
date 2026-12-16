@@ -1453,6 +1453,8 @@ final class CoreMenu extends Dialog {
         new int[] {0, 1, 2}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_output_res_help));
     indentedHelp(s(R.string.ingame_upscaler_help));
+    indentedHelp(s(R.string.ingame_picture_help));
+    indentedHelp(s(R.string.ingame_resolution_help));
     LinearLayout filtering = labelledOptions(R.string.ingame_side_filtering);
     MenuLayout.Buttons aaRow = buttonsRow(filtering);
     graphicChoices(aaRow, R.string.ingame_aa_msaa, "samples", new String[] {s(R.string.ingame_off), "2×", "4×"},
@@ -1477,6 +1479,9 @@ final class CoreMenu extends Dialog {
         new String[] {"-1", "-0.5", "0", "+0.5", "+1"}, new int[] {-4, -2, 0, 2, 4}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_fxaa_help));
     indentedHelp(s(R.string.ingame_soft_alpha_help));
+    indentedHelp(s(R.string.ingame_msaa_help));
+    indentedHelp(s(R.string.ingame_texture_filter_help));
+    indentedHelp(s(R.string.ingame_mip_bias_help));
     indentedHelp(s(R.string.ingame_sharper_text_help));
     heading(R.string.ingame_postprocessing);
     LinearLayout effects = labelledOptions(R.string.ingame_effects);
@@ -1564,6 +1569,8 @@ final class CoreMenu extends Dialog {
       graphics.edit().putInt(CRT_LEVEL, next).apply();
       CoreBridge.setCrt(next);
     });
+    indentedHelp(s(R.string.ingame_tv_filter_help));
+    indentedHelp(s(R.string.ingame_psx_help));
     indentedHelp(s(R.string.ingame_filter_help) + " " + s(R.string.ingame_sharpen_help) + " "
         + s(R.string.ingame_crt_help));
     // the colour (wish of the project owner, 11.11.2026): its look (off, warm film, survival horror) and beside it

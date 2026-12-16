@@ -22,6 +22,13 @@
     <string name="ingame_mip_bias">Mipmap bias</string>
     <string name="ingame_soft_alpha">Smooth cutout edges</string>
     <string name="ingame_soft_alpha_help">Smooth cutout edges: with MSAA on, softens the edges of leaves, fences and hair by covering only part of each pixel. Does nothing without MSAA. If things disappear, turn it off.</string>
+    <string name="ingame_picture_help">Picture: 4:3 (GC) is the GameCube’s frame with its black bars; 4:3 leaves the bars out; 16:9 and Native show a wide picture (Native: the shape of your screen); Stretched pulls the 4:3 picture across the screen.</string>
+    <string name="ingame_resolution_help">Resolution: how finely the game’s 3D is drawn. 1× is the GameCube’s own; higher is sharper and costs more graphics work. Dynamic changes it by itself to keep the speed, up to the limits the benchmark found.</string>
+    <string name="ingame_msaa_help">MSAA anti-aliasing: smooths the jagged edges of 3D objects. 4× is smoother than 2× and costs more graphics work.</string>
+    <string name="ingame_texture_filter_help">Texture filter: how surfaces far away or seen at a slant are drawn. Bilinear can show a visible step where the detail changes; Trilinear blends it away; 2× to 16× anisotropic also keep floors and walls sharp at a slant, costing a little more the higher you go.</string>
+    <string name="ingame_mip_bias_help">Mipmap bias: below 0, distant surfaces are sharper but can shimmer in motion; above 0 they are blurrier and calmer. 0 is neutral.</string>
+    <string name="ingame_tv_filter_help">GameCube TV filter: blends each line with its neighbours, as the console did against TV flicker. The picture gets softer.</string>
+    <string name="ingame_psx_help">Retro pixel filter: draws the 3D as a PlayStation would have: coarse pixels, fewer colours and wobbling corners.</string>
     <string name="ingame_picture">Picture</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
@@ -358,7 +365,7 @@
     <string name="ingame_music_volume">Music</string>
     <string name="ingame_effects_volume">Sound effects</string>
     <string name="ingame_volume_help">Music is the background music; sound effects are everything else (shots, voices, steps). Movies keep their sound. The two buttons switch the music or the sound effects off entirely.</string>
-    <string name="ingame_smooth_help">Extra in-between pictures. The game logic stays at 30 frames/s.</string>
+    <string name="ingame_smooth_help">60 FPS adds in-between pictures for smoother motion. The game still runs at 30 steps a second, so controls react no faster, and it costs more graphics work.</string>
     <string name="ingame_smooth60_uneven">This screen runs at %1$d Hz: 60 FPS cannot be shown evenly on it and may stutter. 30 FPS (60 FPS off) runs smoother here.</string>
     <string name="ingame_instant_save">Save</string>
     <string name="ingame_instant_load">Load</string>

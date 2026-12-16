@@ -15,6 +15,13 @@
     <string name="ingame_mip_bias">Biais des mipmaps</string>
     <string name="ingame_soft_alpha">Bords découpés lissés</string>
     <string name="ingame_soft_alpha_help">Bords découpés lissés : avec MSAA, adoucit les bords des feuilles, clôtures et cheveux en ne couvrant qu’une partie de chaque pixel. Sans effet sans MSAA. Si des éléments disparaissent, désactivez-le.</string>
+    <string name="ingame_picture_help">Image : 4:3 (GC) est le cadre de la GameCube avec ses bandes noires ; 4:3 les retire ; 16:9 et Natif affichent une image large (Natif : à la forme de votre écran) ; Étiré étale l’image 4:3 sur l’écran.</string>
+    <string name="ingame_resolution_help">Résolution : la finesse du rendu 3D du jeu. 1× est celle de la GameCube ; plus haut est plus net et sollicite plus la puce graphique. Dynamique l’ajuste seule pour garder la vitesse, dans les limites trouvées par le test de performance.</string>
+    <string name="ingame_msaa_help">Anticrénelage MSAA : lisse les bords en escalier des objets 3D. 4× est plus lisse que 2× et sollicite plus la puce graphique.</string>
+    <string name="ingame_texture_filter_help">Filtre de texture : le rendu des surfaces lointaines ou vues de biais. Bilinéaire peut montrer une marche là où le détail change ; Trilinéaire l’efface ; de 2× à 16× anisotrope gardent aussi nets les sols et les murs vus de biais, avec un coût un peu plus élevé à chaque cran.</string>
+    <string name="ingame_mip_bias_help">Biais de mipmap : sous 0, les surfaces lointaines sont plus nettes mais peuvent scintiller en mouvement ; au-dessus, elles sont plus floues et plus calmes. 0 est neutre.</string>
+    <string name="ingame_tv_filter_help">Filtre TV GameCube : mélange chaque ligne avec ses voisines, comme la console contre le scintillement des téléviseurs. L’image s’adoucit.</string>
+    <string name="ingame_psx_help">Filtre pixel rétro : dessine la 3D comme une PlayStation : gros pixels, moins de couleurs et angles qui tremblent.</string>
     <string name="ingame_picture">Format d’image</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
@@ -345,7 +352,7 @@
     <string name="ingame_music_volume">Musique</string>
     <string name="ingame_effects_volume">Effets sonores</string>
     <string name="ingame_volume_help">La musique est la musique de fond\u00A0; les effets sonores sont tout le reste (tirs, voix, pas). Les films gardent leur son. Les deux boutons coupent entièrement la musique ou les effets sonores.</string>
-    <string name="ingame_smooth_help">Images intermédiaires supplémentaires. La logique du jeu reste à 30 images/s.</string>
+    <string name="ingame_smooth_help">60 FPS ajoute des images intermédiaires pour un mouvement plus fluide. Le jeu tourne toujours à 30 pas par seconde, les commandes ne réagissent donc pas plus vite, et cela sollicite plus la puce graphique.</string>
     <string name="ingame_smooth60_uneven">Cet écran tourne à %1$d Hz : 60 FPS ne peuvent pas y être affichés de façon régulière et peuvent saccader. 30 FPS (60 FPS désactivé) sont plus fluides ici.</string>
     <string name="ingame_instant_save">Sauvegarder</string>
     <string name="ingame_instant_load">Charger</string>

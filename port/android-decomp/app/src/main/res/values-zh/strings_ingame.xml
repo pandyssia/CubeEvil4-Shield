@@ -14,6 +14,13 @@
     <string name="ingame_mip_bias">Mipmap 偏移</string>
     <string name="ingame_soft_alpha">镂空边缘平滑</string>
     <string name="ingame_soft_alpha_help">镂空边缘平滑：开启 MSAA 时，通过只覆盖每个像素的一部分来柔化树叶、栅栏和头发的边缘。未开启 MSAA 时无效果。如果有物体消失，请关闭。</string>
+    <string name="ingame_picture_help">画面比例：4:3 (GC) 是 GameCube 带黑边的画面；4:3 去掉黑边；16:9 和原生显示宽画面（原生：按你的屏幕形状）；拉伸会把 4:3 画面铺满屏幕。</string>
+    <string name="ingame_resolution_help">分辨率：游戏 3D 画面的精细程度。1× 是 GameCube 原本的；越高越清晰，对图形性能要求越高。动态会自行调整以保持速度，上限由性能测试决定。</string>
+    <string name="ingame_msaa_help">MSAA 抗锯齿：让 3D 物体的锯齿边缘变平滑。4× 比 2× 更平滑，也更耗图形性能。</string>
+    <string name="ingame_texture_filter_help">纹理过滤：远处或斜看的表面如何绘制。双线性在细节层级变化处可能出现明显分界；三线性会消除它；2× 到 16× 各向异性还能让斜看的地面和墙壁保持清晰，级别越高开销略大。</string>
+    <string name="ingame_mip_bias_help">Mipmap 偏移：小于 0 时远处表面更清晰，但移动时可能闪烁；大于 0 时更模糊、更稳定。0 为中性。</string>
+    <string name="ingame_tv_filter_help">GameCube 电视滤镜：像主机为防止电视闪烁那样，把每一行与相邻行混合。画面会变柔和。</string>
+    <string name="ingame_psx_help">复古像素滤镜：像 PlayStation 那样绘制 3D：粗像素、更少的颜色、抖动的顶点。</string>
     <string name="ingame_picture">画面比例</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
@@ -338,7 +345,7 @@
     <string name="ingame_music_volume">音乐</string>
     <string name="ingame_effects_volume">音效</string>
     <string name="ingame_volume_help">音乐指背景音乐；音效指其他所有声音（枪声、人声、脚步）。过场影片的声音保持不变。两个按钮可完全关闭音乐或音效。</string>
-    <string name="ingame_smooth_help">生成额外的中间帧。游戏逻辑仍以每秒 30 帧运行。</string>
+    <string name="ingame_smooth_help">60 FPS 会插入中间画面，让动作更流畅。游戏仍以每秒 30 步运行，所以操作响应不会更快，而且更耗图形性能。</string>
     <string name="ingame_smooth60_uneven">此屏幕刷新率为 %1$d Hz：60 FPS 无法在其上均匀显示，可能卡顿。在这里 30 FPS（关闭 60 FPS）更流畅。</string>
     <string name="ingame_instant_save">保存</string>
     <string name="ingame_instant_load">读取</string>
