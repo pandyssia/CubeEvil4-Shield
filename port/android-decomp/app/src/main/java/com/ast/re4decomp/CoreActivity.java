@@ -1605,13 +1605,9 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       Log.i(TAG, "touch: swipes " + (on ? "draw the knife and slash" : "leave the knife alone"));
     }
 
+    // this fork looks for no updates: no request to GitHub, the update button stays hidden
     @Override public void checkUpdate(AppUpdate.Listener listener) {
-      // the car flavor comes from Google Play, which updates it: no button (UNKNOWN hides it)
-      if (!getResources().getBoolean(R.bool.app_update)) {
-        listener.checked(AppUpdate.UNKNOWN);
-        return;
-      }
-      AppUpdate.check(CoreActivity.this, listener);
+      listener.checked(AppUpdate.UNKNOWN);
     }
 
     @Override public void openUpdate() { AppUpdate.open(CoreActivity.this); }

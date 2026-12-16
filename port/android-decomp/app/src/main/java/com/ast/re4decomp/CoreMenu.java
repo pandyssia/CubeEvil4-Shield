@@ -3460,7 +3460,7 @@ final class CoreMenu extends Dialog {
   }
 
   /** The port's page (wish of the project owner, 19.10.2026). */
-  static final String SOURCE_URL = "https://github.com/Andiweli/CubeEvil4-Android";
+  static final String SOURCE_URL = "https://github.com/pandyssia/CubeEvil4-Shield";
 
   private void openSource() {
     try {
