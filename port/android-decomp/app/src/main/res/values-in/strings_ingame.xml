@@ -29,6 +29,9 @@
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">Direntangkan</string>
     <string name="ingame_native">Asli</string>
+    <string name="ingame_side_edges">Tepi samping</string>
+    <string name="ingame_side_edges_black">Hitam</string>
+    <string name="ingame_side_edges_mirrored">Cermin</string>
     <string name="ingame_other_options">Opsi lain</string>
     <string name="ingame_laser_section">Bidikan laser</string>
     <string name="ingame_laser_red">Bawaan (merah)</string>
@@ -78,7 +81,7 @@
     <string name="ingame_size_medium">Sedang</string>
     <string name="ingame_size_large">Besar</string>
     <string name="ingame_minimap_place_help">Posisi dan ukuran peta mini: letak peta mini dan seberapa besar. Di atas, peta turun ke bawah HUD informasi jika keduanya akan bertumpuk.</string>
-    <string name="ingame_minimap_pickups_help">Harta dan item: minimap menampilkan harta ruangan sebagai titik emas, item lain (amunisi, herba, uang, kunci) sebagai titik biru, dan medali biru sebagai cincin biru; titik hilang begitu kamu mengambilnya. Dengan tersembunyi: juga yang masih ada di peti tertutup, kotak dan tong yang belum pecah, atau dibawa musuh, sebagai cincin. Hanya saat minimap aktif.</string>
+    <string name="ingame_minimap_pickups_help">Harta dan item: minimap menampilkan harta ruangan sebagai titik emas, item lain (amunisi, herba, uang, kunci) sebagai titik biru, dan medali biru sebagai cincin biru; titik hilang begitu kamu mengambilnya. Dengan tersembunyi: juga yang masih ada di peti tertutup, kotak dan tong yang belum pecah, atau dibawa musuh, sebagai kotak cokelat kecil dengan titik emas atau biru. Hanya saat minimap aktif.</string>
     <string name="ingame_flares">Pantulan lensa (lens flare)</string>
     <string name="ingame_flares_lens">Lens flare</string>
     <string name="ingame_flares_both">Halo + lens flare</string>
@@ -102,7 +105,7 @@
     <string name="ingame_skip_intro">Lewati intro</string>
     <string name="ingame_skip_intro_help">Lewati intro: saat mulai, game langsung ke menu judul tanpa logo dan peringatan kesehatan (mulai saat berikutnya dijalankan).</string>
     <string name="ingame_photo_mode">Mode foto</string>
-    <string name="ingame_photo_mode_help">Mode foto: L3 (tekan stik kiri) di kontroler, P di keyboard, atau tombol \"Mode foto\" di atas menu ini membekukan permainan dan membebaskan kamera; kamera bisa bergerak ke seluruh ruangan dan berhenti di dinding. HUD, Leon, Ashley, dan musuh bisa disembunyikan satu per satu, L dan R mengganti efek kamera. Dalam mode foto, SELECT membuka menu ini untuk filter dan efek. Jika ini aktif, L3 dan P dipakai mode foto. Tidak tersedia saat adegan, film, menu, atau menyimpan. Ambil gambar dengan tangkapan layar perangkatmu.</string>
+    <string name="ingame_photo_mode_help">Mode foto: L3 (tekan stik kiri) di kontroler, P di keyboard, atau tombol \"Mode foto\" di atas menu ini membekukan permainan dan membebaskan kamera; kamera bisa bergerak ke seluruh ruangan dan berhenti di dinding. HUD, Leon, Ashley, dan musuh bisa disembunyikan satu per satu, L2 dan R2 mengganti efek kamera, L1 dan R1 kedalaman bidang. Dalam mode foto, SELECT membuka menu ini untuk filter dan efek. Jika ini aktif, L3 dan P dipakai mode foto. Tidak tersedia saat adegan, film, menu, atau menyimpan. Ambil gambar dengan tangkapan layar perangkatmu.</string>
     <string name="ingame_recording_mode">Mode rekam</string>
     <string name="ingame_recording_mode_help">Mode rekam: menyembunyikan HUD untuk rekaman bersih sementara kamu terus bermain: pengukur nyawa dengan amunisi, petunjuk aksi (buka, bicara, panjat …), HUD informasi, label ganti senjata cepat, peta mini, bar nyawa musuh, dan pesan singkat. Kontrol sentuh menjadi tak terlihat tetapi tetap berfungsi di tempatnya. Bidikan, laser, petunjuk QTE, subtitle, dan semua menu tetap ada. Tidak ada pengaturan yang berubah. Mati lagi di setiap awal; Pemetaan Tombol punya \"Mode rekam aktif/nonaktif\" untuk satu tombol. Rekam dengan perekam layar perangkatmu.</string>
     <string name="ingame_photo_title">Mode foto</string>
@@ -110,9 +113,9 @@
     <string name="ingame_photo_leon">Leon</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">Musuh</string>
-    <string name="ingame_photo_hint_pad">Stik kiri: gerak · Stik kanan: putar, miringkan · D-pad: naik/turun · L/R: efek kamera · X HUD · Y Leon · A Ashley · Z musuh · START atur ulang · SELECT menu · B atau L3 keluar</string>
-    <string name="ingame_photo_hint_keys">WASD: gerak · Mouse: lihat · E/Q: naik/turun · Shift cepat · Alt lambat · Roda atau 5/6: efek kamera · 1 HUD · 2 Leon · 3 Ashley · 4 musuh · R atur ulang · F1 menu · Esc atau P keluar</string>
-    <string name="ingame_photo_hint_touch">Separuh kiri: geser untuk bergerak · Separuh kanan: geser untuk melihat · Jari kedua: naik/turun · ◆: efek kamera · Ketuk: tampilkan ini · ✕ keluar</string>
+    <string name="ingame_photo_hint_pad">Stik kiri: gerak · Stik kanan: putar, miringkan · D-pad: naik/turun · L2/R2: efek kamera · L1/R1: kedalaman bidang · X HUD · Y Leon · A Ashley · R3 musuh · START atur ulang · SELECT menu · B atau L3 keluar</string>
+    <string name="ingame_photo_hint_keys">WASD: gerak · Mouse: lihat · E/Q: naik/turun · Shift cepat · Alt lambat · Roda atau 5/6: efek kamera · 7/8: kedalaman bidang · 1 HUD · 2 Leon · 3 Ashley · 4 musuh · R atur ulang · F1 menu · Esc atau P keluar</string>
+    <string name="ingame_photo_hint_touch">Separuh kiri: geser untuk bergerak · Separuh kanan: geser untuk melihat · Jari kedua: naik/turun · ◆: efek kamera · ◐: kedalaman bidang · Ketuk: tampilkan ini · ✕ keluar</string>
     <string name="ingame_photo_not_here">Mode foto tidak tersedia di sini (adegan, film, menu, menyimpan).</string>
     <string name="ingame_photo_start">Mode foto</string>
     <string name="ingame_photo_fx_normal">Normal</string>
@@ -656,6 +659,7 @@
     <string name="ingame_upscaler_sgsr">SGSR (ringan)</string>
     <string name="ingame_upscaler_fsr">FSR (kuat)</string>
     <string name="ingame_upscaler_help">Upscaler: cara gambar game diperbesar saat lebih kecil dari tempatnya di layar (resolusi di atas lebih rendah dari resolusi layar). Mati: peregangan biasa yang lembut. SGSR (Qualcomm Snapdragon Game Super Resolution): tepi lebih tajam, kerja ringan bagi ponsel; disarankan. FSR (AMD FidelityFX Super Resolution 1): paling tajam, sekitar dua kali kerja SGSR. Tidak ada yang berubah saat gambar sebesar tempatnya, juga dengan filter CRT.</string>
+    <string name="ingame_side_edges_help">Tepi samping (dengan Asli, pada layar yang lebih lebar dari 16:9): menu, panggilan radio, dan video game dibuat untuk 16:9 dan tetap di kotak 16:9 di tengah. Cermin mengisi sisi dengan tepi gambar itu sendiri, dicerminkan, lembut, dan lebih gelap; Hitam membiarkan bilah hitam. Permainan dan adegan tetap memenuhi seluruh layar.</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">Mod</string>
     <string name="ingame_hd_textures">Tekstur HD</string>
@@ -795,8 +799,6 @@
     <string name="ingame_achv_11_text">Kalahkan 25 musuh dengan pisau</string>
     <string name="ingame_achv_12">Waktunya Ring</string>
     <string name="ingame_achv_12_text">Banting 10 musuh dengan suplex</string>
-    <string name="ingame_achv_13">Tangan Mantap</string>
-    <string name="ingame_achv_13_text">Selesaikan satu bab dengan 80 persen tembakan kena atau lebih (minimal 30 tembakan)</string>
     <string name="ingame_achv_14">Kebanggaan Penyintas</string>
     <string name="ingame_achv_14_text">Selesaikan cerita utama dengan 5 kali lanjut atau kurang</string>
     <string name="ingame_achv_15">Serba Biru</string>
@@ -831,4 +833,11 @@
     <string name="ingame_achv_29_text">Kalahkan 50 musuh dengan senapan</string>
     <string name="ingame_achv_30">Hujan Peluru</string>
     <string name="ingame_achv_30_text">Kalahkan 50 musuh dengan TMP</string>
+    <string name="ingame_achv_31">Penyembuhan Terbatas</string>
+    <string name="ingame_achv_31_text">Tamatkan permainan dengan memakai paling banyak 2 item penyembuh per bab</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">Ikon aplikasi</string>
+    <string name="ingame_app_icon_help">Ikon CubeEvil4 di layar utama Anda. Game dimulai ulang untuk menggantinya; launcher mungkin perlu sebentar untuk menampilkan ikon baru.</string>
+    <string name="ingame_app_icon_number">Ikon aplikasi %1$d</string>
+    <string name="ingame_app_icon_text">Game dimulai ulang dengan ikon baru. Progres sejak penyimpanan terakhir akan hilang. Di beberapa launcher, ikon perlu diletakkan lagi di layar utama.</string>
 </resources>

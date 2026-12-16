@@ -29,6 +29,9 @@
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">拉伸</string>
     <string name="ingame_native">原生</string>
+    <string name="ingame_side_edges">侧边</string>
+    <string name="ingame_side_edges_black">黑色</string>
+    <string name="ingame_side_edges_mirrored">镜像</string>
     <string name="ingame_other_options">其他选项</string>
     <string name="ingame_laser_section">激光瞄准器</string>
     <string name="ingame_laser_red">默认（红色）</string>
@@ -78,7 +81,7 @@
     <string name="ingame_size_medium">中</string>
     <string name="ingame_size_large">大</string>
     <string name="ingame_minimap_place_help">小地图位置和大小：小地图显示的位置和尺寸。在上方时，若与信息 HUD 重叠，小地图会移到信息 HUD 下方。</string>
-    <string name="ingame_minimap_pickups_help">宝物和物品：小地图以金色圆点显示房间内的宝物，以蓝色圆点显示其他物品（弹药、草药、金钱、钥匙），以蓝色圆环显示蓝色徽章；拾取后圆点消失。含隐藏：也以圆环显示仍在关闭的宝箱、未打破的木箱和木桶中或敌人携带的物品。仅在小地图开启时有效。</string>
+    <string name="ingame_minimap_pickups_help">宝物和物品：小地图以金色圆点显示房间内的宝物，以蓝色圆点显示其他物品（弹药、草药、金钱、钥匙），以蓝色圆环显示蓝色徽章；拾取后圆点消失。含隐藏：也以带金色或蓝色圆点的棕色小方块显示仍在关闭的宝箱、未打破的木箱和木桶中或敌人携带的物品。仅在小地图开启时有效。</string>
     <string name="ingame_flares">镜头光晕</string>
     <string name="ingame_flares_lens">镜头光晕</string>
     <string name="ingame_flares_both">光环 + 镜头光晕</string>
@@ -102,7 +105,7 @@
     <string name="ingame_skip_intro">跳过开场</string>
     <string name="ingame_skip_intro_help">跳过开场：启动时游戏直接进入标题菜单，不显示标志和健康警告（下次启动起生效）。</string>
     <string name="ingame_photo_mode">拍照模式</string>
-    <string name="ingame_photo_mode_help">拍照模式：按下手柄的 L3（按压左摇杆）、键盘的 P 或本菜单顶部的“拍照模式”按钮即可冻结游戏并自由移动镜头；镜头可在整个房间内移动，遇墙停下。HUD、里昂、阿什莉和敌人可分别隐藏，L 和 R 切换镜头效果。拍照模式中按 SELECT 打开本菜单调整滤镜和效果。开启此项后，L3 和 P 归拍照模式使用。过场动画、影片、菜单和存档时不可用。请用设备自带的截图功能拍照。</string>
+    <string name="ingame_photo_mode_help">拍照模式：按下手柄的 L3（按压左摇杆）、键盘的 P 或本菜单顶部的“拍照模式”按钮即可冻结游戏并自由移动镜头；镜头可在整个房间内移动，遇墙停下。HUD、里昂、阿什莉和敌人可分别隐藏，L2 和 R2 切换镜头效果，L1 和 R1 切换景深。拍照模式中按 SELECT 打开本菜单调整滤镜和效果。开启此项后，L3 和 P 归拍照模式使用。过场动画、影片、菜单和存档时不可用。请用设备自带的截图功能拍照。</string>
     <string name="ingame_recording_mode">录制模式</string>
     <string name="ingame_recording_mode_help">录制模式：在继续游戏的同时隐藏 HUD，便于干净地录制：带弹药的生命槽、动作提示（开门、对话、攀爬……）、信息 HUD、快速切换武器的提示、小地图、敌人血条和简短消息。触屏按钮会隐藏，但仍在原位置照常使用。准星、激光、QTE 提示、字幕和所有菜单保留。不会更改任何设置。每次启动时重新关闭；按键映射中有“录制模式开/关”可设一个按键。请用设备自带的录屏功能录制。</string>
     <string name="ingame_photo_title">拍照模式</string>
@@ -110,9 +113,9 @@
     <string name="ingame_photo_leon">里昂</string>
     <string name="ingame_photo_partner">阿什莉</string>
     <string name="ingame_photo_enemies">敌人</string>
-    <string name="ingame_photo_hint_pad">左摇杆：移动 · 右摇杆：转向、俯仰 · 十字键：升降 · L/R：镜头效果 · X HUD · Y 里昂 · A 阿什莉 · Z 敌人 · START 复位 · SELECT 菜单 · B 或 L3 退出</string>
-    <string name="ingame_photo_hint_keys">WASD：移动 · 鼠标：环视 · E/Q：升降 · Shift 快速 · Alt 慢速 · 滚轮或 5/6：镜头效果 · 1 HUD · 2 里昂 · 3 阿什莉 · 4 敌人 · R 复位 · F1 菜单 · Esc 或 P 退出</string>
-    <string name="ingame_photo_hint_touch">左半屏：拖动移动 · 右半屏：拖动环视 · 第二根手指：升降 · ◆：镜头效果 · 轻点：显示此栏 · ✕ 退出</string>
+    <string name="ingame_photo_hint_pad">左摇杆：移动 · 右摇杆：转向、俯仰 · 十字键：升降 · L2/R2：镜头效果 · L1/R1：景深 · X HUD · Y 里昂 · A 阿什莉 · R3 敌人 · START 复位 · SELECT 菜单 · B 或 L3 退出</string>
+    <string name="ingame_photo_hint_keys">WASD：移动 · 鼠标：环视 · E/Q：升降 · Shift 快速 · Alt 慢速 · 滚轮或 5/6：镜头效果 · 7/8：景深 · 1 HUD · 2 里昂 · 3 阿什莉 · 4 敌人 · R 复位 · F1 菜单 · Esc 或 P 退出</string>
+    <string name="ingame_photo_hint_touch">左半屏：拖动移动 · 右半屏：拖动环视 · 第二根手指：升降 · ◆：镜头效果 · ◐：景深 · 轻点：显示此栏 · ✕ 退出</string>
     <string name="ingame_photo_not_here">此处无法使用拍照模式（过场动画、影片、菜单、存档）。</string>
     <string name="ingame_photo_start">拍照模式</string>
     <string name="ingame_photo_fx_normal">普通</string>
@@ -658,6 +661,7 @@
     <string name="ingame_upscaler_sgsr">SGSR（轻）</string>
     <string name="ingame_upscaler_fsr">FSR（强）</string>
     <string name="ingame_upscaler_help">放大算法：当游戏画面小于它在屏幕上的位置时（上面的分辨率低于屏幕的分辨率），画面如何放大。关：普通的柔和拉伸。SGSR（Qualcomm Snapdragon Game Super Resolution）：边缘更清晰，手机负担小；推荐。FSR（AMD FidelityFX Super Resolution 1）：最清晰，工作量约为 SGSR 的两倍。画面与其位置一样大时，或开启 CRT 滤镜时，没有变化。</string>
+    <string name="ingame_side_edges_help">侧边（在宽于 16:9 的屏幕上使用“原生”时）：游戏的菜单、无线电通话和影片是为 16:9 制作的，会保持在中间的 16:9 框内。镜像：用画面自身的边缘镜像填充两侧，柔和且更暗；黑色：保留黑边。游戏过程和过场动画在两种情况下都会填满整个屏幕。</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">模组</string>
     <string name="ingame_hd_textures">高清纹理</string>
@@ -797,8 +801,6 @@
     <string name="ingame_achv_11_text">用小刀击败 25 个敌人</string>
     <string name="ingame_achv_12">擂台时间</string>
     <string name="ingame_achv_12_text">用抱摔摔倒 10 个敌人</string>
-    <string name="ingame_achv_13">稳如磐石</string>
-    <string name="ingame_achv_13_text">以百分之八十或更高的命中率完成一章（至少 30 发）</string>
     <string name="ingame_achv_14">幸存者的骄傲</string>
     <string name="ingame_achv_14_text">以 5 次或更少的续关完成主线剧情</string>
     <string name="ingame_achv_15">一片蓝</string>
@@ -833,4 +835,11 @@
     <string name="ingame_achv_29_text">用步枪击败 50 个敌人</string>
     <string name="ingame_achv_30">枪林弹雨</string>
     <string name="ingame_achv_30_text">用 TMP 击败 50 个敌人</string>
+    <string name="ingame_achv_31">有限治疗</string>
+    <string name="ingame_achv_31_text">每章最多使用 2 个治疗道具，完成游戏</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">应用图标</string>
+    <string name="ingame_app_icon_help">主屏幕上 CubeEvil4 的图标。更换时游戏会重新启动；启动器可能需要片刻才会显示新图标。</string>
+    <string name="ingame_app_icon_number">应用图标 %1$d</string>
+    <string name="ingame_app_icon_text">游戏将以新图标重新启动。上次存档之后的进度将会丢失。在某些启动器上，需要重新把图标放到主屏幕上。</string>
 </resources>

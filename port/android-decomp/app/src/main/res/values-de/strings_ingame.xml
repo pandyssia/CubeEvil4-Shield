@@ -28,6 +28,9 @@
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">Gestreckt</string>
     <string name="ingame_native">Nativ</string>
+    <string name="ingame_side_edges">Seitenränder</string>
+    <string name="ingame_side_edges_black">Schwarz</string>
+    <string name="ingame_side_edges_mirrored">Gespiegelt</string>
     <string name="ingame_other_options">Weitere Optionen</string>
     <string name="ingame_laser_section">Laservisier</string>
     <string name="ingame_laser_red">Standard (Rot)</string>
@@ -77,7 +80,7 @@
     <string name="ingame_size_medium">Mittel</string>
     <string name="ingame_size_large">Groß</string>
     <string name="ingame_minimap_place_help">Position und Größe der Minikarte: wo die Minikarte sitzt und wie groß sie ist. Oben rückt sie unter das Information HUD, wo sich beide treffen würden.</string>
-    <string name="ingame_minimap_pickups_help">Schätze und Items: Die Minikarte zeigt die Schätze des Raums als goldene Punkte, andere Items (Munition, Kräuter, Geld, Schlüssel) als blaue Punkte und die blauen Medaillons als blaue Ringe; ein Punkt verschwindet, sobald du ihn aufhebst. Mit versteckten: auch, was noch in geschlossenen Truhen, heilen Kisten und Fässern liegt oder Gegner bei sich tragen, als Ringe. Nur mit eingeschalteter Minikarte.</string>
+    <string name="ingame_minimap_pickups_help">Schätze und Items: Die Minikarte zeigt die Schätze des Raums als goldene Punkte, andere Items (Munition, Kräuter, Geld, Schlüssel) als blaue Punkte und die blauen Medaillons als blaue Ringe; ein Punkt verschwindet, sobald du ihn aufhebst. Mit versteckten: auch, was noch in geschlossenen Truhen, heilen Kisten und Fässern liegt oder Gegner bei sich tragen, als kleine braune Quadrate mit goldenem oder blauem Punkt. Nur mit eingeschalteter Minikarte.</string>
     <string name="ingame_flares">Lichthöfe (Lens Flares)</string>
     <string name="ingame_flares_lens">Lens Flares</string>
     <string name="ingame_flares_both">Lichthöfe + Lens Flares</string>
@@ -101,7 +104,7 @@
     <string name="ingame_skip_intro">Intro überspringen</string>
     <string name="ingame_skip_intro_help">Intro überspringen: Beim Start geht das Spiel sofort ins Titelmenü, ohne Logos und Gesundheitshinweis (ab dem nächsten Start).</string>
     <string name="ingame_photo_mode">Fotomodus</string>
-    <string name="ingame_photo_mode_help">Fotomodus: L3 (linken Stick drücken) am Controller, P auf der Tastatur oder der Knopf „Fotomodus“ oben in diesem Menü friert das Spiel ein und gibt die Kamera frei; sie fährt durch den ganzen Raum und hält an Wänden. HUD, Leon, Ashley und die Gegner lassen sich einzeln ausblenden, L und R schalten Kameraeffekte um. Im Fotomodus öffnet SELECT dieses Menü für Filter und Effekte. Ist dies an, gehören L3 und P dem Fotomodus. Nicht in Zwischensequenzen, Filmen, Menüs oder beim Speichern. Das Bild machst du mit dem Screenshot deines Geräts.</string>
+    <string name="ingame_photo_mode_help">Fotomodus: L3 (linken Stick drücken) am Controller, P auf der Tastatur oder der Knopf „Fotomodus“ oben in diesem Menü friert das Spiel ein und gibt die Kamera frei; sie fährt durch den ganzen Raum und hält an Wänden. HUD, Leon, Ashley und die Gegner lassen sich einzeln ausblenden, L2 und R2 schalten Kameraeffekte um, L1 und R1 die Tiefenschärfe. Im Fotomodus öffnet SELECT dieses Menü für Filter und Effekte. Ist dies an, gehören L3 und P dem Fotomodus. Nicht in Zwischensequenzen, Filmen, Menüs oder beim Speichern. Das Bild machst du mit dem Screenshot deines Geräts.</string>
     <string name="ingame_recording_mode">Aufnahmemodus</string>
     <string name="ingame_recording_mode_help">Aufnahmemodus: blendet das HUD für saubere Aufnahmen aus, während du weiterspielst: Lebensanzeige mit Munition, Aktions-Hinweise (Öffnen, Reden, Klettern …), Information HUD, die Anzeige des Waffen-Schnellwechsels, Minikarte, Lebensbalken bei Gegnern und kurze Meldungen. Die Touch-Knöpfe werden unsichtbar, funktionieren aber an ihrer Stelle weiter. Fadenkreuz, Laser, QTE-Hinweise, Untertitel und alle Menüs bleiben. Keine Einstellung ändert sich. Bei jedem Start wieder aus; in der Tastenbelegung gibt es „Aufnahmemodus an/aus“ für eine Taste. Aufnehmen kannst du mit der Bildschirmaufnahme deines Geräts.</string>
     <string name="ingame_photo_title">Fotomodus</string>
@@ -109,9 +112,9 @@
     <string name="ingame_photo_leon">Leon</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">Gegner</string>
-    <string name="ingame_photo_hint_pad">Linker Stick: bewegen · Rechter Stick: drehen, neigen · Steuerkreuz: hoch/runter · L/R: Kameraeffekt · X HUD · Y Leon · A Ashley · Z Gegner · START zurücksetzen · SELECT Menü · B oder L3 beenden</string>
-    <string name="ingame_photo_hint_keys">WASD: bewegen · Maus: umsehen · E/Q: hoch/runter · Shift schnell · Alt langsam · Mausrad oder 5/6: Kameraeffekt · 1 HUD · 2 Leon · 3 Ashley · 4 Gegner · R zurücksetzen · F1 Menü · Esc oder P beenden</string>
-    <string name="ingame_photo_hint_touch">Linke Hälfte: ziehen zum Bewegen · Rechte Hälfte: ziehen zum Umsehen · Zweiter Finger: hoch/runter · ◆: Kameraeffekt · Tippen: dies zeigen · ✕ beenden</string>
+    <string name="ingame_photo_hint_pad">Linker Stick: bewegen · Rechter Stick: drehen, neigen · Steuerkreuz: hoch/runter · L2/R2: Kameraeffekt · L1/R1: Tiefenschärfe · X HUD · Y Leon · A Ashley · R3 Gegner · START zurücksetzen · SELECT Menü · B oder L3 beenden</string>
+    <string name="ingame_photo_hint_keys">WASD: bewegen · Maus: umsehen · E/Q: hoch/runter · Shift schnell · Alt langsam · Mausrad oder 5/6: Kameraeffekt · 7/8: Tiefenschärfe · 1 HUD · 2 Leon · 3 Ashley · 4 Gegner · R zurücksetzen · F1 Menü · Esc oder P beenden</string>
+    <string name="ingame_photo_hint_touch">Linke Hälfte: ziehen zum Bewegen · Rechte Hälfte: ziehen zum Umsehen · Zweiter Finger: hoch/runter · ◆: Kameraeffekt · ◐: Tiefenschärfe · Tippen: dies zeigen · ✕ beenden</string>
     <string name="ingame_photo_not_here">Der Fotomodus ist hier nicht möglich (Zwischensequenzen, Filme, Menüs, Speichern).</string>
     <string name="ingame_photo_start">Fotomodus</string>
     <string name="ingame_photo_fx_normal">Normal</string>
@@ -660,6 +663,7 @@
     <string name="ingame_upscaler_sgsr">SGSR (leicht)</string>
     <string name="ingame_upscaler_fsr">FSR (stark)</string>
     <string name="ingame_upscaler_help">Hochskalierer: wie das Bild des Spiels vergrößert wird, wenn es kleiner ist als sein Platz auf dem Bildschirm (eine Auflösung oben unter der des Bildschirms). Aus: das einfache, weiche Strecken. SGSR (Qualcomm Snapdragon Game Super Resolution): schärfere Kanten, wenig Arbeit für das Handy; empfohlen. FSR (AMD FidelityFX Super Resolution 1): am schärfsten, etwa doppelt so viel Arbeit wie SGSR. Nichts ändert sich, wenn das Bild so groß ist wie sein Platz, und mit dem CRT-Filter.</string>
+    <string name="ingame_side_edges_help">Seitenränder (mit Nativ auf einem Bildschirm breiter als 16:9): Menüs, Funksprüche und Filme des Spiels sind für 16:9 gemacht und bleiben in einem 16:9-Kasten in der Mitte. Gespiegelt füllt die Seiten mit dem Rand des Bildes, gespiegelt, weich und dunkler; Schwarz lässt schwarze Balken. Spielen und Zwischensequenzen füllen so oder so den ganzen Bildschirm.</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">Mods</string>
     <string name="ingame_hd_textures">HD-Texturen</string>
@@ -799,8 +803,6 @@
     <string name="ingame_achv_11_text">Besiege 25 Gegner mit dem Messer</string>
     <string name="ingame_achv_12">Ab in den Ring</string>
     <string name="ingame_achv_12_text">Wirf 10 Gegner mit einem Suplex</string>
-    <string name="ingame_achv_13">Ruhige Hand</string>
-    <string name="ingame_achv_13_text">Beende ein Kapitel mit 80 Prozent Treffern oder mehr (mindestens 30 Schüsse)</string>
     <string name="ingame_achv_14">Stolz des Überlebenden</string>
     <string name="ingame_achv_14_text">Beende die Hauptgeschichte mit höchstens 5 Continues</string>
     <string name="ingame_achv_15">Blau gemacht</string>
@@ -835,4 +837,11 @@
     <string name="ingame_achv_29_text">Besiege 50 Gegner mit dem Gewehr</string>
     <string name="ingame_achv_30">Kugelhagel</string>
     <string name="ingame_achv_30_text">Besiege 50 Gegner mit der TMP</string>
+    <string name="ingame_achv_31">Begrenzte Heilung</string>
+    <string name="ingame_achv_31_text">Beende das Spiel mit höchstens 2 Heilmitteln pro Kapitel</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">App-Symbol</string>
+    <string name="ingame_app_icon_help">Das Symbol von CubeEvil4 auf deinem Startbildschirm. Das Spiel startet dafür neu; dein Launcher braucht eventuell einen Moment, bis er das neue Symbol zeigt.</string>
+    <string name="ingame_app_icon_number">App-Symbol %1$d</string>
+    <string name="ingame_app_icon_text">Das Spiel startet mit dem neuen Symbol neu. Fortschritt seit dem letzten Speichern geht verloren. Bei manchen Launchern musst du das Symbol danach neu auf den Startbildschirm legen.</string>
 </resources>

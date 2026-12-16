@@ -1,3 +1,5 @@
+<img width="1000" height="333" alt="image" src="https://github.com/user-attachments/assets/2c2525e1-6404-46de-a68e-0976e47a53bf" />
+
 # Shield Tablet fork of CubeEvil4
 
 A fork of **[CubeEvil4 by Andiweli](https://github.com/Andiweli/CubeEvil4-Android)**, modified by
