@@ -16,7 +16,7 @@
     <string name="ingame_mip_sharpest">Massima</string>
     <string name="ingame_soft_alpha">Bordi ritagliati morbidi</string>
     <string name="ingame_soft_alpha_help">Bordi ritagliati morbidi: con MSAA, ammorbidisce i bordi di foglie, recinzioni e capelli coprendo solo parte di ogni pixel. Senza MSAA non fa nulla. Se qualcosa scompare, disattivalo.</string>
-    <string name="ingame_picture_help">Immagine: 4:3 (GC) è il quadro del GameCube con le bande nere; 4:3 le toglie; 16:9 e Nativo mostrano un’immagine larga (Nativo: con la forma del tuo schermo); Allungata stende l’immagine 4:3 sullo schermo.</string>
+    <string name="ingame_picture_help">Immagine: 4:3 (GC) è il quadro del GameCube con le bande nere; 4:3 le toglie; 16:9 e Nativa mostrano un’immagine larga (Nativa: con la forma del tuo schermo); Allungata stende l’immagine 4:3 sullo schermo.</string>
     <string name="ingame_resolution_help">Risoluzione: quanto finemente viene disegnato il 3D del gioco. 1× è quella del GameCube; più alta è più nitida e richiede più lavoro grafico. Dinamica la cambia da sola per mantenere la velocità, entro i limiti trovati dal benchmark.</string>
     <string name="ingame_msaa_help">Antialiasing MSAA: leviga i bordi seghettati degli oggetti 3D. 4× è più liscio di 2× e richiede più lavoro grafico.</string>
     <string name="ingame_texture_filter_help">Filtro texture: come vengono disegnate le superfici lontane o viste di sbieco. Bilineare può mostrare uno scalino dove cambia il dettaglio; Trilineare lo sfuma; da 2× a 16× anisotropico mantengono nitidi anche pavimenti e pareti di sbieco, con un costo un po’ maggiore salendo.</string>

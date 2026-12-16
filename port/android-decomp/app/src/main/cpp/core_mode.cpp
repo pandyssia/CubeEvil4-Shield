@@ -4686,7 +4686,9 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setVkBandwid
 // Original TV filter (the menu): the game's vertical copy filter on the picture (GxRenderer::SetTvFilter).
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setSoftAlpha(JNIEnv *, jclass, jboolean on) {
   const int want = on ? 1 : 0;
-  if (optSoftAlpha.exchange(want) != want) LOG("smooth cut-out edges: %s", want ? "on" : "off");
+  if (optSoftAlpha.exchange(want) == want) return;
+  LOG("smooth cut-out edges: %s", want ? "on" : "off");
+  optSerial++;  // the renderer anew: it reads the option when it is made
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setTvFilter(JNIEnv *, jclass, jboolean on) {
