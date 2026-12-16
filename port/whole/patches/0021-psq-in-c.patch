@@ -32,11 +32,12 @@
      }
  #undef w
      return cnt;
-@@ -2480,83 +2481,93 @@
+@@ -2480,83 +2481,64 @@
      GXSetViewport(0.0f, 0.0f, h, one, (f32) n, one);
  }
  
 +/* port: GQR6, the quantisation register of the skinning loops (setupGQR6). */
++#include "skin_loop.h"
 +static u32 sGqr6;
 +
 +/* port: C version of the paired-single skinning loops below. Per vertex: the palette matrix
@@ -61,25 +62,8 @@
 +        }
 +    }
 +    for (i = 0; i < n; i++) {
-+        f32 v[3];
-+        f32 r[3];
-+        u32 idx;
-+        int k;
-+        const f32* m;
++        u32 idx = bytes ? (u32) (u8) ((const s8*) src)[i * 4 + 3] : (u32) (s32) ((const s16*) src)[i * 4 + 3];
 +
-+        if (bytes) {
-+            const s8* in = (const s8*) src + i * 4;
-+            v[0] = (f32) in[0] * ld;
-+            v[1] = (f32) in[1] * ld;
-+            v[2] = (f32) in[2] * ld;
-+            idx = (u8) in[3];
-+        } else {
-+            const s16* in = (const s16*) src + i * 4;
-+            v[0] = (f32) in[0] * ld;
-+            v[1] = (f32) in[1] * ld;
-+            v[2] = (f32) in[2] * ld;
-+            idx = (u32) (s32) in[3];
-+        }
 +        if (idx >= RE4_LOCKED_CACHE_SIZE / 0x30) {
 +            static int bad;
 +            if (!bad) {
@@ -88,21 +72,8 @@
 +            }
 +            continue;
 +        }
-+        m = (const f32*) (RE4_LC_BASE + idx * 0x30);
-+        for (k = 0; k < 3; k++) {
-+            r[k] = fmaf(m[6 + k], v[2], fmaf(m[3 + k], v[1], fmaf(m[k], v[0], m[9 + k])));
-+        }
-+        if (bytes) {
-+            s8* out = (s8*) dst + i * 3;
-+            for (k = 0; k < 3; k++) {
-+                out[k] = (s8) re4_quantize(r[k] * st, -128.0f, 127.0f);
-+            }
-+        } else {
-+            s16* out = (s16*) dst + i * 3;
-+            for (k = 0; k < 3; k++) {
-+                out[k] = (s16) re4_quantize(r[k] * st, -32768.0f, 32767.0f);
-+            }
-+        }
++        /* port: the vertex itself in skin_loop.h (NEON on the devices) */
++        re4_skin_vertex(dst, src, i, (const f32*) (RE4_LC_BASE + idx * 0x30), ld, st, bytes);
 +    }
 +}
 +

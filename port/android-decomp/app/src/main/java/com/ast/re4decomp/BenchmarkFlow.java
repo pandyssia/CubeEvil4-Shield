@@ -57,7 +57,7 @@ final class BenchmarkFlow {
   private static final String TAG = "RE4Bench";
   private static final int IDLE = 0, FIRST = 1, PASS1 = 2, ASK = 3, PASS2 = 4, RESULT = 5;
   private static final int PANEL = 0xff191f1c, SURFACE = 0xff222a25, BORDER = 0xff414b41, INK = 0xfff0eee5,
-      MUTED = 0xffa6afa3, GOLD = 0xffd7bc7d, GO = 0xff2d5233, GO_EDGE = 0xff4f8a57, BOX = 0xff202720;
+      MUTED = 0xffa6afa3, GOLD = CoreMenu.GOLD, GO = 0xff2d5233, GO_EDGE = 0xff4f8a57, BOX = 0xff202720;
   private static final int WARMUP_FIRST = 15, WARMUP = 5;  // seconds (programs made on the first start)
   // benchmark 2: a window starts SETTLE_MS after the settings changed at the earliest, once Dynamic's level stood
   // STABLE_MS (a new renderer starts at the benchmark's level and goes down half a level per 4 s where the GPU falls
@@ -580,7 +580,7 @@ final class BenchmarkFlow {
     b.setTextColor(FocusLook.text(android.content.res.ColorStateList.valueOf(INK)));
     int fill = go ? GO : SURFACE, edge = go ? GO_EDGE : BORDER;
     StateListDrawable look = new StateListDrawable();
-    // the controller's focus golden as in the app menu (FocusLook, 0.99.11)
+    // the controller's focus as in the app menu (FocusLook, 0.99.11)
     look.addState(new int[] {android.R.attr.state_focused}, FocusLook.focused(host.activity()));
     look.addState(new int[] {android.R.attr.state_pressed}, shape(fill, INK, 6));
     look.addState(new int[0], shape(fill, edge, 6));

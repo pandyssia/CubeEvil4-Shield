@@ -19,11 +19,27 @@
     <string name="ingame_antialiasing">Anti-aliasing</string>
     <string name="ingame_off">Off</string>
     <string name="ingame_texture_filter">Texture filter</string>
+    <string name="ingame_mip_bias">Distance sharpness</string>
+    <string name="ingame_mip_normal">Normal</string>
+    <string name="ingame_mip_sharp">Sharp</string>
+    <string name="ingame_mip_sharpest">Sharpest</string>
+    <string name="ingame_soft_alpha">Smooth cutout edges</string>
+    <string name="ingame_soft_alpha_help">Smooth cutout edges: with MSAA on, softens the edges of leaves, fences and hair by covering only part of each pixel. Does nothing without MSAA. If things disappear, turn it off.</string>
+    <string name="ingame_picture_help">Picture: 4:3 (GC) is the GameCube’s frame with its black bars; 4:3 leaves the bars out; 16:9 and Native show a wide picture (Native: the shape of your screen); Stretched pulls the 4:3 picture across the screen.</string>
+    <string name="ingame_resolution_help">Resolution: how finely the game’s 3D is drawn. 1× is the GameCube’s own; higher is sharper and costs more graphics work. Dynamic changes it by itself to keep the speed, up to the limits the benchmark found.</string>
+    <string name="ingame_msaa_help">MSAA anti-aliasing: smooths the jagged edges of 3D objects. 4× is smoother than 2× and costs more graphics work.</string>
+    <string name="ingame_texture_filter_help">Texture filter: how surfaces far away or seen at a slant are drawn. Bilinear can show a visible step where the detail changes; Trilinear blends it away; 2× to 16× anisotropic also keep floors and walls sharp at a slant, costing a little more the higher you go.</string>
+    <string name="ingame_mip_bias_help">Distance sharpness: how sharp far-off surfaces are drawn. Sharp and Sharpest show more detail but can shimmer in motion, Sharpest most. An anisotropic texture filter sharpens floors and walls with much less shimmer, so try that first.</string>
+    <string name="ingame_tv_filter_help">GameCube TV filter: blends each line with its neighbours, as the console did against TV flicker. The picture gets softer.</string>
+    <string name="ingame_psx_help">Retro pixel filter: draws the 3D as a PlayStation would have: coarse pixels, fewer colours and wobbling corners.</string>
     <string name="ingame_picture">Picture</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">Stretched</string>
     <string name="ingame_native">Native</string>
+    <string name="ingame_side_edges">Side edges</string>
+    <string name="ingame_side_edges_black">Black</string>
+    <string name="ingame_side_edges_mirrored">Mirrored</string>
     <string name="ingame_other_options">Other options</string>
     <string name="ingame_laser_section">Laser Sight</string>
     <string name="ingame_laser_red">Default (Red)</string>
@@ -73,7 +89,7 @@
     <string name="ingame_size_medium">Medium</string>
     <string name="ingame_size_large">Large</string>
     <string name="ingame_minimap_place_help">Minimap position and size: where the minimap sits and how big it is. At the top it moves down below the Information HUD where the two would meet.</string>
-    <string name="ingame_minimap_pickups_help">Treasures and items: the minimap shows the room\'s treasures as gold dots, other items (ammo, herbs, money, keys) as blue dots and the blue medallions as blue rings; a dot goes once you pick it up. With hidden: also what still waits in closed chests, unbroken crates and barrels or is carried by enemies, as rings. Only with the minimap on.</string>
+    <string name="ingame_minimap_pickups_help">Treasures and items: the minimap shows the room\'s treasures as gold dots, other items (ammo, herbs, money, keys) as blue dots and the blue medallions as blue rings; a dot goes once you pick it up. With hidden: also what still waits in closed chests, unbroken crates and barrels or is carried by enemies, as small brown squares with a gold or blue dot. Only with the minimap on.</string>
     <string name="ingame_flares">Lens flares</string>
     <string name="ingame_flares_lens">Lens flares</string>
     <string name="ingame_flares_both">Halos + lens flares</string>
@@ -97,7 +113,7 @@
     <string name="ingame_skip_intro">Skip intro</string>
     <string name="ingame_skip_intro_help">Skip intro: at the start the game goes straight to its title menu, without the logos and the health warning (from the next start).</string>
     <string name="ingame_photo_mode">Photo mode</string>
-    <string name="ingame_photo_mode_help">Photo mode: L3 (press the left stick) on a controller, P on a keyboard, or the \"Photo mode\" button at the top of this menu freezes the game and frees the camera; it moves through the whole room and stops at walls. The HUD, Leon, Ashley and the enemies can be hidden one by one, L and R switch camera effects. In photo mode SELECT opens this menu for filters and effects. With this on, L3 and P belong to photo mode. Not in cutscenes, films, menus or while saving. Take the picture with your device\'s screenshot.</string>
+    <string name="ingame_photo_mode_help">Photo mode: L3 (press the left stick) on a controller, P on a keyboard, or the \"Photo mode\" button at the top of this menu freezes the game and frees the camera; it moves through the whole room and stops at walls. The HUD, Leon, Ashley and the enemies can be hidden one by one, L2 and R2 switch camera effects, L1 and R1 the depth of field. In photo mode SELECT opens this menu for filters and effects. With this on, L3 and P belong to photo mode. Not in cutscenes, films, menus or while saving. Take the picture with your device\'s screenshot.</string>
     <string name="ingame_recording_mode">Recording mode</string>
     <string name="ingame_recording_mode_help">Recording mode: hides the HUD for clean recordings while you play on: the life gauge with the ammo, the action prompts (open, talk, climb …), the Information HUD, the quick weapon switch\'s label, the minimap, the enemy health bars and short notes. The touch controls turn invisible but keep working in their places. The crosshair, the laser, the QTE prompts, the subtitles and all menus stay. No setting changes. Off again at every start; the Button Mapping has \"Recording Mode On/Off\" for a key. Record with your device\'s screen recording.</string>
     <string name="ingame_photo_title">Photo mode</string>
@@ -105,9 +121,9 @@
     <string name="ingame_photo_leon">Leon</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">Enemies</string>
-    <string name="ingame_photo_hint_pad">Left stick: move · Right stick: turn, tilt · D-pad: up/down · L/R: camera effect · X HUD · Y Leon · A Ashley · Z enemies · START reset · SELECT menu · B or L3 exit</string>
-    <string name="ingame_photo_hint_keys">WASD: move · Mouse: look · E/Q: up/down · Shift fast · Alt slow · Wheel or 5/6: camera effect · 1 HUD · 2 Leon · 3 Ashley · 4 enemies · R reset · F1 menu · Esc or P exit</string>
-    <string name="ingame_photo_hint_touch">Left half: drag to move · Right half: drag to look · Second finger: up/down · ◆: camera effect · Tap: show this · ✕ exit</string>
+    <string name="ingame_photo_hint_pad">Left stick: move · Right stick: turn, tilt · D-pad: up/down · L2/R2: camera effect · L1/R1: depth of field · X HUD · Y Leon · A Ashley · R3 enemies · START reset · SELECT menu · B or L3 exit</string>
+    <string name="ingame_photo_hint_keys">WASD: move · Mouse: look · E/Q: up/down · Shift fast · Alt slow · Wheel or 5/6: camera effect · 7/8: depth of field · 1 HUD · 2 Leon · 3 Ashley · 4 enemies · R reset · F1 menu · Esc or P exit</string>
+    <string name="ingame_photo_hint_touch">Left half: drag to move · Right half: drag to look · Second finger: up/down · ◆: camera effect · ◐: depth of field · Tap: show this · ✕ exit</string>
     <string name="ingame_photo_not_here">Photo mode is not available here (cutscenes, films, menus, saving).</string>
     <string name="ingame_photo_start">Photo mode</string>
     <string name="ingame_photo_fx_normal">Normal</string>
@@ -355,7 +371,7 @@
     <string name="ingame_music_volume">Music</string>
     <string name="ingame_effects_volume">Sound effects</string>
     <string name="ingame_volume_help">Music is the background music; sound effects are everything else (shots, voices, steps). Movies keep their sound. The two buttons switch the music or the sound effects off entirely.</string>
-    <string name="ingame_smooth_help">Extra in-between pictures. The game logic stays at 30 frames/s.</string>
+    <string name="ingame_smooth_help">60 FPS adds in-between pictures for smoother motion. The game still runs at 30 steps a second, so controls react no faster, and it costs more graphics work.</string>
     <string name="ingame_smooth60_uneven">This screen runs at %1$d Hz: 60 FPS cannot be shown evenly on it and may stutter. 30 FPS (60 FPS off) runs smoother here.</string>
     <string name="ingame_instant_save">Save</string>
     <string name="ingame_instant_load">Load</string>
@@ -665,6 +681,7 @@
     <string name="ingame_upscaler_sgsr">SGSR (light)</string>
     <string name="ingame_upscaler_fsr">FSR (strong)</string>
     <string name="ingame_upscaler_help">Upscaler: how the game\'s picture is enlarged when it is smaller than its place on the screen (when the resolution above is lower than the screen\'s). Off: the plain, soft stretch. SGSR (Qualcomm Snapdragon Game Super Resolution): sharper edges, light work for the phone; recommended. FSR (AMD FidelityFX Super Resolution 1): the sharpest, about twice the work of SGSR. Nothing changes when the picture is as large as its place, nor with the CRT filter.</string>
+    <string name="ingame_side_edges_help">Side edges (with Native, on a screen wider than 16:9): the game\'s menus, radio calls and movies are made for 16:9 and stay in a 16:9 box in the middle. Mirrored fills the sides with the picture\'s own edge, mirrored, soft and darker; Black leaves black bars. Play and cutscenes fill the whole screen either way.</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">Mods</string>
     <string name="ingame_hd_textures">HD textures</string>
@@ -804,8 +821,6 @@
     <string name="ingame_achv_11_text">Defeat 25 enemies with the knife</string>
     <string name="ingame_achv_12">Ring Time</string>
     <string name="ingame_achv_12_text">Throw 10 enemies with a suplex</string>
-    <string name="ingame_achv_13">Steady Hands</string>
-    <string name="ingame_achv_13_text">Finish a chapter with 80 percent hits or more (at least 30 shots)</string>
     <string name="ingame_achv_14">Survivor\'s Pride</string>
     <string name="ingame_achv_14_text">Finish the main story with 5 continues or fewer</string>
     <string name="ingame_achv_15">Feeling Blue</string>
@@ -840,4 +855,11 @@
     <string name="ingame_achv_29_text">Defeat 50 enemies with the Rifle</string>
     <string name="ingame_achv_30">Spray and Pray</string>
     <string name="ingame_achv_30_text">Defeat 50 enemies with the TMP</string>
+    <string name="ingame_achv_31">Limited Healing</string>
+    <string name="ingame_achv_31_text">Complete the game using no more than 2 healing items per chapter</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">App icon</string>
+    <string name="ingame_app_icon_help">The icon of CubeEvil4 on your home screen. The game restarts to change it; your launcher may take a moment to show the new icon.</string>
+    <string name="ingame_app_icon_number">App icon %1$d</string>
+    <string name="ingame_app_icon_text">The game restarts with the new icon. Progress since your last save is lost. On some launchers the icon has to be placed on the home screen again.</string>
 </resources>

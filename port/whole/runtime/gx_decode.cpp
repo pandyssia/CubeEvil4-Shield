@@ -24,6 +24,7 @@
 //     (skinned positions, effect grids, matrices) in host order; bytes
 //     (colours, u8/s8 data) are the same either way;
 //   - texels and palette entries stay big-endian (the renderer decodes them).
+#include "gx_hash.h"
 #include "gx_internal.h"
 #include "re4_cpu_info.h"
 #include "re4_gx_frame.h"
@@ -69,40 +70,10 @@ inline float asFloat(u32 v)
     return f;
 }
 
-inline u32 rotl(u32 v, int s)
-{
-    return v << s | v >> (32 - s);
-}
-
-inline u32 fmix(u32 h)
-{
-    h ^= h >> 16;
-    h *= 0x85EBCA6Bu;
-    h ^= h >> 13;
-    h *= 0xC2B2AE35u;
-    h ^= h >> 16;
-    return h;
-}
-
-// 64-bit content hash (two 32-bit lanes: fast on ARM32).
+// 64-bit content hash (gx_hash.h).
 u64 hashBytes(const u8* p, size_t n, u64 seed)
 {
-    u32 h1 = (u32) seed ^ 0x9E3779B9u;
-    u32 h2 = (u32) (seed >> 32) ^ 0x7F4A7C15u;
-    size_t i = 0;
-    for (; i + 8 <= n; i += 8) {
-        u32 a, b;
-        memcpy(&a, p + i, 4);
-        memcpy(&b, p + i + 4, 4);
-        h1 = rotl(h1 ^ (a * 0xCC9E2D51u), 15) * 5 + 0xE6546B64u;
-        h2 = rotl(h2 ^ (b * 0x1B873593u), 13) * 5 + 0x561CCD1Bu;
-    }
-    for (; i < n; i++) {
-        h1 = rotl(h1 ^ (p[i] * 0xCC9E2D51u), 15) * 5 + 0xE6546B64u;
-    }
-    h1 = fmix(h1 ^ (u32) n);
-    h2 = fmix(h2 + h1);
-    return (u64) h2 << 32 | h1;
+    return re4gx::contentHash(p, n, seed);
 }
 
 u64 hashWords(const u32* w, int n)

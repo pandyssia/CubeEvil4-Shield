@@ -8,6 +8,7 @@
 #include "tex_pack.h"
 #include "word_sharpen.h"
 
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -548,6 +549,8 @@ ShaderKey GxCore::MakeKey(const Re4GxDraw &d) {
   ShaderKey k;
   std::memset(&k, 0, sizeof(k));
   k.centroid = options.centroid && samples > 1 ? 1 : 0;
+  if (k.centroid && options.softAlpha && api == GxApi::kGl)
+    k.centroid |= 4;
   if (psxOn && !(xfReg[0x26] & 1))
     k.centroid |= 2;  // PSone demake: the 3D draws only (ShaderKey::centroid bit 1)
   k.layout = d.layout;
@@ -657,7 +660,22 @@ void GxCore::FillPixel(const ShaderKey &k) {
       bias -= 256;
     px.mapSize[i][0] = static_cast<float>(bound[i].width);
     px.mapSize[i][1] = static_cast<float>(bound[i].height);
-    px.mapSize[i][2] = static_cast<float>(bias) / 32.0f;
+    // each new set of the game's mipmap settings once into the log, as the game set
+    // them
+    if (bound[i].width > 0 && ((mode0 >> 5) & 3) != 0) {
+      static std::set<std::uint64_t> seen;
+      const unsigned mode1 = bp[(i < 4 ? 0x84 : 0xA4) + (i & 3)];
+      const std::uint64_t set = static_cast<std::uint64_t>(room) << 32 | ((mode0 >> 5) & 0x1FFFF) << 16 |
+                                (mode1 & 0xFFFF);
+      if (seen.size() < 80 && seen.insert(set).second)
+        GXLOG("mip settings: r%03x, map %ux%u, bias %.2f, level %.2f..%.2f, game anisotropy %ux, min filter %u, "
+              "menu anisotropy %.0f", room, static_cast<unsigned>(bound[i].width),
+              static_cast<unsigned>(bound[i].height), bias / 32.0, (mode1 & 0xFF) / 16.0,
+              ((mode1 >> 8) & 0xFF) / 16.0, 1u << ((mode0 >> 19) & 3), (mode0 >> 5) & 7, anisotropy);
+    }
+    // the game's sharpening bias shimmered on the Shield Tablet: a negative one counts as 0, then the menu's
+    // "Mipmap bias" (default 0) on top, with every texture filter
+    px.mapSize[i][2] = static_cast<float>(std::max(bias, 0)) / 32.0f + options.mipBias;
     // PSone demake: the 3D textures no finer than the grid shows them (a cell is `halves` screen pixels
     // wide): sharper mip levels flickered as the camera moved (fine planks, the owner's report 03.11.2026)
     if (psxOn && !(xfReg[0x26] & 1))
@@ -2513,6 +2531,7 @@ void GxCore::SetShownRows(int top, int bottom) {
   this->shownTop.store(std::max(0, std::min(top, kEfbHeight)), std::memory_order_relaxed);
   this->shownBottom.store(std::max(0, std::min(bottom, kEfbHeight)), std::memory_order_relaxed);
 }
+void GxCore::SetSideEdges(bool on) { this->sideEdges.store(on, std::memory_order_relaxed); }
 int GxCore::Samples() const { return this->samples; }
 float GxCore::Anisotropy() const { return this->anisotropy; }
 float GxCore::MaxAnisotropy() const { return this->deviceAnisotropy; }
@@ -2608,6 +2627,8 @@ void GxCore::Run(const Re4GxChunk &chunk) {
   if (m.roomDirty && m.stats.chunks - m.roomSaved >= 900)  // every 30 s while new keys come
     m.SaveRoom();
   m.mergeValid = false;
+  if (!m.interpPass)  // (the in-between pass keeps and restores the bound textures: none swapped under it)
+    m.ApplyMips();    // before RunBegin, which forgets the API's cached bindings
   // the splits of this chunk timed or not (Split): one chunk of kSplitEvery, its times counted kSplitEvery times (the
   // performance log averages over 300 chunks); RE4_GX_SPLIT=1 (PC checks, a device's exact split) every chunk
   static const bool splitEvery = [] {
@@ -3493,6 +3514,8 @@ void GxCore::DropTextures() {
   for (auto &t : textures)
     DeleteTexture(t.second.id);
   textures.clear();
+  if (mipWorker)
+    mipWorker->Clear();
   hdBytes = 0;
   stats.hdBytesNow = 0;
   wordBytes = 0;
@@ -4032,6 +4055,57 @@ std::uint32_t GxCore::DrawMerged(const Re4GxChunk &chunk, std::uint32_t at) {
   return next;
 }
 
+// The counters and the log line of the textures that got their made levels; `started`: when the render thread began
+// its part of it.
+void GxCore::NoteMips(const MipJob &job, std::chrono::steady_clock::time_point started) {
+  for (const std::vector<std::uint8_t> &level : job.lower)
+    stats.mipBytes += level.size();
+  stats.mipTextures++;
+  stats.mipCutouts += job.cutout ? 1 : 0;
+  stats.mipUs += static_cast<std::uint64_t>(
+      std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
+  if (stats.mipTextures == 1 || stats.mipTextures % 500 == 0)
+    GXLOG("mipmaps made for the game's textures without: %u so far (%u cut-outs), %.1f MB more, %.1f ms of the render "
+          "thread in all; %u left without (new texels at the same place soon again)", stats.mipTextures,
+          stats.mipCutouts, stats.mipBytes / 1048576.0, stats.mipUs / 1000.0, stats.mipSkippedDynamic);
+}
+
+void GxCore::ApplyMips() {
+  if (!mipWorker)
+    return;
+  // only so much of a picture's time (many textures of a new place finish together: up to 56 ms at once on the
+  // Shield, report of 16.12.2026); the rest at the next
+  const auto budgetEnd = std::chrono::steady_clock::now() + std::chrono::milliseconds(3);
+  MipJob job;
+  while (std::chrono::steady_clock::now() < budgetEnd && mipWorker->Take(job)) {
+    auto it = textures.find(job.key);
+    if (it == textures.end() || it->second.mipJob != job.serial)
+      continue;  // deleted or made anew since
+    const auto started = std::chrono::steady_clock::now();
+    Texture &tex = it->second;
+    const unsigned id = MakeMipped(job.width, job.height, job.level0.data(), job.lower);
+    if (!id)
+      continue;
+    const unsigned was = tex.id;
+    tex.mipJob = 0;
+    tex.levels = static_cast<unsigned>(job.lower.size()) + 1;
+    tex.made = true;
+    // a map that has it bound keeps drawing with it: its sampler now goes through the levels
+    for (auto &b : bound)
+      if (b.id == was) {
+        b.id = id;
+        b.levels = tex.levels;
+        b.made = true;
+      }
+    for (ShadowCut &c : shadowCuts)
+      if (c.tex == was)
+        c.tex = id;
+    DeleteTexture(was);
+    tex.id = id;
+    NoteMips(job, started);
+  }
+}
+
 void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
   const std::uint64_t key = static_cast<std::uint64_t>(t.keyHi) << 32 | t.keyLo;
   if (t.dataBytes == 0 || t.dataOffset + t.dataBytes > chunk.blobBytes)
@@ -4060,8 +4134,18 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     const char *v = std::getenv("RE4_GX_MAKE_MIPS");
     return v && *v == '0';
   }();
-  bool make = makeMips && !mipsOff && GxWantsMips(tex.levels, t.width, t.height) &&
+  // a game texture whose own chain stops short gets a full one made from level 0 (the game's data may hold no
+  // further levels, so none are read past its cap)
+  const bool lift = tex.levels > 1 && tex.levels < GxMipCount(t.width, t.height);
+  bool make = makeMips && !mipsOff && GxWantsMips(lift ? 1 : tex.levels, t.width, t.height) &&
               !(wordActive && MaybeMenuWord(t.format, t.width, t.height));
+  if (lift && make) {
+    static unsigned lifted = 0;
+    if (++lifted == 1 || lifted % 200 == 0)
+      GXLOG("mipmaps: full chain made for %u game textures (last %ux%u, the game gave %u of %u levels)", lifted,
+            static_cast<unsigned>(t.width), static_cast<unsigned>(t.height), tex.levels,
+            GxMipCount(t.width, t.height));
+  }
   if (make) {
     if (uploadsAt.size() > 8192)
       uploadsAt.clear();
@@ -4102,38 +4186,42 @@ void GxCore::Upload(const Re4GxTexture &t, const Re4GxChunk &chunk) {
     w = std::max(1u, w / 2);
     h = std::max(1u, h / 2);
   }
+  // on a thread of its own on the device (RE4_GX_MIPS_THREAD=0: here, as on a PC, whose checks compare pictures)
+  static const bool mipThread = [] {
+    const char *v = std::getenv("RE4_GX_MIPS_THREAD");
+#ifdef __ANDROID__
+    return !v || *v != '0';
+#else
+    return v && *v == '1';
+#endif
+  }();
   if (make && levels == 1) {
-    // the levels below, each the 2x2 average of the one above (a cut-out by alpha, its coverage kept); rgba keeps
-    // level 0 for the menu word below (made only where it is none)
-    const auto started = std::chrono::steady_clock::now();
-    // (the intensity formats I4 and I8 have alpha = intensity: their colour stays the plain average, as the game's own
-    // levels of them, only their coverage is kept)
-    const bool cutout = GxCutout(rgba.data(), t.width, t.height);
-    const bool byAlpha = cutout && t.format != 0 && t.format != 1;
-    const float coverage = cutout ? GxCoverage(rgba.data(), t.width, t.height) : 0.0f;
-    static thread_local std::vector<std::uint8_t> above, below;
-    above.assign(rgba.begin(), rgba.end());
-    unsigned lw = t.width, lh = t.height;
-    for (unsigned l = 1; l < tex.levels; l++) {
-      GxMipDown(above.data(), lw, lh, byAlpha, below);
-      lw = std::max(1u, lw / 2);
-      lh = std::max(1u, lh / 2);
-      if (cutout)
-        GxKeepCoverage(below.data(), lw, lh, coverage);
-      TextureLevel(tex.id, l, lw, lh, below.data());
-      stats.mipBytes += below.size();
-      above.swap(below);
-      levels++;
+    // rgba keeps level 0 for the menu word below (made only where it is none)
+    MipJob job;
+    job.key = key;
+    job.width = t.width;
+    job.height = t.height;
+    job.levels = tex.levels;
+    job.format = t.format;
+    job.level0.assign(rgba.begin(), rgba.end());
+    if (mipThread && CanMakeMipped()) {
+      job.serial = tex.mipJob = ++mipSerial;
+      if (!mipWorker)
+        mipWorker = std::make_unique<MipWorker>();
+      mipWorker->Add(std::move(job));
+    } else {
+      const auto started = std::chrono::steady_clock::now();
+      MakeMips(job);
+      unsigned lw = t.width, lh = t.height;
+      for (const std::vector<std::uint8_t> &level : job.lower) {
+        lw = std::max(1u, lw / 2);
+        lh = std::max(1u, lh / 2);
+        TextureLevel(tex.id, levels, lw, lh, level.data());
+        levels++;
+      }
+      tex.made = true;
+      NoteMips(job, started);
     }
-    tex.made = true;
-    stats.mipTextures++;
-    stats.mipCutouts += cutout ? 1 : 0;
-    stats.mipUs += static_cast<std::uint64_t>(
-        std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - started).count());
-    if (stats.mipTextures == 1 || stats.mipTextures % 500 == 0)
-      GXLOG("mipmaps made for the game's textures without: %u so far (%u cut-outs), %.1f MB more, %.1f ms in all; "
-            "%u left without (new texels at the same place soon again)", stats.mipTextures, stats.mipCutouts,
-            stats.mipBytes / 1048576.0, stats.mipUs / 1000.0, stats.mipSkippedDynamic);
   }
   tex.levels = std::max(1u, levels);
   EndTexture(tex.id, tex.levels);
@@ -4378,6 +4466,8 @@ GxSamplerDesc GxCore::SamplerFor(std::uint32_t mode0, std::uint32_t mode1, unsig
       s.maxLod = 0.0f;
       s.anisotropy = 1.0f;
     }
+    if (options.bilinear && s.mip == 2)
+      s.mip = 1;  // the menu's "Bilinear"
     return s;
   }
   if (lodShift > 0.0f && levels > 1 && !point) {
@@ -4399,6 +4489,8 @@ GxSamplerDesc GxCore::SamplerFor(std::uint32_t mode0, std::uint32_t mode1, unsig
     }
     s.anisotropy = anisotropy > 1.0f && ((mode0 >> 4) & 1) && s.minLinear ? anisotropy : 1.0f;
   }
+  if (options.bilinear && s.mip == 2)
+    s.mip = 1;  // the menu's "Bilinear"
   return s;
 }
 

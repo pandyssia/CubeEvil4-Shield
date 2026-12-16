@@ -11,11 +11,27 @@
     <string name="ingame_antialiasing">Antisserrilhamento</string>
     <string name="ingame_off">Desligado</string>
     <string name="ingame_texture_filter">Filtro de texturas</string>
+    <string name="ingame_mip_bias">Nitidez à distância</string>
+    <string name="ingame_mip_normal">Normal</string>
+    <string name="ingame_mip_sharp">Nítida</string>
+    <string name="ingame_mip_sharpest">Máxima</string>
+    <string name="ingame_soft_alpha">Bordas recortadas suaves</string>
+    <string name="ingame_soft_alpha_help">Bordas recortadas suaves: com MSAA, suaviza as bordas de folhas, cercas e cabelos cobrindo só parte de cada pixel. Sem MSAA não faz nada. Se algo desaparecer, desligue.</string>
+    <string name="ingame_picture_help">Imagem: 4:3 (GC) é o quadro do GameCube com as barras pretas; 4:3 retira as barras; 16:9 e Nativa mostram uma imagem larga (Nativa: no formato da sua tela); Esticada espalha a imagem 4:3 pela tela.</string>
+    <string name="ingame_resolution_help">Resolução: com quanto detalhe o 3D do jogo é desenhado. 1× é a do GameCube; mais alta é mais nítida e exige mais da parte gráfica. Dinâmica muda sozinha para manter a velocidade, até os limites achados pelo benchmark.</string>
+    <string name="ingame_msaa_help">Antisserrilhado MSAA: suaviza as bordas serrilhadas dos objetos 3D. 4× é mais suave que 2× e exige mais da parte gráfica.</string>
+    <string name="ingame_texture_filter_help">Filtro de textura: como são desenhadas superfícies distantes ou vistas de lado. Bilinear pode mostrar um degrau onde o detalhe muda; Trilinear o disfarça; de 2× a 16× anisotrópico também mantêm nítidos pisos e paredes em ângulo, custando um pouco mais quanto maior.</string>
+    <string name="ingame_mip_bias_help">Nitidez à distância: quão nítidas ficam as superfícies distantes. Nítida e Máxima mostram mais detalhes, mas podem cintilar em movimento, Máxima mais. Um filtro de textura anisotrópico deixa pisos e paredes nítidos com bem menos cintilação; tente-o primeiro.</string>
+    <string name="ingame_tv_filter_help">Filtro de TV do GameCube: mistura cada linha com as vizinhas, como o console fazia contra a cintilação da TV. A imagem fica mais suave.</string>
+    <string name="ingame_psx_help">Filtro de pixel retrô: desenha o 3D como um PlayStation faria: pixels grossos, menos cores e cantos tremendo.</string>
     <string name="ingame_picture">Formato da imagem</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">Esticada</string>
     <string name="ingame_native">Nativa</string>
+    <string name="ingame_side_edges">Bordas laterais</string>
+    <string name="ingame_side_edges_black">Preto</string>
+    <string name="ingame_side_edges_mirrored">Espelhado</string>
     <string name="ingame_other_options">Outras opções</string>
     <string name="ingame_laser_section">Mira laser</string>
     <string name="ingame_laser_red">Padrão (vermelho)</string>
@@ -65,7 +81,7 @@
     <string name="ingame_size_medium">Médio</string>
     <string name="ingame_size_large">Grande</string>
     <string name="ingame_minimap_place_help">Posição e tamanho do minimapa: onde o minimapa fica e o quanto é grande. Em cima, ele desce para baixo do HUD de informações onde os dois se tocariam.</string>
-    <string name="ingame_minimap_pickups_help">Tesouros e itens: o minimapa mostra os tesouros da sala como pontos dourados, os outros itens (munição, ervas, dinheiro, chaves) como pontos azuis e os medalhões azuis como anéis azuis; um ponto some assim que você o pega. Com ocultos: também o que ainda espera em baús fechados, caixas e barris inteiros ou com inimigos, como anéis. Só com o minimapa ligado.</string>
+    <string name="ingame_minimap_pickups_help">Tesouros e itens: o minimapa mostra os tesouros da sala como pontos dourados, os outros itens (munição, ervas, dinheiro, chaves) como pontos azuis e os medalhões azuis como anéis azuis; um ponto some assim que você o pega. Com ocultos: também o que ainda espera em baús fechados, caixas e barris inteiros ou com inimigos, como pequenos quadrados marrons com um ponto dourado ou azul. Só com o minimapa ligado.</string>
     <string name="ingame_flares">Reflexos de lente</string>
     <string name="ingame_flares_lens">Reflexos de lente</string>
     <string name="ingame_flares_both">Halos + reflexos</string>
@@ -89,7 +105,7 @@
     <string name="ingame_skip_intro">Pular introdução</string>
     <string name="ingame_skip_intro_help">Pular introdução: ao iniciar, o jogo vai direto ao menu de título, sem os logotipos e o aviso de saúde (a partir do próximo início).</string>
     <string name="ingame_photo_mode">Modo foto</string>
-    <string name="ingame_photo_mode_help">Modo foto: L3 (apertar o analógico esquerdo) no controle, P no teclado ou o botão \"Modo foto\" no topo deste menu congela o jogo e libera a câmera; ela percorre a sala inteira e para nas paredes. O HUD, Leon, Ashley e os inimigos podem ser ocultados um a um; L e R trocam os efeitos de câmera. No modo foto, SELECT abre este menu para filtros e efeitos. Com isto ligado, L3 e P são do modo foto. Não em cenas, filmes, menus ou ao salvar. Tire a foto com a captura de tela do seu aparelho.</string>
+    <string name="ingame_photo_mode_help">Modo foto: L3 (apertar o analógico esquerdo) no controle, P no teclado ou o botão \"Modo foto\" no topo deste menu congela o jogo e libera a câmera; ela percorre a sala inteira e para nas paredes. O HUD, Leon, Ashley e os inimigos podem ser ocultados um a um; L2 e R2 trocam os efeitos de câmera, L1 e R1 a profundidade de campo. No modo foto, SELECT abre este menu para filtros e efeitos. Com isto ligado, L3 e P são do modo foto. Não em cenas, filmes, menus ou ao salvar. Tire a foto com a captura de tela do seu aparelho.</string>
     <string name="ingame_recording_mode">Modo gravação</string>
     <string name="ingame_recording_mode_help">Modo gravação: esconde o HUD para gravações limpas enquanto você continua jogando: o medidor de vida com a munição, os avisos de ação (abrir, falar, escalar …), o HUD de informações, a indicação da troca rápida de arma, o minimapa, as barras de vida dos inimigos e os avisos curtos. Os controles de toque ficam invisíveis, mas continuam funcionando no lugar deles. A mira, o laser, os avisos de QTE, as legendas e todos os menus ficam. Nenhuma configuração muda. Desligado de novo a cada início; o mapeamento de botões tem \"Ligar/desligar modo gravação\" para uma tecla. Grave com a gravação de tela do seu aparelho.</string>
     <string name="ingame_photo_title">Modo foto</string>
@@ -97,9 +113,9 @@
     <string name="ingame_photo_leon">Leon</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">Inimigos</string>
-    <string name="ingame_photo_hint_pad">Analógico esquerdo: mover · Analógico direito: girar, inclinar · Direcional: subir/descer · L/R: efeito de câmera · X HUD · Y Leon · A Ashley · Z inimigos · START redefinir · SELECT menu · B ou L3 sair</string>
-    <string name="ingame_photo_hint_keys">WASD: mover · Mouse: olhar · E/Q: subir/descer · Shift rápido · Alt lento · Roda ou 5/6: efeito de câmera · 1 HUD · 2 Leon · 3 Ashley · 4 inimigos · R redefinir · F1 menu · Esc ou P sair</string>
-    <string name="ingame_photo_hint_touch">Metade esquerda: arraste para mover · Metade direita: arraste para olhar · Segundo dedo: subir/descer · ◆: efeito de câmera · Toque: mostrar isto · ✕ sair</string>
+    <string name="ingame_photo_hint_pad">Analógico esquerdo: mover · Analógico direito: girar, inclinar · Direcional: subir/descer · L2/R2: efeito de câmera · L1/R1: profundidade de campo · X HUD · Y Leon · A Ashley · R3 inimigos · START redefinir · SELECT menu · B ou L3 sair</string>
+    <string name="ingame_photo_hint_keys">WASD: mover · Mouse: olhar · E/Q: subir/descer · Shift rápido · Alt lento · Roda ou 5/6: efeito de câmera · 7/8: profundidade de campo · 1 HUD · 2 Leon · 3 Ashley · 4 inimigos · R redefinir · F1 menu · Esc ou P sair</string>
+    <string name="ingame_photo_hint_touch">Metade esquerda: arraste para mover · Metade direita: arraste para olhar · Segundo dedo: subir/descer · ◆: efeito de câmera · ◐: profundidade de campo · Toque: mostrar isto · ✕ sair</string>
     <string name="ingame_photo_not_here">O modo foto não está disponível aqui (cenas, filmes, menus, salvamento).</string>
     <string name="ingame_photo_start">Modo foto</string>
     <string name="ingame_photo_fx_normal">Normal</string>
@@ -341,7 +357,7 @@
     <string name="ingame_music_volume">Música</string>
     <string name="ingame_effects_volume">Efeitos sonoros</string>
     <string name="ingame_volume_help">A música é a música de fundo; os efeitos sonoros são todo o resto (tiros, vozes, passos). Os filmes mantêm o seu som. Os dois botões desligam totalmente a música ou os efeitos sonoros.</string>
-    <string name="ingame_smooth_help">Quadros intermediários extras. A lógica permanece a 30 quadros/s.</string>
+    <string name="ingame_smooth_help">60 FPS acrescenta quadros intermediários para um movimento mais fluido. O jogo continua a 30 passos por segundo, então os controles não respondem mais rápido, e exige mais da parte gráfica.</string>
     <string name="ingame_smooth60_uneven">Este ecrã funciona a %1$d Hz: 60 FPS não podem ser mostrados de forma uniforme e podem engasgar. 30 FPS (60 FPS desligado) correm mais suaves aqui.</string>
     <string name="ingame_instant_save">Salvar</string>
     <string name="ingame_instant_load">Carregar</string>
@@ -651,6 +667,7 @@
     <string name="ingame_upscaler_sgsr">SGSR (leve)</string>
     <string name="ingame_upscaler_fsr">FSR (forte)</string>
     <string name="ingame_upscaler_help">Upscaler: como a imagem do jogo é ampliada quando é menor que o seu lugar na tela (uma resolução acima menor que a da tela). Não: o esticamento simples e suave. SGSR (Qualcomm Snapdragon Game Super Resolution): bordas mais nítidas, pouco trabalho para o celular; recomendado. FSR (AMD FidelityFX Super Resolution 1): o mais nítido, cerca do dobro do trabalho do SGSR. Nada muda quando a imagem é tão grande quanto o seu lugar, nem com o filtro CRT.</string>
+    <string name="ingame_side_edges_help">Bordas laterais (com Nativa, numa tela mais larga que 16:9): os menus, as chamadas de rádio e os vídeos do jogo são feitos para 16:9 e ficam numa moldura 16:9 no meio. Espelhado preenche os lados com a própria borda da imagem, espelhada, suave e mais escura; Preto deixa barras pretas. O jogo e as cenas preenchem a tela inteira em ambos os casos.</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">Mods</string>
     <string name="ingame_hd_textures">Texturas HD</string>
@@ -790,8 +807,6 @@
     <string name="ingame_achv_11_text">Derrote 25 inimigos com a faca</string>
     <string name="ingame_achv_12">Hora do ringue</string>
     <string name="ingame_achv_12_text">Arremesse 10 inimigos com um suplex</string>
-    <string name="ingame_achv_13">Mão firme</string>
-    <string name="ingame_achv_13_text">Termine um capítulo com 80 por cento de acertos ou mais (pelo menos 30 tiros)</string>
     <string name="ingame_achv_14">Orgulho de sobrevivente</string>
     <string name="ingame_achv_14_text">Termine a história principal com 5 continues ou menos</string>
     <string name="ingame_achv_15">Tudo azul</string>
@@ -826,4 +841,11 @@
     <string name="ingame_achv_29_text">Derrote 50 inimigos com o rifle</string>
     <string name="ingame_achv_30">Chuva de balas</string>
     <string name="ingame_achv_30_text">Derrote 50 inimigos com a TMP</string>
+    <string name="ingame_achv_31">Cura limitada</string>
+    <string name="ingame_achv_31_text">Complete o jogo usando no máximo 2 itens de cura por capítulo</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">Ícone do app</string>
+    <string name="ingame_app_icon_help">O ícone do CubeEvil4 na sua tela inicial. O jogo reinicia para trocá-lo; o launcher pode levar um momento para mostrar o novo ícone.</string>
+    <string name="ingame_app_icon_number">Ícone do app %1$d</string>
+    <string name="ingame_app_icon_text">O jogo reinicia com o novo ícone. O progresso desde o último salvamento é perdido. Em alguns launchers é preciso colocar o ícone na tela inicial de novo.</string>
 </resources>

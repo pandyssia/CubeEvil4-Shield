@@ -334,6 +334,10 @@ struct GlRenderer final : GxCore {
   GLuint upTex[2] = {0, 0}, upFbo = 0;
   int upW = 0, upH = 0;
   bool upFailed[3] = {false, false, false};
+  // (1.3.3) "Side edges: Mirrored" (DrawEdges): the small picture of the box and its framebuffer, the two programs
+  GLuint edgeTex = 0, edgeFbo = 0, edgeSmallProgram = 0, edgeProgram = 0;
+  GLint edgeRowsLoc = -1, edgeStripLoc = -1;
+  bool edgeFailed = false;
   GLuint psxTex = 0, psxFbo = 0, psxProgram = 0;
   unsigned psxTexW = 0, psxTexH = 0;
   GLint psxGridLoc = -1;
@@ -1902,6 +1906,67 @@ struct GlRenderer final : GxCore {
     BindFbo(static_cast<GLuint>(was));
     upscalePasses++;
     return out;
+  }
+
+  // --- the side edges (1.3.3, fixed::kEdgeFs) ---------------------------------------------------
+
+  // "Side edges: Mirrored" (GxCore::sideEdges): the strips beside the box (x, y, w, h; the screen 2 x + w wide, the box in
+  // its middle) filled from the shown picture `src` (its rows r0 + r1): the small picture of the box first, then each
+  // strip from it, mirrored, soft, darker outwards. The caller's framebuffer is its own again afterwards; the viewport
+  // is a strip's.
+  void DrawEdges(GLuint src, float r0, float r1, int x, int y, int w, int h) {
+    if (edgeFailed || !src || x <= 0 || w <= 0 || h <= 0)
+      return;
+    if (!edgeProgram) {
+      std::string log;
+      edgeSmallProgram = Link(fixed::kQuadVs, fixed::kEdgeSmallFs, &log);
+      edgeProgram = edgeSmallProgram ? Link(fixed::kQuadVs, fixed::kEdgeFs, &log) : 0;
+      if (!edgeProgram) {
+        GXLOG("side edges: the shader failed (black edges instead): %s", log.c_str());
+        edgeFailed = true;
+        return;
+      }
+      glUseProgram(edgeSmallProgram);
+      glUniform1i(glGetUniformLocation(edgeSmallProgram, "src"), 0);
+      edgeRowsLoc = glGetUniformLocation(edgeSmallProgram, "rows");
+      glUseProgram(edgeProgram);
+      glUniform1i(glGetUniformLocation(edgeProgram, "small"), 0);
+      edgeStripLoc = glGetUniformLocation(edgeProgram, "strip");
+      glGenTextures(1, &edgeTex);
+      glBindTexture(GL_TEXTURE_2D, edgeTex);
+      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, fixed::kEdgeSmallW, fixed::kEdgeSmallH, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                   nullptr);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+      glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+      glGenFramebuffers(1, &edgeFbo);
+      GXLOG("side edges: mirrored edges ready");
+    }
+    GLint was = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &was);
+    BindFbo(edgeFbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, edgeTex, 0);
+    glViewport(0, 0, fixed::kEdgeSmallW, fixed::kEdgeSmallH);
+    glUseProgram(edgeSmallProgram);
+    glUniform2f(edgeRowsLoc, r0, r1);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, src);
+    glBindSampler(0, 0);
+    glBindVertexArray(quadVao);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    BindFbo(static_cast<GLuint>(was));
+    glUseProgram(edgeProgram);
+    glBindTexture(GL_TEXTURE_2D, edgeTex);
+    const float span = static_cast<float>(x) / static_cast<float>(w);
+    glViewport(0, y, x, h);
+    glUniform2f(edgeStripLoc, -span, span);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glViewport(x + w, y, x, h);
+    glUniform2f(edgeStripLoc, 1.0f, span);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    glBindVertexArray(0);
+    stats.edgePasses++;
   }
 
   // --- Sharpen ---------------------------------------------------------------------------------
@@ -3630,6 +3695,26 @@ struct GlRenderer final : GxCore {
   void EndTexture(unsigned, unsigned levels) override {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, static_cast<GLint>(levels - 1));
   }
+  bool CanMakeMipped() const override { return true; }
+  // Storage for all levels at once: a level added to a texture already in use (glTexImage2D) makes the Shield's
+  // driver build it anew and wait, about 5 ms each (report of 16.12.2026).
+  unsigned MakeMipped(unsigned w, unsigned h, const std::uint8_t *level0,
+                      const std::vector<std::vector<std::uint8_t>> &lower) override {
+    Touched(); // binds the new texture
+    GLuint id = 0;
+    glGenTextures(1, &id);
+    glBindTexture(GL_TEXTURE_2D, id);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    glTexStorage2D(GL_TEXTURE_2D, static_cast<GLsizei>(lower.size() + 1), GL_RGBA8, static_cast<GLsizei>(w),
+                   static_cast<GLsizei>(h));
+    for (std::size_t l = 0; l <= lower.size(); l++) {
+      glTexSubImage2D(GL_TEXTURE_2D, static_cast<GLint>(l), 0, 0, static_cast<GLsizei>(w), static_cast<GLsizei>(h),
+                      GL_RGBA, GL_UNSIGNED_BYTE, l == 0 ? level0 : lower[l - 1].data());
+      w = w > 1 ? w / 2 : 1;
+      h = h > 1 ? h / 2 : 1;
+    }
+    return id;
+  }
   // an HD replacement (GxCore::UploadHd): ETC2 / EAC levels as they are (OpenGL ES 3 always has them)
   GLenum compressedFormat = 0;
   unsigned BeginCompressed(unsigned encoding, unsigned, unsigned, unsigned) override {
@@ -4246,6 +4331,9 @@ bool GlRenderer::Present(int x, int y, int w, int h, unsigned top, unsigned rows
   glBindVertexArray(m.quadVao);
   glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
   glBindVertexArray(0);
+  // (1.3.3) "Side edges: Mirrored": the strips beside the 16:9 box of "Native" from the picture's own edge
+  if (m.sideEdges)
+    m.DrawEdges(m.ShownXfb(), r0, r1, x, y, w, h);
   glUseProgram(0);
   m.Touched();
   m.PresentTimerEnd();
@@ -4307,14 +4395,14 @@ bool GlRenderer::Prewarm(double budgetMs) {
   }
   if (m.aheadNext >= m.ahead.size())
     return false;
-  const std::uint32_t centroid = m.options.centroid && m.samples > 1 ? 1 : 0;
+  const std::uint32_t centroid = m.options.centroid && m.samples > 1 ? (m.options.softAlpha ? 5 : 1) : 0;
   while (m.aheadNext < m.ahead.size() && !(made && ms >= budgetMs)) {
     GlRenderer::AheadKey &a = m.ahead[m.aheadNext];
     if (a.listed)
       a.key.centroid = centroid;  // the list holds each program once, for every MSAA setting
     // another MSAA setting's program, the PSone demake's (bit 1) while it is off, or drawn already (until 0.99.5 the
     // whole field against bit 0: with the PSone demake on its programs were never made ahead)
-    if ((a.key.centroid & 1) != centroid || ((a.key.centroid & 2) && !m.psxOn) || m.programs.count(a.key)) {
+    if ((a.key.centroid & 5) != centroid || ((a.key.centroid & 2) && !m.psxOn) || m.programs.count(a.key)) {
       m.aheadNext++;
       continue;
     }
@@ -4493,6 +4581,12 @@ void GlRenderer::Release() {
   glDeleteTextures(2, m.upTex);
   if (m.upFbo)
     glDeleteFramebuffers(1, &m.upFbo);
+  glDeleteProgram(m.edgeSmallProgram);
+  glDeleteProgram(m.edgeProgram);
+  if (m.edgeTex)
+    glDeleteTextures(1, &m.edgeTex);
+  if (m.edgeFbo)
+    glDeleteFramebuffers(1, &m.edgeFbo);
   glDeleteProgram(m.focusProgram);
   glDeleteProgram(m.blurProgram);
   glDeleteProgram(m.halfProgram);

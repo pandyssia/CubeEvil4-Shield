@@ -150,6 +150,9 @@ final class CoreMenu extends Dialog {
     default boolean recordingMode() { return false; }
     /** "Recording mode" switched (the host hides or shows the HUD's parts and tells the core). */
     default void recordingModeChanged(boolean on) { }
+    /** MANAGEMENT -> "App icon" (1.3.5) chose icon `index` (0 .. 3, the menu asked first):
+     *  the game restarts and the launcher's icon changes on the way (AppIcon, LauncherRestartActivity). */
+    default void appIconChanged(int index) { }
     /** The cheat "Costumes · Leon's jacket" (1.0): Leon keeps his brown jacket (CoreBridge.setLeonJacket). */
     void leonJacketChanged(boolean on);
     /** The European discs are imported: the home page offers "Game language". */
@@ -247,7 +250,11 @@ final class CoreMenu extends Dialog {
    *  runtime/cheats.cpp, patch 0233): the laser sight and the scope do not sway. */
   static final int STEADY_AIM_BIT = 1 << 31;
   private static final int PANEL = 0xff191f1c, SURFACE = 0xff222a25, BORDER = 0xff414b41;
+  // GOLD and ACTIVE (a selected or pressed button): the gold and the olive of 1.3.3 again since 1.3.5 (the project
+  // owner's wish of 15.12.2026); 1.3.4 only had them in the sepia of its cube icon (GOLD 0xffe4b882, ACTIVE 0xff583c28)
   static final int INK = 0xfff0eee5, MUTED = 0xffa6afa3, GOLD = 0xffd7bc7d, ACTIVE = 0xff45432e;
+  /** The text of a button that cannot be used now (greyed, as always). */
+  static final int GREYED = 0xff70796f;
   private final Host host;
   private final SharedPreferences graphics, input;
   private boolean tools;
@@ -286,6 +293,8 @@ final class CoreMenu extends Dialog {
   private final Runnable achvCheatWatch = this::refreshAchvCheatLine;
   // (1.2.2) under the resolution line: a fixed level with 60 FPS above the benchmark's 60 FPS level (showGraphics)
   private TextView above60Hint;
+  // (1.3.3) beside the picture format: the side edges of "Native" (showSideEdges)
+  private Button sideEdgesCell;
   // Cheats & Mods, HD textures (mods()): the pack's line, the import button (Cancel while it runs)
   private TextView hdStatus;
   private Button hdImport;
@@ -310,7 +319,7 @@ final class CoreMenu extends Dialog {
     graphics = context.getSharedPreferences(CoreActivity.GRAPHICS_PREFS, Context.MODE_PRIVATE);
     input = context.getSharedPreferences(CoreActivity.INPUT_PREFS, Context.MODE_PRIVATE);
     requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
-    root = column();
+    root = new MenuRoot(context);
     root.setPadding(dp(20), dp(16), dp(20), dp(12));
     root.setBackground(shape(PANEL, BORDER, 10));
     back = button(s(R.string.ingame_return), v -> goBack());
@@ -364,6 +373,8 @@ final class CoreMenu extends Dialog {
     boolean older = state == AppUpdate.OLDER;
     int fill = older ? UPDATE_RED : UPDATE_GREEN, stroke = older ? UPDATE_RED_EDGE : UPDATE_GREEN_EDGE;
     StateListDrawable look = new StateListDrawable();
+    // "Up to date" cannot be pressed but keeps its green (it says something); never the focus's look
+    look.addState(new int[] {-android.R.attr.state_enabled}, shape(fill, stroke, 6));
     look.addState(new int[] {android.R.attr.state_focused}, focused());
     look.addState(new int[] {android.R.attr.state_pressed}, shape(fill, INK, 6));
     look.addState(new int[0], shape(fill, stroke, 6));
@@ -389,13 +400,17 @@ final class CoreMenu extends Dialog {
     GradientDrawable d = new GradientDrawable(); d.setColor(fill); d.setCornerRadius(dp(radius));
     d.setStroke(dp(1), stroke); return d;
   }
-  /** The controller's focus, the same golden look on every button and every phone (FocusLook, 0.99.11; before a
+  /** The controller's focus, the same look on every button and every phone (FocusLook, 0.99.11; before a
    *  white frame, which Android's dark mode for apps turned almost black on a Xiaomi). */
   private GradientDrawable focused() { return FocusLook.focused(getContext()); }
-  /** A slider: the golden box of the focus around it while it has the focus (FocusLook). */
+  /** A slider: the focus's box around it while it has the focus (FocusLook). */
   private static void focusBox(SeekBar bar) { FocusLook.over(bar); }
   private void style(Button b) {
     StateListDrawable state = new StateListDrawable();
+    // (1.3.4, the project owner's test of 14.12.2026: "Save" at the title looked chosen) a button that cannot be used now
+    // looks like a plain one with greyed text, even when it is selected (Save, a locked choice): never the sepia of a
+    // selected one or the focus's look (MenuRoot keeps the controller's focus off it)
+    state.addState(new int[] {-android.R.attr.state_enabled}, disabledLook());
     // focused and selected: the focus's look with the selected one's golden text (the colours below)
     state.addState(new int[] {android.R.attr.state_focused}, focused());
     state.addState(new int[] {android.R.attr.state_pressed}, shape(ACTIVE, GOLD, 6));
@@ -403,9 +418,28 @@ final class CoreMenu extends Dialog {
     state.addState(new int[0], shape(SURFACE, BORDER, 6));
     b.setBackground(state); b.setAllCaps(false); b.setTextSize(16); b.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
     b.setTextColor(new ColorStateList(new int[][] {new int[] {-android.R.attr.state_enabled},
-        new int[] {android.R.attr.state_selected}, new int[0]}, new int[] {0xff70796f, GOLD, INK}));
+        new int[] {android.R.attr.state_selected}, new int[0]}, new int[] {GREYED, GOLD, INK}));
     b.setPadding(dp(12), dp(8), dp(12), dp(8)); b.setMinHeight(dp(48)); b.setMinimumHeight(dp(48));
     b.setMinWidth(0); b.setMinimumWidth(0); b.setId(View.generateViewId());
+  }
+  /** A button (a cell) that cannot be used now: the surface with its border, as an unselected one (style). */
+  private GradientDrawable disabledLook() { return shape(SURFACE, BORDER, 6); }
+  /** Text colours: `normal`, greyed while the button cannot be used, the focus's text while focused. */
+  private static ColorStateList greyedText(int normal) {
+    return FocusLook.text(new ColorStateList(new int[][] {new int[] {-android.R.attr.state_enabled}, new int[0]},
+        new int[] {GREYED, normal}));
+  }
+  /**
+   * The menu's frame (1.3.4): the controller's focus passes over a button, a choice or a slider that cannot be used
+   * now. Android 8 and later do so themselves; Android 7 would stop on it.
+   */
+  private static final class MenuRoot extends LinearLayout {
+    MenuRoot(Context context) { super(context); setOrientation(VERTICAL); }
+    @Override public void addFocusables(java.util.ArrayList<View> views, int direction, int focusableMode) {
+      int from = views.size();
+      super.addFocusables(views, direction, focusableMode);
+      for (int i = views.size() - 1; i >= from; i--) if (!views.get(i).isEnabled()) views.remove(i);
+    }
   }
   private Button button(String label, View.OnClickListener click) {
     Button b = new Button(getContext()); style(b); b.setText(label); b.setOnClickListener(click);
@@ -537,9 +571,10 @@ final class CoreMenu extends Dialog {
     parent.addButton(cell);
     return cell;
   }
-  /** A cell's look as the buttons': the focus's golden frame, else the surface with its border. */
+  /** A cell's look as the buttons': the focus's box, else the surface with its border. */
   private StateListDrawable cellLook() {
     StateListDrawable state = new StateListDrawable();
+    state.addState(new int[] {-android.R.attr.state_enabled}, disabledLook());
     state.addState(new int[] {android.R.attr.state_focused}, focused());
     state.addState(new int[0], shape(SURFACE, BORDER, 6));
     return state;
@@ -870,6 +905,11 @@ final class CoreMenu extends Dialog {
   static boolean dofStatic(SharedPreferences g) {
     return g.getBoolean(DOF_STATIC, false);
   }
+  /** "Side edges" of "Native" (1.3.3, CoreBridge.setSideEdges): Mirrored (true, the default) or Black. */
+  static final String SIDE_EDGES = "sideEdges";
+  static boolean sideEdges(SharedPreferences g) {
+    return g.getBoolean(SIDE_EDGES, true);
+  }
   /** "Sharper menu text" (1.0.0): the game's own menu words drawn sharper at high resolutions; on by default. */
   static final String SHARPER_TEXT = "sharperText";
   static boolean sharperText(SharedPreferences g) {
@@ -945,7 +985,7 @@ final class CoreMenu extends Dialog {
   private void showPage(int next, boolean focus) {
     if (working) return;
     scrollY[page] = scroll.getScrollY(); page = next; ++requestSerial;
-    body.removeAllViews(); graphicsLine = null; above60Hint = null; cardLine = null; exportAll = null; cheatStatus = null;
+    body.removeAllViews(); graphicsLine = null; above60Hint = null; sideEdgesCell = null; cardLine = null; exportAll = null; cheatStatus = null;
     achvCheatLine = null; main.removeCallbacks(achvCheatWatch);
     hdStatus = null; hdImport = null;
     bindingButtons = null; controllerButton = null; mapStatus = null;
@@ -959,7 +999,8 @@ final class CoreMenu extends Dialog {
     // Optionen' nur auf der Hauptseite, bei den Subseiten bleiben die bestehenden Titel")
     title.setText(s(titles[page]));
     if (page == HOME) {
-      android.graphics.drawable.Drawable icon = getContext().getDrawable(R.drawable.icon_cubeevil4);
+      // the icon the launcher shows (MANAGEMENT -> App icon, 1.3.5)
+      android.graphics.drawable.Drawable icon = getContext().getDrawable(AppIcon.PREVIEWS[AppIcon.current(getContext())]);
       if (icon != null) icon.setBounds(0, 0, dp(30), dp(30));
       // (absolute sides by the language's direction: the relative ones stay unresolved on a title laid out before)
       boolean rtl = getContext().getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
@@ -1303,11 +1344,12 @@ final class CoreMenu extends Dialog {
   private Button benchButton() {
     Button bench = button(s(R.string.ingame_benchmark), v -> askBenchmark());
     StateListDrawable quiet = new StateListDrawable();
+    quiet.addState(new int[] {-android.R.attr.state_enabled}, disabledLook());
     quiet.addState(new int[] {android.R.attr.state_focused}, focused());
     quiet.addState(new int[] {android.R.attr.state_pressed}, shape(BENCH_GREEN, UPDATE_GREEN_EDGE, 6));
     quiet.addState(new int[0], shape(BENCH_GREEN, BENCH_GREEN_EDGE, 6));
     bench.setBackground(quiet);
-    bench.setTextColor(FocusLook.text(ColorStateList.valueOf(BENCH_TEXT)));
+    bench.setTextColor(greyedText(BENCH_TEXT));
     bench.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
     bench.setEnabled(host != null);
     return bench;
@@ -1430,8 +1472,19 @@ final class CoreMenu extends Dialog {
     // benchmark, display resolution | upscaler), "Filtering" (MSAA | FXAA, texture filter | sharper menu text)
     LinearLayout resolution = labelledOptions(R.string.ingame_resolution);
     // "Native" (5, wish of the project owner, 07.11.2026): the screen's own aspect (core_mode.cpp, re4mm::Native)
-    graphicChoices(buttonsRow(resolution), R.string.ingame_picture, "aspect", new String[] {s(R.string.ingame_original_43), s(R.string.ingame_43_no_bars), "16:9", s(R.string.ingame_native), s(R.string.ingame_stretched)},
+    MenuLayout.Buttons pictureRow = buttonsRow(resolution);
+    graphicChoices(pictureRow, R.string.ingame_picture, "aspect", new String[] {s(R.string.ingame_original_43), s(R.string.ingame_43_no_bars), "16:9", s(R.string.ingame_native), s(R.string.ingame_stretched)},
         new int[] {1, 3, 0, 5, 2}, 0, Integer.MAX_VALUE);
+    // (1.3.3, the project owner's choice of 13.12.2026) beside it the side edges of "Native" on a screen wider than 16:9,
+    // as the focus beside the depth of field: Mirrored (the default) or Black, each press the other; lit while Mirrored
+    // and "Native" is the picture format (showGraphics), its help under the upscaler's
+    sideEdgesCell = cellAction(pictureRow, "", v -> {
+      boolean next = !sideEdges(graphics);
+      graphics.edit().putBoolean(SIDE_EDGES, next).apply();
+      CoreBridge.setSideEdges(next);
+      showSideEdges();
+    });
+    showSideEdges();
     into = buttonsRow(resolution);
     resolutionChoices();
     graphicsLine = groupText(resolution, ""); graphicsLine.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(10));
@@ -1453,6 +1506,9 @@ final class CoreMenu extends Dialog {
         new int[] {0, 1, 2}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_output_res_help));
     indentedHelp(s(R.string.ingame_upscaler_help));
+    indentedHelp(s(R.string.ingame_picture_help));
+    indentedHelp(s(R.string.ingame_resolution_help));
+    indentedHelp(s(R.string.ingame_side_edges_help));
     LinearLayout filtering = labelledOptions(R.string.ingame_side_filtering);
     MenuLayout.Buttons aaRow = buttonsRow(filtering);
     graphicChoices(aaRow, R.string.ingame_aa_msaa, "samples", new String[] {s(R.string.ingame_off), "2×", "4×"},
@@ -1460,15 +1516,27 @@ final class CoreMenu extends Dialog {
     toggle(aaRow, R.string.ingame_aa_fxaa, graphics.getBoolean("fxaa", false), on -> {
       graphics.edit().putBoolean("fxaa", on).apply(); CoreBridge.setFxaa(on);
     });
+    toggle(buttonsRow(filtering), R.string.ingame_soft_alpha, graphics.getBoolean("softAlpha", false), on -> {
+      graphics.edit().putBoolean("softAlpha", on).apply(); CoreBridge.setSoftAlpha(on);
+    });
     MenuLayout.Buttons textureRow = buttonsRow(filtering);
-    graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {s(R.string.ingame_off), "2×", "4×",
-        "8×", "16×"}, new int[] {1, 2, 4, 8, 16}, 1, anisotropy);
+    graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {"Bilinear",
+        "Trilinear", "2× anisotropic", "4× anisotropic",
+        "8× anisotropic", "16× anisotropic"}, new int[] {0, 1, 2, 4, 8, 16}, 1, anisotropy);
     // "Sharper menu text" (1.0.0, decision of the project owner, 16.11.2026: "Bitte baue den Schärfefilter für die
     // Schrift auch in 1.0.0 ein."): the game's own menu words drawn sharper at high resolutions; on by default
     toggle(textureRow, R.string.ingame_sharper_text, sharperText(graphics), on -> {
       graphics.edit().putBoolean(SHARPER_TEXT, on).apply(); CoreBridge.setSharperText(on);
     });
+    // the mipmap bias in quarters of a level: below 0 sharper (and more shimmer in motion)
+    graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
+        new String[] {s(R.string.ingame_mip_normal), s(R.string.ingame_mip_sharp),
+            s(R.string.ingame_mip_sharpest)}, new int[] {0, -2, -4}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_fxaa_help));
+    indentedHelp(s(R.string.ingame_soft_alpha_help));
+    indentedHelp(s(R.string.ingame_msaa_help));
+    indentedHelp(s(R.string.ingame_texture_filter_help));
+    indentedHelp(s(R.string.ingame_mip_bias_help));
     indentedHelp(s(R.string.ingame_sharper_text_help));
     heading(R.string.ingame_postprocessing);
     LinearLayout effects = labelledOptions(R.string.ingame_effects);
@@ -1556,6 +1624,8 @@ final class CoreMenu extends Dialog {
       graphics.edit().putInt(CRT_LEVEL, next).apply();
       CoreBridge.setCrt(next);
     });
+    indentedHelp(s(R.string.ingame_tv_filter_help));
+    indentedHelp(s(R.string.ingame_psx_help));
     indentedHelp(s(R.string.ingame_filter_help) + " " + s(R.string.ingame_sharpen_help) + " "
         + s(R.string.ingame_crt_help));
     // the colour (wish of the project owner, 11.11.2026): its look (off, warm film, survival horror) and beside it
@@ -1676,6 +1746,7 @@ final class CoreMenu extends Dialog {
     box.setButtonTintList(new ColorStateList(new int[][] {new int[] {android.R.attr.state_checked}, new int[0]},
         new int[] {GOLD, MUTED}));
     StateListDrawable look = new StateListDrawable();
+    look.addState(new int[] {-android.R.attr.state_enabled}, disabledLook());
     look.addState(new int[] {android.R.attr.state_focused}, focused());
     look.addState(new int[] {android.R.attr.state_pressed}, shape(ACTIVE, GOLD, 6));
     look.addState(new int[0], shape(SURFACE, BORDER, 6));
@@ -1918,7 +1989,6 @@ final class CoreMenu extends Dialog {
           int degrees = Math.round(value);
           input.edit().putInt(CoreActivity.FOV_OFFSET, degrees).apply(); CoreBridge.setFov(degrees);
         }, CoreMenu::degrees);
-    view[1].setContentDescription(s(R.string.ingame_fov));
     // the laser sight's colour, beam and dot (wish of the project owner, 04.11.2026)
     MenuLayout.Buttons laserRow = buttonsRow(labelledOptions(R.string.ingame_laser_section));
     into = laserRow;
@@ -1988,7 +2058,8 @@ final class CoreMenu extends Dialog {
     Button toggle = toggle(row, label, on, toggled);
     SliderCell cell = sliderCell(row, title, Math.round((max - min) / step), Math.round((stored - min) / step),
         p -> format.of(min + p * step), p -> moved.accept(min + p * step));
-    return new View[] {toggle, cell.bar, cell.value};
+    // the cell, not only its bar: a slider that cannot be used now is greyed and the focus passes over it (1.3.4)
+    return new View[] {toggle, cell, cell.value};
   }
 
   /** The actions' names, in ActionMap's order. */
@@ -2527,8 +2598,68 @@ final class CoreMenu extends Dialog {
       body.addView(why);
     }
     help(R.string.ingame_shader_prep_help);
+    appIconSection();
     sourceSection();
   }
+
+  /**
+   * "App icon" above "Source and updates" (1.3.5, the project owner's choice of 15.12.2026 after the study
+   * reports\app-icon-choice-2026-12.md): the four icons side by side as square cells (the picture with the rounded
+   * corners of a launcher tile), the one the launcher shows now lit as a chosen button; the controller's focus moves
+   * along them, A or a touch on another one asks first (the game restarts for it). Only in the flavours with the other
+   * icons and not on Android TV (AppIcon.offered).
+   */
+  private void appIconSection() {
+    if (!AppIcon.offered(getContext())) return;
+    heading(R.string.ingame_app_icon); help(R.string.ingame_app_icon_help);
+    MenuLayout.Buttons row = new MenuLayout.Buttons(getContext(), 4, 1);
+    body.addView(row, new LinearLayout.LayoutParams(-1, -2));
+    int current = AppIcon.current(getContext());
+    for (int i = 0; i < AppIcon.PREVIEWS.length; i++) {
+      final int index = i;
+      Button b = cellAction(row, "", v -> { if (index != AppIcon.current(getContext())) askAppIcon(index); });
+      b.setMinHeight(dp(72)); b.setMinimumHeight(dp(72));
+      // the cell's look (focus, chosen, plain, greyed: the buttons' background, FocusLookTest) with the picture over its
+      // middle
+      b.setForeground(iconPreview(AppIcon.PREVIEWS[i], 52));
+      b.setForegroundGravity(Gravity.CENTER);
+      b.setSelected(i == current);
+      // the game must be able to restart for it (as "Delete All Data")
+      b.setEnabled(host != null);
+      b.setContentDescription(getContext().getString(R.string.ingame_app_icon_number, i + 1) + ", "
+          + s(i == current ? R.string.ingame_on : R.string.ingame_off));
+    }
+  }
+
+  /** An app icon's picture for the menu: `sizeDp` square with the rounded corners of a launcher tile (22 %). */
+  private android.graphics.drawable.Drawable iconPreview(int picture, int sizeDp) {
+    int px = dp(sizeDp);
+    android.graphics.Bitmap whole = android.graphics.BitmapFactory.decodeResource(getContext().getResources(), picture);
+    android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(whole, px, px, true);
+    android.graphics.Bitmap tile = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888);
+    android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    paint.setShader(new android.graphics.BitmapShader(small, android.graphics.Shader.TileMode.CLAMP,
+        android.graphics.Shader.TileMode.CLAMP));
+    float r = px * 0.22f;
+    new android.graphics.Canvas(tile).drawRoundRect(0, 0, px, px, r, r, paint);
+    return new android.graphics.drawable.BitmapDrawable(getContext().getResources(), tile);
+  }
+
+  /** "Change the app icon?" with the new icon: the game restarts for it (progress not saved is lost), so the menu asks
+   *  first; the focus starts on "Cancel" as the other restarts' questions. */
+  private void askAppIcon(int index) {
+    AlertDialog dialog = new AlertDialog.Builder(getContext())
+        .setTitle(R.string.ingame_app_icon)
+        .setIcon(iconPreview(AppIcon.PREVIEWS[index], 40))
+        .setMessage(R.string.ingame_app_icon_text)
+        .setNegativeButton(R.string.ingame_cancel, null)
+        .setPositiveButton(R.string.ingame_restart, (d, w) -> { close(); host.appIconChanged(index); }).create();
+    dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus());
+    lastAppIconQuestion = dialog;
+    Immersive.show(dialog);
+  }
+  /** The last "App icon" question, for the tests and the pictures. */
+  AlertDialog lastAppIconQuestion;
 
   /** "Source and updates" (wish of the project owner, 14.11.2026): the releases are on the same page; at the bottom
    *  of Management and, since 1.1.0, of the main page. */
@@ -2560,11 +2691,13 @@ final class CoreMenu extends Dialog {
   /** The quiet red of "Delete All Data" (also "Delete texture pack", wish of the project owner, 17.11.2026). */
   private Button quietRed(Button b) {
     StateListDrawable quiet = new StateListDrawable();
+    // (1.3.4) "Delete texture pack" without a pack: greyed as every button that cannot be used, not red
+    quiet.addState(new int[] {-android.R.attr.state_enabled}, disabledLook());
     quiet.addState(new int[] {android.R.attr.state_focused}, focused());
     quiet.addState(new int[] {android.R.attr.state_pressed}, shape(WIPE_RED, UPDATE_RED_EDGE, 6));
     quiet.addState(new int[0], shape(WIPE_RED, WIPE_RED_EDGE, 6));
     b.setBackground(quiet);
-    b.setTextColor(FocusLook.text(ColorStateList.valueOf(WIPE_TEXT)));
+    b.setTextColor(greyedText(WIPE_TEXT));
     return b;
   }
 
@@ -3351,8 +3484,12 @@ final class CoreMenu extends Dialog {
   private void instant(int operation) {
     if (working) return;
     final int serial = ++requestSerial;
-    // Disabling a focused button drops the controller focus; remember it and give it back afterwards.
-    final View focused = getCurrentFocus();
+    // Disabling a focused button drops the controller focus; remember it and give it back afterwards. Only Save's or
+    // Load's (1.3.5, the project owner's test of 15.12.2026): the check as the main page opens found the focus on the
+    // title bar (Android's own after the page's buttons went) and took it back there from the button of the page the
+    // player came from (goBack), so the next press of the D-pad started at the top
+    final View current = getCurrentFocus();
+    final View focused = current == saveSlot || current == loadSlot ? current : null;
     working = true; saveSlot.setEnabled(false); loadSlot.setEnabled(false);
     showSlotStatus(operation == 0 ? R.string.ingame_instant_checking : R.string.ingame_instant_working);
     new Thread(() -> {
@@ -3431,7 +3568,7 @@ final class CoreMenu extends Dialog {
   }
 
   /** The port's page (wish of the project owner, 19.10.2026). */
-  static final String SOURCE_URL = "https://github.com/Andiweli/CubeEvil4-Android";
+  static final String SOURCE_URL = "https://github.com/pandyssia/CubeEvil4-Shield";
 
   private void openSource() {
     try {
@@ -3478,6 +3615,15 @@ final class CoreMenu extends Dialog {
     return g.getBoolean("smooth60", false) && fixed && measured && chosen > cap ? cap : 0;
   }
 
+  /** (1.3.3) The side edges' cell: its value, lit while Mirrored with "Native" (it does nothing in the other formats). */
+  private void showSideEdges() {
+    if (sideEdgesCell == null) return;
+    boolean mirrored = sideEdges(graphics);
+    valueLabel(sideEdgesCell, R.string.ingame_side_edges,
+        mirrored ? R.string.ingame_side_edges_mirrored : R.string.ingame_side_edges_black,
+        mirrored && graphics.getInt("aspect", 0) == 5);
+  }
+
   /** The resolution the chosen level gives. */
   private void showGraphics() {
     int chosen = scaleHalves(graphics), halves = chosen;
@@ -3486,6 +3632,7 @@ final class CoreMenu extends Dialog {
       halves = dynamicTop(cap, autoScale(screenWidth, screenHeight));
     }
     int rows = pictureRows(graphics.getInt("aspect", 0), screenWidth, screenHeight);
+    showSideEdges();  // (1.3.3) lit only with "Native"
     // the numbers as digits 0..9 in every language (Locale.ROOT), the level with the language's separator
     if (graphicsLine == null) return;
     graphicsLine.setText(String.format(Locale.ROOT, s(chosen == 0 ? R.string.ingame_resolution_line_auto

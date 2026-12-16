@@ -43,6 +43,7 @@ struct GxStats {
   unsigned sharpenPasses = 0;    // display copies sharpened (SetSharpen)
   unsigned colourPasses = 0;     // display copies graded (SetColour)
   unsigned crtPasses = 0;        // display copies made into the CRT's lines and glow (SetCrt)
+  unsigned edgePasses = 0;       // (1.3.3) pictures shown with mirrored side edges (SetSideEdges)
   unsigned bloomPasses = 0;      // pictures whose scene's bright parts glow (SetBloom)
   unsigned shadowPasses = 0;     // pictures with the real-time shadows (SetShadows)
   unsigned shadowTriangles = 0;  // the casters' triangles of the last of them (figures and objects)
@@ -182,6 +183,8 @@ struct GxStats {
 struct GxOptions {
   int samples = 1;          // 1 (off), 2, 4
   float anisotropy = 1.0f;  // 1 (off) .. 16
+  bool bilinear = false;  // the menu's "Bilinear": the nearest mipmap level, no blend between two
+  float mipBias = 0.0f;   // the menu's "Mipmap bias", in levels
   // the GPU may forget what a copy's target, the blur and the focus of the autofocus held before
   // they are drawn over completely (glInvalidateFramebuffer, GPU step b, 19.10.2026); poison
   // (tests, RE4_GX_INVALIDATE_POISON=1 in gx_chunk_render): they are painted magenta instead, so
@@ -211,6 +214,9 @@ struct GxOptions {
   // and the alpha test drops or keeps the edge from picture to picture (the Retroid, 20.10.2026:
   // thin branches flickered with 2x and 4x MSAA only). Without MSAA it changes nothing
   bool centroid = true;
+  // with MSAA, cut-out edges by sample coverage (ShaderKey::centroid bit 2; OpenGL ES: off unless the menu's
+  // switch, one Adreno lost every alpha-tested draw with it; Vulkan has it always)
+  bool softAlpha = false;
   // MSAA in own buffers: every resolve of the whole EFB, not only of the region a copy reads
   // (a test of the device replay)
   bool fullResolve = false;
@@ -400,6 +406,12 @@ public:
   // shown part instead of reading the rows outside it (a distortion near the edge read the black bars:
   // black waves at the bottom of the intro and under water). Default: all rows. Any thread.
   void SetShownRows(int top, int bottom);
+  // (1.3.3, the project owner's choice of 13.12.2026) "Side edges: Mirrored" of "Native": while on, Present fills the
+  // strips beside a box narrower than the screen (the box in the screen's middle: the 16:9 box of a menu screen, a radio
+  // call, a movie on a screen wider than 16:9) with the picture's own edge, mirrored at the box's side, soft and darker
+  // towards the screen's edge (gx_fixed_shaders.h kEdgeFs); off (the default here): black, as before. A box as wide as
+  // the screen has no strips. Any thread.
+  void SetSideEdges(bool on);
   // "4:3 (exact)" (the app menu, 29.10.2026): the game computes its 3D picture for 4:3 but its
   // 512 x 448 picture showed 10:7 on a television; shown in a 4:3 box the 3D is exact and the flat
   // draws of the whole screen (HUD, menus, text) would be narrower. They are drawn `factor` wider

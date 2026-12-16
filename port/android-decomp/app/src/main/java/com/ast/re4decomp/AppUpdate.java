@@ -24,9 +24,9 @@ import org.json.JSONObject;
  */
 final class AppUpdate {
   static final String TAG = "RE4Update";
-  static final String LATEST = "https://api.github.com/repos/Andiweli/CubeEvil4-Android/releases/latest";
+  static final String LATEST = "https://api.github.com/repos/pandyssia/CubeEvil4-Shield/releases/latest";
   /** The releases' page when GitHub's answer had none. */
-  static final String RELEASES = "https://github.com/Andiweli/CubeEvil4-Android/releases/latest";
+  static final String RELEASES = "https://github.com/pandyssia/CubeEvil4-Shield/releases/latest";
   /** The check's answer: not known (yet, or no internet), the same version (or newer), an older one. */
   static final int UNKNOWN = 0, CURRENT = 1, OLDER = 2;
 

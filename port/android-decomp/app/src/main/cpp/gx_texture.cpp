@@ -1,5 +1,8 @@
 #include "gx_texture.h"
 
+#include <algorithm>
+#include <cstring>
+
 namespace re4gx {
 namespace {
 
@@ -29,70 +32,56 @@ inline std::uint8_t X4(unsigned v) { return static_cast<std::uint8_t>((v << 4) |
 inline std::uint8_t X5(unsigned v) { return static_cast<std::uint8_t>((v << 3) | (v >> 2)); }
 inline std::uint8_t X6(unsigned v) { return static_cast<std::uint8_t>((v << 2) | (v >> 4)); }
 
-inline void Put(std::uint8_t *p, unsigned r, unsigned g, unsigned b, unsigned a) {
-  p[0] = static_cast<std::uint8_t>(r);
-  p[1] = static_cast<std::uint8_t>(g);
-  p[2] = static_cast<std::uint8_t>(b);
-  p[3] = static_cast<std::uint8_t>(a);
-}
+// A texel as one word, its bytes R, G, B, A in memory (every target is little-endian).
+inline std::uint32_t Rgba(unsigned r, unsigned g, unsigned b, unsigned a) { return r | g << 8 | b << 16 | a << 24; }
+inline unsigned Be16(const std::uint8_t *p) { return static_cast<unsigned>(p[0] << 8 | p[1]); }
 
-void Rgb565(std::uint8_t *p, unsigned v) { Put(p, X5(v >> 11), X6((v >> 5) & 63), X5(v & 31), 255); }
+inline std::uint32_t Rgb565(unsigned v) { return Rgba(X5(v >> 11), X6((v >> 5) & 63), X5(v & 31), 255); }
 
-void Rgb5a3(std::uint8_t *p, unsigned v) {
+inline std::uint32_t Rgb5a3(unsigned v) {
   if (v & 0x8000)
-    Put(p, X5((v >> 10) & 31), X5((v >> 5) & 31), X5(v & 31), 255);
-  else
-    Put(p, X4((v >> 8) & 15), X4((v >> 4) & 15), X4(v & 15), X3((v >> 12) & 7));
+    return Rgba(X5((v >> 10) & 31), X5((v >> 5) & 31), X5(v & 31), 255);
+  return Rgba(X4((v >> 8) & 15), X4((v >> 4) & 15), X4(v & 15), X3((v >> 12) & 7));
 }
 
 // IA8: the high byte is alpha, the low byte intensity.
-void Ia8(std::uint8_t *p, unsigned v) { Put(p, v & 255, v & 255, v & 255, v >> 8); }
+inline std::uint32_t Ia8(unsigned v) { return (v & 255) * 0x010101u | (v >> 8) << 24; }
 
-void Palette(std::uint8_t *p, unsigned index, const std::uint8_t *tlut, unsigned entries, unsigned format) {
-  unsigned v = 0;
-  if (tlut && index < entries)
-    v = static_cast<unsigned>(tlut[index * 2] << 8 | tlut[index * 2 + 1]);
+std::uint32_t Palette(unsigned index, const std::uint8_t *tlut, unsigned entries, unsigned format) {
+  const unsigned v = tlut && index < entries ? Be16(tlut + index * 2) : 0;
   switch (format) {
   case kTlutRGB565:
-    Rgb565(p, v);
-    break;
+    return Rgb565(v);
   case kTlutRGB5A3:
-    Rgb5a3(p, v);
-    break;
+    return Rgb5a3(v);
   default:
-    Ia8(p, v);
-    break;
+    return Ia8(v);
   }
 }
 
 // 5/8 + 3/8 blend of the CMPR palette (as the hardware rounds it).
 inline unsigned Blend(unsigned a, unsigned b) { return (a * 5 + b * 3) >> 3; }
 
-void CmprBlock(const std::uint8_t *s, std::uint8_t *out, unsigned stride) {
-  unsigned c0 = static_cast<unsigned>(s[0] << 8 | s[1]);
-  unsigned c1 = static_cast<unsigned>(s[2] << 8 | s[3]);
-  std::uint8_t colors[4][4];
-  Rgb565(colors[0], c0);
-  Rgb565(colors[1], c1);
-  for (int k = 0; k < 3; k++) {
-    if (c0 > c1) {
-      colors[2][k] = static_cast<std::uint8_t>(Blend(colors[0][k], colors[1][k]));
-      colors[3][k] = static_cast<std::uint8_t>(Blend(colors[1][k], colors[0][k]));
-    } else {
-      colors[2][k] = static_cast<std::uint8_t>((colors[0][k] + colors[1][k]) / 2);
-      colors[3][k] = colors[2][k];
-    }
+void CmprBlock(const std::uint8_t *s, std::uint32_t *out, unsigned stride) {
+  const unsigned c0 = Be16(s), c1 = Be16(s + 2);
+  const unsigned r0 = X5(c0 >> 11), g0 = X6((c0 >> 5) & 63), b0 = X5(c0 & 31);
+  const unsigned r1 = X5(c1 >> 11), g1 = X6((c1 >> 5) & 63), b1 = X5(c1 & 31);
+  std::uint32_t colors[4];
+  colors[0] = Rgba(r0, g0, b0, 255);
+  colors[1] = Rgba(r1, g1, b1, 255);
+  if (c0 > c1) {
+    colors[2] = Rgba(Blend(r0, r1), Blend(g0, g1), Blend(b0, b1), 255);
+    colors[3] = Rgba(Blend(r1, r0), Blend(g1, g0), Blend(b1, b0), 255);
+  } else {
+    colors[2] = Rgba((r0 + r1) / 2, (g0 + g1) / 2, (b0 + b1) / 2, 255);
+    colors[3] = colors[2] & 0x00FFFFFFu;  // the same colour, transparent
   }
-  colors[2][3] = 255;
-  colors[3][3] = c0 > c1 ? 255 : 0;
-  for (unsigned y = 0; y < 4; y++) {
-    unsigned bits = s[4 + y];
-    for (unsigned x = 0; x < 4; x++) {
-      unsigned i = (bits >> (6 - 2 * x)) & 3;
-      std::uint8_t *p = out + y * stride + x * 4;
-      for (int k = 0; k < 4; k++)
-        p[k] = colors[i][k];
-    }
+  for (unsigned y = 0; y < 4; y++, out += stride) {
+    const unsigned bits = s[4 + y];
+    out[0] = colors[bits >> 6];
+    out[1] = colors[(bits >> 4) & 3];
+    out[2] = colors[(bits >> 2) & 3];
+    out[3] = colors[bits & 3];
   }
 }
 
@@ -119,81 +108,73 @@ bool GxDecodeTexture(const std::uint8_t *data, std::size_t bytes, unsigned forma
                      format == kTexCMPR;
   if (!known || !data || bytes < static_cast<std::size_t>(tilesX) * tilesY * t.bytes)
     return false;
-  const unsigned stride = width * 4;
-  std::vector<std::uint8_t> tile(static_cast<std::size_t>(t.w) * t.h * 4);
+  const unsigned n = t.w * t.h;
+  // a 4- or 8-bit palette converted once, not once a texel
+  std::uint32_t lut[256];
+  if (format == kTexC4 || format == kTexC8)
+    for (unsigned i = 0; i < (format == kTexC4 ? 16u : 256u); i++)
+      lut[i] = Palette(i, tlut, tlutEntries, tlutFormat);
+  std::uint32_t tile[64];  // the largest tile: 8 x 8
   const std::uint8_t *s = data;
   for (unsigned ty = 0; ty < tilesY; ty++) {
     for (unsigned tx = 0; tx < tilesX; tx++, s += t.bytes) {
-      // the tile into a w*h RGBA block, then the visible part out
-      std::uint8_t *o = tile.data();
-      const unsigned n = t.w * t.h;
+      // the tile into a w*h block, then the visible part out
       switch (format) {
       case kTexI4:
-        for (unsigned i = 0; i < n; i++) {
-          unsigned v = (s[i / 2] >> ((i & 1) ? 0 : 4)) & 15;
-          Put(o + i * 4, X4(v), X4(v), X4(v), X4(v));
+        for (unsigned i = 0; i < n / 2; i++) {
+          tile[i * 2] = X4(s[i] >> 4) * 0x01010101u;
+          tile[i * 2 + 1] = X4(s[i] & 15) * 0x01010101u;
         }
         break;
       case kTexI8:
         for (unsigned i = 0; i < n; i++)
-          Put(o + i * 4, s[i], s[i], s[i], s[i]);
+          tile[i] = s[i] * 0x01010101u;
         break;
       case kTexIA4:
-        for (unsigned i = 0; i < n; i++) {
-          unsigned iv = X4(s[i] & 15), a = X4(s[i] >> 4);
-          Put(o + i * 4, iv, iv, iv, a);
-        }
+        for (unsigned i = 0; i < n; i++)
+          tile[i] = X4(s[i] & 15) * 0x010101u | static_cast<std::uint32_t>(X4(s[i] >> 4)) << 24;
         break;
       case kTexIA8:
         for (unsigned i = 0; i < n; i++)
-          Ia8(o + i * 4, static_cast<unsigned>(s[i * 2] << 8 | s[i * 2 + 1]));
+          tile[i] = Ia8(Be16(s + i * 2));
         break;
       case kTexRGB565:
         for (unsigned i = 0; i < n; i++)
-          Rgb565(o + i * 4, static_cast<unsigned>(s[i * 2] << 8 | s[i * 2 + 1]));
+          tile[i] = Rgb565(Be16(s + i * 2));
         break;
       case kTexRGB5A3:
         for (unsigned i = 0; i < n; i++)
-          Rgb5a3(o + i * 4, static_cast<unsigned>(s[i * 2] << 8 | s[i * 2 + 1]));
+          tile[i] = Rgb5a3(Be16(s + i * 2));
         break;
       case kTexRGBA8: // 32 bytes of A R pairs, then 32 bytes of G B pairs
         for (unsigned i = 0; i < n; i++)
-          Put(o + i * 4, s[i * 2 + 1], s[32 + i * 2], s[32 + i * 2 + 1], s[i * 2]);
+          tile[i] = Rgba(s[i * 2 + 1], s[32 + i * 2], s[32 + i * 2 + 1], s[i * 2]);
         break;
       case kTexC4:
-        for (unsigned i = 0; i < n; i++)
-          Palette(o + i * 4, (s[i / 2] >> ((i & 1) ? 0 : 4)) & 15, tlut, tlutEntries, tlutFormat);
+        for (unsigned i = 0; i < n / 2; i++) {
+          tile[i * 2] = lut[s[i] >> 4];
+          tile[i * 2 + 1] = lut[s[i] & 15];
+        }
         break;
       case kTexC8:
         for (unsigned i = 0; i < n; i++)
-          Palette(o + i * 4, s[i], tlut, tlutEntries, tlutFormat);
+          tile[i] = lut[s[i]];
         break;
       case kTexC14X2:
         for (unsigned i = 0; i < n; i++)
-          Palette(o + i * 4, static_cast<unsigned>(s[i * 2] << 8 | s[i * 2 + 1]) & 0x3FFF, tlut, tlutEntries,
-                  tlutFormat);
+          tile[i] = Palette(Be16(s + i * 2) & 0x3FFF, tlut, tlutEntries, tlutFormat);
         break;
       case kTexCMPR: // four 4x4 DXT1 blocks: top left, top right, bottom left, bottom right
         for (unsigned b = 0; b < 4; b++)
-          CmprBlock(s + b * 8, o + ((b >> 1) * 4 * t.w + (b & 1) * 4) * 4, t.w * 4);
+          CmprBlock(s + b * 8, tile + (b >> 1) * 4 * t.w + (b & 1) * 4, t.w);
         break;
       }
-      for (unsigned y = 0; y < t.h; y++) {
-        unsigned py = ty * t.h + y;
-        if (py >= height)
-          break;
-        for (unsigned x = 0; x < t.w; x++) {
-          unsigned px = tx * t.w + x;
-          if (px >= width)
-            break;
-          std::uint8_t *d = rgba.data() + static_cast<std::size_t>(py) * stride + px * 4;
-          const std::uint8_t *q = o + (y * t.w + x) * 4;
-          d[0] = q[0];
-          d[1] = q[1];
-          d[2] = q[2];
-          d[3] = q[3];
-        }
-      }
+      const unsigned px = tx * t.w;
+      if (px >= width)
+        continue;
+      const std::size_t row = std::min(t.w, width - px) * 4u;
+      for (unsigned y = 0; y < t.h && ty * t.h + y < height; y++)
+        std::memcpy(rgba.data() + (static_cast<std::size_t>(ty * t.h + y) * width + px) * 4, tile + y * t.w, row);
     }
   }
   return true;

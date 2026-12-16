@@ -23,6 +23,7 @@
 #include "gx_selfcheck.h"
 #include "minimap_view.h"
 #include "picture_cadence.h"
+#include "slow_log.h"
 #include "potato_bits.h"
 #include "re4_card_files.h"
 #include "re4_core_client.h"
@@ -589,6 +590,8 @@ bool vulkanFailed = false;
 // starts over with the full state); 0 scale: automatic
 // optScale: the EFB scale in halves (0: dynamic; 2: 1x, 3: 1.5x ... 8: 4x; the menu's in-between levels)
 std::atomic<int> optScale{0}, optSamples{1}, optAnisotropy{1}, optAspect{-1};
+std::atomic<int> optMipBias{0};  // quarters of a level
+std::atomic<int> optSoftAlpha{0};  // the menu's smooth cut-out edges (CoreBridge.setSoftAlpha)
 int letterboxSent = -1;  // what the core was told last (drawGx; -1: nothing yet)
 int viewAspectSent = -1;  // "Native": the 3D's aspect the core was told last (drawGx; -1: nothing yet)
 re4mm::HudLayout hudSent{-1, -1, -1, -1};  // the life gauge's corner the core was told last (drawGx)
@@ -616,6 +619,8 @@ std::atomic<int> optInvalidate{-1}, optTiled{0}, optHalfDof{1};
 std::atomic<unsigned> optSerial{0};
 unsigned optApplied = ~0u;
 std::atomic<bool> corePaused{false};
+// the app menu's "Record the error log" (setLogFile): off, the "slow:" line's samples are not taken either
+std::atomic<bool> logRecording{false};
 // photo mode (1.1.0) as the chunks say: on, and a request refused (CoreBridge.photoState takes it)
 std::atomic<bool> photoOn{false}, photoRefused{false};
 // what photo mode hides (CoreBridge.photoMode's mask; 1 the HUD: the minimap goes with it, not with Leon)
@@ -747,6 +752,8 @@ Bench bench;
 std::atomic<int> optDof{-1};  // the menu's depth of field (CoreBridge.setDof: 0 off, 1 light, 2 strong); -1 not set yet
 std::atomic<int> optDofStatic{0};  // its focus (CoreBridge.setDofStatic, 1.1.8): 0 "Dynamic" (the autofocus), 1 "Static"
 std::atomic<int> optFxaa{0};   // the menu's FXAA (CoreBridge.setFxaa)
+// (1.3.3) the menu's "Side edges" of "Native" (CoreBridge.setSideEdges): 1 Mirrored (the default), 0 Black
+std::atomic<int> optSideEdges{1};
 std::atomic<int> optSharpen{0};  // the menu's sharpening (CoreBridge.setSharpen: 0 off, 1 light, 2 strong)
 std::atomic<int> optUpscaler{0};  // the menu's upscaler (CoreBridge.setUpscaler: 0 off, 1 SGSR, 2 FSR; 1.1.0)
 std::atomic<int> optSharperText{1};  // "Sharper menu text" (CoreBridge.setSharperText; on by default)
@@ -1740,6 +1747,9 @@ static void replayWork(const std::vector<std::unique_ptr<re4gxio::Loaded>> &chun
         re4gx::GxOptions options;
         options.samples = std::max(1, optSamples.load());
         options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+        options.bilinear = optAnisotropy.load() == 0;
+        options.mipBias = optMipBias.load() / 4.0f;
+        options.softAlpha = optSoftAlpha.load() != 0;
         options.halfDof = optHalfDof.load() != 0;
         r->SetOptions(options);
         std::string error;
@@ -1847,6 +1857,9 @@ void replayGx(int halves) {
           re4gx::GxOptions options;
           options.samples = v.samples;
           options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+          options.bilinear = optAnisotropy.load() == 0;
+          options.mipBias = optMipBias.load() / 4.0f;
+          options.softAlpha = optSoftAlpha.load() != 0;
           options.centroid = v.centroid;
           options.fullResolve = v.fullResolve;
           options.halfDof = optHalfDof.load() != 0;
@@ -2138,6 +2151,43 @@ void longRunLine(double ms, long long cpuNs, const re4gx::GxStats &a, const re4g
       (b.hdUploadUs + b.hdReadUs + b.hdKeyUs - a.hdUploadUs - a.hdReadUs - a.hdKeyUs) / 1000.0, b.programs - a.programs,
       b.programsLoaded - a.programsLoaded, (b.loadUs - a.loadUs) / 1000.0, b.textureCopies - a.textureCopies, gpu, cpu,
       now, allowed);
+}
+
+// The "slow:" line (slow_log.h), after each new picture of the game. The in-between pictures of 60 FPS are not
+// counted: the game's own rate is what shows whether it keeps up.
+void SlowLook(long long now) {
+  static re4slow::Window window;
+  static std::map<int, re4slow::ThreadCpu> threads;
+  static re4gx::GxStats stats;
+  static unsigned pictures = 0;
+  if (!logRecording.load())
+    return;
+  pictures++;
+  const bool ended = window.Picture(now);
+  const bool restarted = window.Restarted();
+  if (!ended && !restarted)
+    return;
+  std::map<int, re4slow::ThreadCpu> after = re4slow::ReadThreads();
+  const re4gx::GxStats b = gx->Stats();
+  if (ended && window.Slow() && !corePaused.load()) {
+    const double n = pictures;
+    char gpu[32] = "not measured";
+    if (b.gpuTimed > stats.gpuTimed)
+      std::snprintf(gpu, sizeof(gpu), "%.1f ms", (b.gpuMicros - stats.gpuMicros) / 1000.0 / (b.gpuTimed - stats.gpuTimed));
+    std::string clocks;
+    const int cores = static_cast<int>(sysconf(_SC_NPROCESSORS_CONF));
+    for (int cpu = 0; cpu < cores; cpu++)
+      clocks += " " + std::to_string(re4cpu::CurrentKHz(cpu) / 1000);
+    LOG("slow: r%03x, %.1f new pictures/s for %.1f s, longest gap %.0f ms; per picture %.0f draws, GPU %s, "
+        "loading %.0f ms in all, %u programs made, %u textures decoded; busy (%% of one core, core last on): %s; "
+        "clocks%s MHz",
+        frame.room, window.Rate(), window.Seconds(), window.LongestNs() / 1e6, (b.draws - stats.draws) / n, gpu,
+        (b.loadUs - stats.loadUs) / 1000.0, b.programs - stats.programs, b.textures - stats.textures,
+        re4slow::BusyText(threads, after, window.Seconds()).c_str(), clocks.c_str());
+  }
+  threads = std::move(after);
+  stats = b;
+  pictures = 0;
 }
 
 // Runs the chunks the core has finished and shows the latest display copy.
@@ -2617,6 +2667,9 @@ bool drawGx() {
     re4gx::GxOptions options;
     options.samples = std::max(1, optSamples.load());
     options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
+    options.bilinear = optAnisotropy.load() == 0;
+    options.mipBias = optMipBias.load() / 4.0f;
+    options.softAlpha = optSoftAlpha.load() != 0;
     if (optInvalidate.load() < 0) {
       const char *invalidate = getenv("RE4_GX_INVALIDATE");
       optInvalidate = invalidate && *invalidate == '1' ? 1 : 0;
@@ -2678,7 +2731,7 @@ bool drawGx() {
     if (cached && programList && *programList) gx->SetProgramList(programList);
     // (GL's programs on a thread of its own; the Vulkan renderer keeps its SPIR-V and pipelines itself)
     if (cached && !vulkan)
-      startWarm(cache, programList ? programList : "", gx->Samples() > 1 && options.centroid ? 1u : 0u);
+      startWarm(cache, programList ? programList : "", gx->Samples() > 1 && options.centroid ? (options.softAlpha ? 5u : 1u) : 0u);
     int maxSamples = 1;
     float maxAnisotropy = 1.0f;
     if (vulkan) {
@@ -3145,6 +3198,7 @@ bool drawGx() {
       picturesMade++;
       drewNew = true;
       NotePicture(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());
+      SlowLook(std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count());
       if (smoothPrev) {
         api.gxRelease(smoothPrev);
         smoothPrev = nullptr;
@@ -3590,6 +3644,11 @@ bool drawGx() {
     gx->SetShownRows(native.top, native.top + native.rows);
   else
     gx->SetShownRows(crop ? 56 : 0, crop ? 392 : 1 << 16);
+  // (1.3.3, the project owner's choice of 13.12.2026) "Side edges: Mirrored": with "Native" the strips beside the 16:9
+  // box (a menu screen, a radio call, a movie, the scope on a screen wider than 16:9) from the picture's own edge,
+  // mirrored, soft, darker outwards; a picture over the whole screen has none (GxRenderer::SetSideEdges). Black in every
+  // other format, as before
+  gx->SetSideEdges(format == 5 && optSideEdges.load() != 0);
   // the game computes its 3D for 4:3 (camera.cpp) into 512 x 448 pixels that a television showed
   // as 10:7; in the exact 4:3 box of "4:3" the 3D is right. From 0.95 to 0.99.9 the flat draws were
   // drawn 15/14 wider there (GxRenderer::SetWiden) to keep the television's shape; but the boxes,
@@ -4625,6 +4684,13 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setVkBandwid
 }
 
 // Original TV filter (the menu): the game's vertical copy filter on the picture (GxRenderer::SetTvFilter).
+extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setSoftAlpha(JNIEnv *, jclass, jboolean on) {
+  const int want = on ? 1 : 0;
+  if (optSoftAlpha.exchange(want) == want) return;
+  LOG("smooth cut-out edges: %s", want ? "on" : "off");
+  optSerial++;  // the renderer anew: it reads the option when it is made
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setTvFilter(JNIEnv *, jclass, jboolean on) {
   const int want = on ? 1 : 0;
   if (optTvFilter.exchange(want) != want) LOG("original TV filter: %s", want ? "on" : "off");
@@ -4799,6 +4865,12 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setFlares(JN
   const int want = mode < 0 ? 0 : mode > 2 ? 2 : static_cast<int>(mode);
   static const char *const kName[3] = {"off", "lens flares", "halos + lens flares"};
   if (optFlares.exchange(want) != want) LOG("lens flares: %s", kName[want]);
+}
+
+// (1.3.3) "Side edges" (the menu's display page, with "Native"): Mirrored (on, the default) or Black (off).
+extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setSideEdges(JNIEnv *, jclass, jboolean on) {
+  const int want = on ? 1 : 0;
+  if (optSideEdges.exchange(want) != want) LOG("side edges of Native: %s", want ? "mirrored" : "black");
 }
 
 // FXAA (the menu): an edge smoothing pass over every picture (GxRenderer::SetFxaa).
@@ -5039,15 +5111,18 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_ast_re4decomp_CoreBridge_cardNote(
 // scale: in halves (0: dynamic; 2: 1x, 3: 1.5x ... 8: 4x)
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setGraphics(JNIEnv *, jclass, jint scale,
                                                                                jint samples, jint anisotropy,
-                                                                               jint aspect) {
-  const bool rebuild = optScale.load() != scale || optSamples.load() != samples || optAnisotropy.load() != anisotropy;
+                                                                               jint aspect, jint mipBias) {
+  mipBias = std::min<jint>(mipBias, 0);  // (a blurrier choice an earlier build saved: Normal)
+  const bool rebuild = optScale.load() != scale || optSamples.load() != samples || optAnisotropy.load() != anisotropy ||
+                       optMipBias.load() != mipBias;
+  optMipBias = mipBias;
   optScale = scale;
   optSamples = samples;
   optAnisotropy = anisotropy;
   optAspect = aspect;
   if (rebuild) optSerial++;
-  LOG("picture options: scale %s, %d samples, anisotropy %d, %s", scale ? ScaleName(scale).c_str() : "dynamic",
-      samples, anisotropy,
+  LOG("picture options: scale %s, %d samples, anisotropy %d (0: bilinear), mipmap bias %.2f, %s", scale ? ScaleName(scale).c_str() : "dynamic",
+      samples, anisotropy, mipBias / 4.0,
       aspect == 1   ? "4:3"
       : aspect == 2 ? "stretched"
       : aspect == 3 || aspect == 4 ? "4:3 without the bars"
@@ -5082,6 +5157,7 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setCrashFile
 // The core process takes the file from the environment when it starts (RE4_LOG_FILE).
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setLogFile(JNIEnv *env, jclass, jstring path) {
   const auto file = text(env, path);
+  logRecording.store(!file.empty());
   if (file.empty()) {
     unsetenv("RE4_LOG_FILE");
   } else {

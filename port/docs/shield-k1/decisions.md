@@ -16,6 +16,11 @@ Source: the fork owner's messages in the analysis session of 2026-12-11. These a
 | D10 | Build the 32-bit core for VFPv4 | Owner's choice (2026-12-12). `-mfpu=neon-vfpv4` for `armeabi-v7a` in `port/whole/CMakeLists.txt`; `-ffp-contract=off` stays. Such a build does not run on Cortex-A8/A9, so it is not for upstream as it stands. |
 | D11 | Target a steady 30 fps | Full game speed; 60 fps is not a goal (2026-12-12). |
 | D12 | The GX layer on its own thread, permanently, on the Shield Tablet | Approved after the test run (2026-12-14). Other devices need the open items in gp-thread-design.md first. |
+| D13 | The error log can be switched off in the app menu | Owner's request: logging costs speed (2026-12-16). |
+| D14 | No update check; source and release links point to the fork | Owner's request (2026-12-16). |
+| D15 | Picture options stay optional and plainly named | "Smooth cutout edges" (off by default), "2x anisotropic" to "16x anisotropic", "Distance sharpness" (Normal, Sharp, Sharpest); the "GameCube look" button was removed (2026-12-16). |
+| D16 | Documentation cleanup is limited to the fork's own files | Upstream's documents are left as they are (2026-12-16). |
+| D17 | Ask before starting a build | Includes a push that triggers the GitHub workflow (2026-12-16). |
 
 ## Constraints inherited from upstream (still binding)
 

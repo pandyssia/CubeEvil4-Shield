@@ -7,6 +7,7 @@
 #include "gx_gl.h"
 #include "gx_gl_shader.h"
 #include "re4_gx_frame.h"
+#include "mip_worker.h"
 
 #include <atomic>
 #include <algorithm>
@@ -16,6 +17,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -85,6 +87,7 @@ struct Texture {
   float lodShift = 0.0f;
   std::uint32_t hdBytes = 0;
   std::uint32_t wordBytes = 0;  // a sharper menu word (word_sharpen.h): its levels' bytes
+  std::uint32_t mipJob = 0;     // the MipJob its levels below level 0 are still being made in; 0: none
 };
 
 class TexPack;
@@ -212,6 +215,9 @@ struct GxCore {
   // when its box on the screen is larger than the picture (not with the CRT, not for a movie)
   int upscaler = 0;
   unsigned upscalePasses = 0;
+  // (1.3.3) "Side edges: Mirrored" (GxRenderer::SetSideEdges): Present fills the strips beside a narrower box from the
+  // picture's own edge
+  std::atomic<bool> sideEdges{false};
   // PSone demake (GxRenderer::SetPsx): the 3D programs' key bit and point-sampled textures, and the last pass
   // over the display copy (a 320-wide grid, 15-bit colour with the PlayStation's 4 x 4 dither) into psxTex,
   // shown instead of it while psxShown
@@ -966,6 +972,16 @@ struct GxCore {
   virtual unsigned DrawPaletted(const Copy &copy, const Re4GxTexture &t, const std::uint8_t *rgba, unsigned pw,
                                 unsigned ph) = 0;
   void Upload(const Re4GxTexture &t, const Re4GxChunk &chunk);
+  // mipmaps made on a thread of their own (mip_worker.h), where the API can add levels to a texture already in use
+  std::unique_ptr<MipWorker> mipWorker;
+  std::uint32_t mipSerial = 0;
+  void ApplyMips();  // the finished ones into their textures (the start of Run)
+  void NoteMips(const MipJob &job, std::chrono::steady_clock::time_point started);
+  // a new RGBA texture of `w` x `h` with `level0` and the levels below it, all there before its first use; 0: the
+  // API has none (its mipmaps are then made on the render thread, at the upload)
+  virtual bool CanMakeMipped() const { return false; }
+  virtual unsigned MakeMipped(unsigned, unsigned, const std::uint8_t *,
+                              const std::vector<std::vector<std::uint8_t>> &) { return 0; }
   virtual void Touched() = 0;
   virtual void DeleteTexture(unsigned id) = 0;
   unsigned whiteTex = 0;  // the white stand-in texture (the API's handle)
@@ -1049,6 +1065,7 @@ struct GxCore {
   // autofocus (the measurements start anew)
   float StaticFocus(bool &restart);
   void SetShownRows(int top, int bottom);
+  void SetSideEdges(bool on);
   void SetWiden(float factor);
   bool CanSkip(const Re4GxChunk &a, const Re4GxChunk &b) const;
   void Skip(const Re4GxChunk &a);

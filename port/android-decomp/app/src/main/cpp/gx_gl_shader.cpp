@@ -723,7 +723,7 @@ std::string GxFragmentShader(const ShaderKey &k) {
       }
       return b;
     };
-    if (!always && (k.centroid & 1) && !softOff && gSoftAlpha.load() && logic <= 1 && softOk(f0) && softOk(f1)) {
+    if (!always && (k.centroid & 1) && !softOff && (gSoftAlpha.load() || (k.centroid & 4)) && logic <= 1 && softOk(f0) && softOk(f1)) {
       out.insert(out.find('\n') + 1, "#extension GL_OES_sample_variables : enable\n");
       out += "#if defined(GL_OES_sample_variables) || __VERSION__ >= 320\n";
       out += "  if (alphaRef.w > 1) {\n"

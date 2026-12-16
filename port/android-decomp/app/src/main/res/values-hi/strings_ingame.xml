@@ -10,11 +10,27 @@
     <string name="ingame_antialiasing">एंटी-एलियासिंग</string>
     <string name="ingame_off">बंद</string>
     <string name="ingame_texture_filter">टेक्सचर फ़िल्टर</string>
+    <string name="ingame_mip_bias">दूर की स्पष्टता</string>
+    <string name="ingame_mip_normal">सामान्य</string>
+    <string name="ingame_mip_sharp">साफ़</string>
+    <string name="ingame_mip_sharpest">सबसे साफ़</string>
+    <string name="ingame_soft_alpha">कटआउट के कोमल किनारे</string>
+    <string name="ingame_soft_alpha_help">कटआउट के कोमल किनारे: MSAA चालू होने पर हर पिक्सेल का केवल कुछ हिस्सा ढककर पत्तियों, बाड़ और बालों के किनारे नरम करता है। MSAA के बिना कोई असर नहीं। चीज़ें गायब हों तो बंद करें।</string>
+    <string name="ingame_picture_help">चित्र: 4:3 (GC) काली पट्टियों वाला GameCube का फ़्रेम है; 4:3 पट्टियाँ हटाता है; 16:9 और नेटिव चौड़ा चित्र दिखाते हैं (नेटिव: आपकी स्क्रीन के आकार का); “खींचा हुआ” 4:3 चित्र को पूरी स्क्रीन पर फैलाता है।</string>
+    <string name="ingame_resolution_help">रिज़ॉल्यूशन: खेल का 3D कितनी बारीकी से बनता है। 1× GameCube वाला है; ऊँचा अधिक साफ़ पर ग्राफ़िक्स पर भारी है। डायनेमिक गति बनाए रखने के लिए इसे खुद बदलता है, बेंचमार्क की सीमा तक।</string>
+    <string name="ingame_msaa_help">MSAA एंटी-एलियासिंग: 3D वस्तुओं के सीढ़ीदार किनारे चिकने करता है। 4×, 2× से अधिक चिकना और ग्राफ़िक्स पर भारी है।</string>
+    <string name="ingame_texture_filter_help">टेक्सचर फ़िल्टर: दूर या तिरछी सतहें कैसे बनती हैं। बाइलीनियर में विवरण बदलने की जगह रेखा दिख सकती है; ट्राइलीनियर उसे मिटाता है; 2× से 16× एनिसोट्रोपिक तिरछे फ़र्श और दीवारें भी साफ़ रखते हैं, जितना ऊँचा उतना थोड़ा महँगा।</string>
+    <string name="ingame_mip_bias_help">दूर की स्पष्टता: दूर की सतहें कितनी साफ़ बनती हैं। साफ़ और सबसे साफ़ अधिक विवरण दिखाते हैं पर हिलने पर झिलमिला सकते हैं, सबसे साफ़ सबसे अधिक। एनिसोट्रोपिक टेक्सचर फ़िल्टर बहुत कम झिलमिल के साथ फ़र्श और दीवारें साफ़ करता है, पहले उसे आज़माएँ।</string>
+    <string name="ingame_tv_filter_help">GameCube TV फ़िल्टर: TV की झिलमिल रोकने के लिए कंसोल की तरह हर लाइन को पड़ोसी लाइनों से मिलाता है। चित्र नरम होता है।</string>
+    <string name="ingame_psx_help">रेट्रो पिक्सेल फ़िल्टर: 3D को PlayStation की तरह बनाता है: मोटे पिक्सेल, कम रंग और हिलते कोने।</string>
     <string name="ingame_picture">चित्र अनुपात</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
     <string name="ingame_stretched">खींचा हुआ</string>
     <string name="ingame_native">नेटिव</string>
+    <string name="ingame_side_edges">साइड किनारे</string>
+    <string name="ingame_side_edges_black">काला</string>
+    <string name="ingame_side_edges_mirrored">प्रतिबिंबित</string>
     <string name="ingame_other_options">अन्य विकल्प</string>
     <string name="ingame_laser_section">लेज़र साइट</string>
     <string name="ingame_laser_red">डिफ़ॉल्ट (लाल)</string>
@@ -64,7 +80,7 @@
     <string name="ingame_size_medium">मध्यम</string>
     <string name="ingame_size_large">बड़ा</string>
     <string name="ingame_minimap_place_help">मिनी-मैप की जगह और आकार: मिनी-मैप कहाँ दिखे और कितना बड़ा हो। ऊपर रखने पर, जहाँ यह जानकारी HUD से टकराए, वहाँ यह उसके नीचे खिसक जाता है।</string>
-    <string name="ingame_minimap_pickups_help">ख़ज़ाने और आइटम: मिनीमैप कमरे के ख़ज़ानों को सुनहरे बिंदुओं, बाकी आइटम (गोला-बारूद, जड़ी-बूटियाँ, पैसे, चाबियाँ) को नीले बिंदुओं और नीले पदकों को नीले छल्लों के रूप में दिखाता है; उठाते ही बिंदु गायब हो जाता है। छिपे हुए भी: बंद संदूकों, बिना टूटे बक्सों और ड्रमों में या दुश्मनों के पास जो अभी बाकी है, वह भी छल्लों के रूप में। सिर्फ़ मिनीमैप चालू होने पर।</string>
+    <string name="ingame_minimap_pickups_help">ख़ज़ाने और आइटम: मिनीमैप कमरे के ख़ज़ानों को सुनहरे बिंदुओं, बाकी आइटम (गोला-बारूद, जड़ी-बूटियाँ, पैसे, चाबियाँ) को नीले बिंदुओं और नीले पदकों को नीले छल्लों के रूप में दिखाता है; उठाते ही बिंदु गायब हो जाता है। छिपे हुए भी: बंद संदूकों, बिना टूटे बक्सों और ड्रमों में या दुश्मनों के पास जो अभी बाकी है, वह भी सुनहरे या नीले बिंदु वाले छोटे भूरे वर्गों के रूप में। सिर्फ़ मिनीमैप चालू होने पर।</string>
     <string name="ingame_flares">लेंस फ़्लेयर</string>
     <string name="ingame_flares_lens">लेंस फ़्लेयर</string>
     <string name="ingame_flares_both">हेलो + लेंस फ़्लेयर</string>
@@ -88,7 +104,7 @@
     <string name="ingame_skip_intro">इंट्रो छोड़ें</string>
     <string name="ingame_skip_intro_help">इंट्रो छोड़ें: शुरू होते ही गेम सीधे टाइटल मेनू पर जाता है, लोगो और स्वास्थ्य चेतावनी के बिना (अगली शुरुआत से)।</string>
     <string name="ingame_photo_mode">फ़ोटो मोड</string>
-    <string name="ingame_photo_mode_help">फ़ोटो मोड: कंट्रोलर पर L3 (बायाँ स्टिक दबाएँ), कीबोर्ड पर P या इस मेन्यू में ऊपर \"फ़ोटो मोड\" बटन खेल को रोक देता है और कैमरा आज़ाद कर देता है; कैमरा पूरे कमरे में चलता है और दीवारों पर रुकता है। HUD, लियोन, Ashley और दुश्मनों को अलग-अलग छिपाया जा सकता है, L और R कैमरा इफ़ेक्ट बदलते हैं। फ़ोटो मोड में SELECT फ़िल्टर और इफ़ेक्ट के लिए यह मेन्यू खोलता है। यह चालू होने पर L3 और P फ़ोटो मोड के लिए हैं। कटसीन, फ़िल्म, मेन्यू और सेव करते समय नहीं। तस्वीर अपने डिवाइस के स्क्रीनशॉट से लें।</string>
+    <string name="ingame_photo_mode_help">फ़ोटो मोड: कंट्रोलर पर L3 (बायाँ स्टिक दबाएँ), कीबोर्ड पर P या इस मेन्यू में ऊपर \"फ़ोटो मोड\" बटन खेल को रोक देता है और कैमरा आज़ाद कर देता है; कैमरा पूरे कमरे में चलता है और दीवारों पर रुकता है। HUD, लियोन, Ashley और दुश्मनों को अलग-अलग छिपाया जा सकता है, L2 और R2 कैमरा इफ़ेक्ट बदलते हैं, L1 और R1 डेप्थ ऑफ़ फ़ील्ड। फ़ोटो मोड में SELECT फ़िल्टर और इफ़ेक्ट के लिए यह मेन्यू खोलता है। यह चालू होने पर L3 और P फ़ोटो मोड के लिए हैं। कटसीन, फ़िल्म, मेन्यू और सेव करते समय नहीं। तस्वीर अपने डिवाइस के स्क्रीनशॉट से लें।</string>
     <string name="ingame_recording_mode">रिकॉर्डिंग मोड</string>
     <string name="ingame_recording_mode_help">रिकॉर्डिंग मोड: खेलते रहने के दौरान साफ़ रिकॉर्डिंग के लिए HUD छिपाता है: गोलियों के साथ हेल्थ गेज, एक्शन संकेत (खोलें, बात करें, चढ़ें …), जानकारी HUD, तेज़ हथियार बदलने का लेबल, मिनी-मैप, दुश्मनों की हेल्थ बार और छोटे संदेश। टच बटन अदृश्य हो जाते हैं, पर अपनी जगह पर काम करते रहते हैं। क्रॉसहेयर, लेज़र, QTE संकेत, सबटाइटल और सभी मेन्यू बने रहते हैं। कोई सेटिंग नहीं बदलती। हर शुरुआत पर फिर से बंद; बटन मैपिंग में एक कुंजी के लिए \"रिकॉर्डिंग मोड चालू/बंद\" है। अपने डिवाइस की स्क्रीन रिकॉर्डिंग से रिकॉर्ड करें।</string>
     <string name="ingame_photo_title">फ़ोटो मोड</string>
@@ -96,9 +112,9 @@
     <string name="ingame_photo_leon">लियोन</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">दुश्मन</string>
-    <string name="ingame_photo_hint_pad">बायाँ स्टिक: चलें · दायाँ स्टिक: घूमें, झुकाएँ · डी-पैड: ऊपर/नीचे · L/R: कैमरा इफ़ेक्ट · X HUD · Y लियोन · A Ashley · Z दुश्मन · START रीसेट · SELECT मेन्यू · B या L3 बाहर</string>
-    <string name="ingame_photo_hint_keys">WASD: चलें · माउस: देखें · E/Q: ऊपर/नीचे · Shift तेज़ · Alt धीमा · व्हील या 5/6: कैमरा इफ़ेक्ट · 1 HUD · 2 लियोन · 3 Ashley · 4 दुश्मन · R रीसेट · F1 मेन्यू · Esc या P बाहर</string>
-    <string name="ingame_photo_hint_touch">बायाँ आधा: खींचकर चलें · दायाँ आधा: खींचकर देखें · दूसरी उँगली: ऊपर/नीचे · ◆: कैमरा इफ़ेक्ट · टैप: यह दिखाएँ · ✕ बाहर</string>
+    <string name="ingame_photo_hint_pad">बायाँ स्टिक: चलें · दायाँ स्टिक: घूमें, झुकाएँ · डी-पैड: ऊपर/नीचे · L2/R2: कैमरा इफ़ेक्ट · L1/R1: डेप्थ ऑफ़ फ़ील्ड · X HUD · Y लियोन · A Ashley · R3 दुश्मन · START रीसेट · SELECT मेन्यू · B या L3 बाहर</string>
+    <string name="ingame_photo_hint_keys">WASD: चलें · माउस: देखें · E/Q: ऊपर/नीचे · Shift तेज़ · Alt धीमा · व्हील या 5/6: कैमरा इफ़ेक्ट · 7/8: डेप्थ ऑफ़ फ़ील्ड · 1 HUD · 2 लियोन · 3 Ashley · 4 दुश्मन · R रीसेट · F1 मेन्यू · Esc या P बाहर</string>
+    <string name="ingame_photo_hint_touch">बायाँ आधा: खींचकर चलें · दायाँ आधा: खींचकर देखें · दूसरी उँगली: ऊपर/नीचे · ◆: कैमरा इफ़ेक्ट · ◐: डेप्थ ऑफ़ फ़ील्ड · टैप: यह दिखाएँ · ✕ बाहर</string>
     <string name="ingame_photo_not_here">फ़ोटो मोड यहाँ उपलब्ध नहीं है (कटसीन, फ़िल्म, मेन्यू, सेव)।</string>
     <string name="ingame_photo_start">फ़ोटो मोड</string>
     <string name="ingame_photo_fx_normal">सामान्य</string>
@@ -337,7 +353,7 @@
     <string name="ingame_music_volume">संगीत</string>
     <string name="ingame_effects_volume">साउंड इफ़ेक्ट</string>
     <string name="ingame_volume_help">संगीत पृष्ठभूमि संगीत है; साउंड इफ़ेक्ट बाकी सभी आवाज़ें हैं (गोलियाँ, आवाज़ें, कदम)। फ़िल्मों की आवाज़ वैसी ही रहती है। दोनों बटन संगीत या साउंड इफ़ेक्ट को पूरी तरह बंद कर देते हैं।</string>
-    <string name="ingame_smooth_help">अतिरिक्त बीच के फ़्रेम। गेम लॉजिक 30 फ़्रेम/सेकंड पर रहता है।</string>
+    <string name="ingame_smooth_help">60 FPS सहज गति के लिए बीच के चित्र जोड़ता है। खेल अब भी प्रति सेकंड 30 कदम चलता है, इसलिए नियंत्रण तेज़ नहीं होते, और ग्राफ़िक्स पर भार बढ़ता है।</string>
     <string name="ingame_smooth60_uneven">यह स्क्रीन %1$d Hz पर चलती है: इस पर 60 FPS एक समान नहीं दिख सकता और अटक सकता है। यहाँ 30 FPS (60 FPS बंद) ज़्यादा सहज चलता है।</string>
     <string name="ingame_instant_save">सेव करें</string>
     <string name="ingame_instant_load">लोड करें</string>
@@ -647,6 +663,7 @@
     <string name="ingame_upscaler_sgsr">SGSR (हल्का)</string>
     <string name="ingame_upscaler_fsr">FSR (तेज़)</string>
     <string name="ingame_upscaler_help">अपस्केलर: जब गेम की तस्वीर स्क्रीन पर अपनी जगह से छोटी हो (ऊपर का रेज़ोल्यूशन स्क्रीन से कम), तो उसे कैसे बड़ा किया जाए। बंद: सादा, नरम खिंचाव। SGSR (Qualcomm Snapdragon Game Super Resolution): ज़्यादा साफ़ किनारे, फ़ोन पर कम काम; अनुशंसित। FSR (AMD FidelityFX Super Resolution 1): सबसे साफ़, SGSR से लगभग दोगुना काम। जब तस्वीर अपनी जगह जितनी बड़ी हो, या CRT फ़िल्टर के साथ, कुछ नहीं बदलता।</string>
+    <string name="ingame_side_edges_help">साइड किनारे (नेटिव के साथ, 16:9 से चौड़ी स्क्रीन पर): गेम के मेनू, रेडियो कॉल और वीडियो 16:9 के लिए बने हैं और बीच में 16:9 के बॉक्स में रहते हैं। प्रतिबिंबित दोनों ओर को चित्र के अपने किनारे से भरता है, उलटा, नरम और गहरा; काला काली पट्टियाँ छोड़ता है। खेल और कटसीन दोनों ही तरह पूरी स्क्रीन भरते हैं।</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">मॉड्स</string>
     <string name="ingame_hd_textures">HD टेक्सचर</string>
@@ -786,8 +803,6 @@
     <string name="ingame_achv_11_text">चाकू से 25 दुश्मनों को हराएँ</string>
     <string name="ingame_achv_12">रिंग का समय</string>
     <string name="ingame_achv_12_text">सुपलेक्स से 10 दुश्मनों को पटकें</string>
-    <string name="ingame_achv_13">स्थिर हाथ</string>
-    <string name="ingame_achv_13_text">कम से कम 80 प्रतिशत निशाने के साथ एक अध्याय पूरा करें (कम से कम 30 गोलियाँ)</string>
     <string name="ingame_achv_14">उत्तरजीवी का गर्व</string>
     <string name="ingame_achv_14_text">5 या कम कंटिन्यू के साथ मुख्य कहानी पूरी करें</string>
     <string name="ingame_achv_15">नीला ही नीला</string>
@@ -822,4 +837,11 @@
     <string name="ingame_achv_29_text">राइफ़ल से 50 दुश्मनों को हराएँ</string>
     <string name="ingame_achv_30">गोलियों की बौछार</string>
     <string name="ingame_achv_30_text">TMP से 50 दुश्मनों को हराएँ</string>
+    <string name="ingame_achv_31">सीमित इलाज</string>
+    <string name="ingame_achv_31_text">हर अध्याय में 2 से ज़्यादा उपचार आइटम इस्तेमाल किए बिना गेम पूरा करें</string>
+    <!-- MANAGEMENT -> App icon (1.3.5) -->
+    <string name="ingame_app_icon">ऐप आइकन</string>
+    <string name="ingame_app_icon_help">होम स्क्रीन पर CubeEvil4 का आइकन। इसे बदलने के लिए गेम फिर से शुरू होता है; नया आइकन दिखाने में लॉन्चर को थोड़ा समय लग सकता है।</string>
+    <string name="ingame_app_icon_number">ऐप आइकन %1$d</string>
+    <string name="ingame_app_icon_text">गेम नए आइकन के साथ फिर से शुरू होगा। पिछली बार सेव करने के बाद की प्रगति खो जाएगी। कुछ लॉन्चर में आइकन को होम स्क्रीन पर फिर से रखना पड़ता है।</string>
 </resources>

@@ -311,6 +311,7 @@ public final class CoreBridge {
   public static native void setDynamicCaps(int cap30, int cap60);
   /** Original TV filter: the game's vertical copy filter on the picture. */
   public static native void setTvFilter(boolean on);
+  public static native void setSoftAlpha(boolean on);
   public static native void setPsx(boolean on);
   /** HD textures (Cheats & Mods, TexturePacks): the player's pack file ("" off), "Sharpness: Half", the replacements'
    *  budget in MB. "" when the pack is open (or off), else why it cannot be used. */
@@ -372,6 +373,12 @@ public final class CoreBridge {
   public static native void setVkBandwidth(boolean on);
   /** FXAA: an edge smoothing pass over every finished picture. */
   public static native void setFxaa(boolean on);
+  /**
+   * "Side edges" (1.3.3, the project owner's choice of 13.12.2026): with "Native" on a screen wider than 16:9 the strips
+   * beside the 16:9 box (the game's menus, radio calls, movies) filled with the picture's own edge, mirrored, soft and
+   * darker (on, the default), or black (off).
+   */
+  public static native void setSideEdges(boolean on);
   /** Sharpen (0 off, 1 light, 2 strong): a contrast-adaptive sharpening of every picture after FXAA, not movies. */
   public static native void setSharpen(int level);
   /**
@@ -526,7 +533,7 @@ public final class CoreBridge {
    * next picture while the game runs.
    */
   /** scale in halves: 0 Dynamic, 2 = 1×, 3 = 1.5× … 8 = 4× (CoreMenu.scaleHalves). */
-  public static native void setGraphics(int scale, int samples, int anisotropy, int aspect);
+  public static native void setGraphics(int scale, int samples, int anisotropy, int aspect, int mipBias);
   /** {most samples, strongest anisotropy, scale, samples, anisotropy in use}; null before the first picture. */
   public static native int[] graphicsInfo();
   /** Where a crash writes where it happened (the error log's folder). */

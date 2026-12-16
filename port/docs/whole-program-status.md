@@ -27,6 +27,14 @@ Plan: `port/docs/shield-k1/` (englisch). Ein neuer Patch (0281); `src/` und `inc
   wartet, bis die Schicht das Bildende erreicht hat). Auf dem Tablet gemessen: etwa 8–9 ms je Spielbild frei
   (`port/docs/shield-k1/findings.md` Abschnitt 18). Offen vor anderen Geräten: die Kern-Zuordnung berücksichtigt
   den neuen Thread nicht, und `coreCpuUs` (Benchmark) misst dann ihn statt den Spiel-Thread.
+- **Stand 16.12.2026, in `master` (auf dem Tablet gespielt, ohne gemeldete Fehler; keine Zeiten gemessen):** Upstream 1.3.5 eingemischt;
+  `slow:`-Zeile im Fehlerprotokoll (`slow_log.h`); Mipmaps der Spieltexturen auf eigenem Thread
+  (`mip_worker.h`); Menü: „Distance sharpness“, „Smooth cutout edges“, Hilfetexte, ohne „GameCube look“;
+  keine Update-Prüfung, Links auf den Fork.
+- **NEON und Schleifen (16.12.2026):** Texturen dekodieren (`gx_texture.cpp`), ein Skinning-Vertex
+  (`include/skin_loop.h`, über Patch 0021), Ton mischen (`runtime/dsp_mix.h`), Inhalts-Hash
+  (`runtime/gx_hash.h`). Jeweils im GitHub-Build geprüft (`tools/test_gx_texture.cpp`,
+  `port/whole/tests/neon_test.cpp` auf emuliertem ARM); Geschwindigkeit auf dem Tablet nicht gemessen.
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostete den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild; deshalb der eigene Thread. Die Messschalter liegen nur in den Testbranches
   `shield-gx-null-test`, `shield-gx-putpath` und `shield-gp-thread`.
@@ -657,6 +665,10 @@ gesetzt war; der GameCube hält dabei nicht an, x86 bricht ab (SIGFPE), ARMs Lau
 erreichbar: Set-Bonus-Meldung 0xE der Debug-Disc, wenn bei diesem Besuch keine Kappe gewonnen wurde. Die Ziffer zeigt
 jetzt 0.
 
+**Patch 0281** (1.3.4, `src/st2/r22c.cpp`, „a bug of the prototype“): vorhandene Kappen bleiben während eines Besuchs im
+Koffer (Maske wie im fertigen Spiel), keine Kappe doppelt; die Doppeltür ist während einer Runde abgeschlossen, A an der
+Tür fragt „Quit target practice?“ (Debug-Disc: beendet sofort). Einzelheiten im Abschnitt 1.3.4.
+
 Testhilfen (`runtime/state_trace.cpp`): `RE4_TEST_ITEM_GET="free+N:ID[,ID...]"` (Gegenstände geben, danach eine Zeile bei
 jeder Änderung des Szenario-Flag-Worts 1) und `RE4_TEST_AT_EXEC="free+N:NO[,…]"` (den Ablauf eines Auslösebereichs
 starten, wie `SceAtExecute`; der A-Knopf am Tresen griff nach dem Hinsetzen nicht).
@@ -1057,6 +1069,378 @@ Sprachpaket von rechts nach links, Regeln und Format in `sprachpakete.md` („Ar
   Kapitelende „حفظ؟ نعم / لا“; Bilder `builds/languages/arabic/` (außerhalb des Repos). Russisches Händlerbild
   pixelgleich wie vorher. Die Speicherkarten-Frage beim Start bleibt englisch (wie beim Russischen). Nicht
   geprüft: Gerät, Disc 2, Ada/Söldner-Texte, Android-Import der ZIP.
+
+## Erfolg „Limited Healing“ (ab 15.12.2026, Branch `achv-limited-healing` auf 1.3.5 = 0738f46c; in 1.3.5)
+
+Wunsch des Projektinhabers über den Koordinator (15.12.2026): „Steady Hands“ (13) raus, dafür „Limited Healing – Complete
+the game using no more than 2 healing items per chapter“. Unter-Sitzung „Update 1.3.x“ (Worktree `RE4-achvheal`, WSL
+`~/re4-achv`, Läufe in `~/heal`), nur lokal; geht in 1.3.5 (Projektinhaber 16.12.2026). OUYA: 1.3.5-OUYA.
+Kern-Build nötig (Patch 0282). Nächster freier Patch 0283.
+
+- **Patch 0282** (`src/game/item.cpp`, Port-Funktion, kein Fehler des Prototyps): `cItemMgr::use` meldet jeden
+  verbrauchten Gegenstand an `re4_achv_event(12, id)`, an der einen Stelle, die alle Wege nehmen (Koffer „Benutzen“,
+  „Benutzen“ beim Aufheben in `sce_at.cpp`, Ashley aus dem Koffer heilen in `ss_pzzl.cpp`). Eine Heilung bei voller
+  Lebensenergie, Granaten und nicht verbrauchte Gegenstände kommen dort nicht vorbei. Das Spiel selbst ändert sich nicht.
+- **Was zählt** (`re4achv::healingItem`): Erste-Hilfe-Spray 0x05, grünes Kraut 0x06, alle Mischungen mit Grün 0x12–0x16,
+  Eier 0x08/0x09/0x0A, Schwarzbarsch 0x95/0x97; für Leon oder Ashley. Nicht: Mischen, rotes/gelbes Kraut allein (nicht
+  benutzbar), ein fehlgeschlagener Versuch.
+- **Zähler im Spielstand**: das freie Byte GLOBAL_WK `pad_82ED[2]` (0x82EF, im Speicherblock, Einzelbyte in
+  `save_layout.inc`; [0]/[1] sind Markierung und Grund der Erfolge): Bits 0–1 die Zahl dieses Kapitels (bis 3), 0x20 ein
+  Kapitel mit sperrendem Cheat, 0x40 gezählt seit Kapitel 1-1, 0x80 ein Kapitel mit mehr als 2. Dadurch gehen Continue,
+  „Retry“ und Laden mit dem Koffer zurück. Neues Spiel (Kapitel 0) setzt 0x40; ein Spielstand einer älteren Version nach
+  1-1 hat 0x00 und kann den Erfolg nicht mehr holen. Kapitelende (Ereignis 1, vor dem Kapitel-Speichern): Zahl auf 0,
+  sperrender Cheat → 0x20. Story-Ende (Ereignis 2): frei, wenn sauber und Byte = nur 0x40 (+Zahl).
+- **Id 31** an der Stelle von 13 (Gruppe SKILL, roter Kelch, nicht geheim, kein Balken); 13 stillgelegt: nie mehr
+  freigeschaltet, beim Lesen von `achievements.json`, beim Import (.zip) und in der Warteliste verworfen, beim Schreiben
+  weggelassen; weiter 30 Erfolge (`kCount` 30, `kMaxId` 31; App `COUNT` 30, `MAX_ID` 31, `def()` sucht die Id).
+  Texte „ingame_achv_13*“ in allen 11 Sprachen entfernt, „ingame_achv_31*“ neu.
+- Testschalter `RE4_TEST_ITEM_USE` nimmt jetzt bis zu acht Einträge, „/A“ = für Ashley; das Log zeigt Lebensenergie.
+- Geprüft (16.12.2026): Host-Test `achievements_test` 75 Prüfungen ohne Fehler (13 stillgelegt, alte Datei mit 13,
+  Heilmittel-Liste, Byte durch Kapitel, Continue, Laden, Cheat, alte Spielstände). PC-Prüfung i686 mit Debug-Discs
+  (`~/heal`): Lauf A Debug-Start r106 (Kapitel 1-1, 0x40), grünes Kraut/Spray/Ei = 1/2/3, beim dritten 0xC3 „lost“;
+  „Retry“ (GameContinue(1)) bringt den Stand des Raumanfangs zurück, braunes Ei = 1 (0x41); rotes Kraut allein nicht
+  benutzbar, nicht gezählt; Speichern Datei 1. Lauf B: Datei 1 im Titel geladen = 0x41, goldenes Ei = 2, Bereich 2 von
+  r106 (`r106_Event`, `SceSetChapterEnd(0, 3)`) = Kapitelende „2 healing items“, danach 0x40, das Kapitel-Speichern
+  des Spiels läuft. App: 316 Unit-Tests ohne Fehler (16 übersprungen = Bildertests), Lint ohne Befund in den
+  geänderten Dateien, `check_translations.py` ok. **Nicht geprüft**: das Story-Ende (r333) mit Freischalten von 31
+  (nur im Host-Test), Ashley heilen (kein Raum mit ihr im Lauf), Aufheben mit „Benutzen“, ein ganzes Kapitel
+  gespielt, der Retroid/ein Gerät, die Verkaufs-Discs.
+- Bilder für den Projektinhaber: `builds\update-1.3.6\limited-healing\` (Liste gesperrt/freigeschaltet DE/EN, Pop-up;
+  ohne Spieldaten: der Kelch ist die eigene Zeichnung der App). OK des Projektinhabers 16.12.2026 („Pictures OK“):
+  App-Teil (Liste, Texte, Test) in d7185d44. Danach geprüft: Kern-Build wie beim Projektinhaber
+  (`whole_build_android.sh --abi all`, „Stand: d7185d44“, armeabi-v7a und arm64-v8a je 0 Fehler, 114 Module, 47 Stubs
+  wie erwartet), core/sideload/car mit diesem Kern gebaut, 316 Unit-Tests ohne Fehler, Lint ohne Befund in den
+  geänderten Dateien, `check_translations.py` ok. In 1.3.5 (versionCode 149 bleibt), Zeilen in `v1.3.5.md`.
+- OUYA: dieselbe Änderung als 1.3.5-OUYA (versionCode 14) auf `ouya-limited-healing` (29e09cb0 Kern, 0fd1bcc4 App,
+  b5b42965 Version; Abschnitt in `port/docs/ouya-machbarkeit.md` des OUYA-Zweigs), RE4-OUYA per Fast-Forward
+  durch den Koordinator, Kern dort mit `ouya-app.ps1 -PrepareOnly` vorbereitet („Stand: b5b42965“).
+
+## 1.3.5 (ab 15.12.2026, Branch `update-135` auf 1.3.4 = 2a7c187d)
+
+versionName 1.3.5, versionCode 149, Releasetext `port/android-decomp/docs/releases/v1.3.5.md`. Unter-Sitzung „Update
+1.3.4“ des Koordinators (Worktree RE4-wt116), nur lokal; RE4-Fixed übernimmt der Koordinator, Push und Tags nur auf
+Wort des Projektinhabers. Bis 0738f46c nur Java; mit „Limited Healing“ (Entscheidung des Projektinhabers 16.12.2026:
+„limited healing soll in 1.3.5“, Branch `achv-limited-healing`, eigener Abschnitt oben) **Kern-Build nötig** (Patch
+0282; nächster freier 0283). OUYA: 1.3.5-OUYA eigens (siehe dort), Windows unverändert. Drei Punkte des
+Projektinhabers zum Fotomodus und zum Menü (15.12.2026):
+
+- **Fotomodus: rechter Stick dreht wieder seitwärts** („Im Fotomodus geht das Drehen mit R3 links/rechts nicht
+  mehr“). Seit 1.2.2 (f28386c4, „Turn Leon with mouse / look area“ auch mit dem rechten Stick) nimmt `CoreInput.pad()`
+  bei eingeschaltetem „Turn Leon“ das Seitwärts des rechten Sticks für Leons Drehung und schickt der Kamera 0; der
+  Fotomodus liest `pad()` selbst, und `CoreActivity` dreht Leon im Fotomodus nicht, also ging das Seitwärts verloren
+  (Neigen blieb). Die Ausnahme „im Menü“ griff nicht, weil der Fotomodus das Menü-Bit des Kerns nicht setzt. Neu:
+  `CoreInput.setPhotoMode` (der Fotomodus setzt es beim Start, nimmt es beim Ende zurück): kein Drehen von Leon, kein
+  Zielen von „Move and aim“, „Controller aim with“ und der alternativen Steuerung, kein Einrasten von L, R und B
+  (eingerastete Tasten behalten ihren Stand für das Spiel danach; mit „Latch L and R“ tat bisher jeder zweite Druck
+  auf L/R im Fotomodus nichts). Touch, Tastatur und Maus gehen eigene Wege (`PhotoMode`) und bleiben gleich. Test
+  `PhotoSticksTest`.
+- **Menü: Zurück landet auf dem Knopf, von dem man kam** („beim Zurückgehen … nicht wieder oben anfangen“). `goBack`
+  setzte den Fokus schon auf den Seitenknopf und die Liste auf ihre alte Stelle (seit 326f716c), aber die Abfrage des
+  Instant-Spielstands, die beim Aufbau der Hauptseite läuft (`CoreMenu.instant`), merkte sich den Fokus, den Android
+  beim Abbau der Seite auf die Titelleiste gelegt hatte, und gab ihn nach ihrer Antwort dorthin zurück; der nächste
+  Druck aufs Steuerkreuz begann oben. Jetzt gibt sie den Fokus nur an „Save“ oder „Load“ zurück (die Knöpfe, die sie
+  sperrt). Gilt für alle Ebenen (Hauptseite ↔ Seiten, Controls ↔ Button Mapping), mit Controller und Touch; Test
+  `MenuBackTest` (jede Seite, Controller- und Touch-Modus: Fokus und Rollstelle; seit der Symbolwahl auch MANAGEMENT
+  mit dem Fokus auf einem Symbol der Zeile „App icon“: nach „Cancel“ der Rückfrage wieder auf dem Symbol, mit Zurück
+  auf „Management“ an derselben Rollstelle).
+- **Fotomodus: L1/R1 für die Tiefenschärfe** („die könnten die Effekte vor- und zurückschalten (Tiefenschärfe aus >
+  leicht > stark, in statisch)“). Bis 1.3.4 schalteten L/R des GameCube (am Retroid L2/R2) die Kameraeffekte, R1 war Z
+  (Gegner ein/aus), L1 ohne Funktion. Nach Bildern von drei Wegen (A–C, `builds\update-1.3.5\fotomodus-lr`) wählte
+  der Projektinhaber „A“: L1/R1 schalten die Tiefenschärfe zurück/vor, reihum Aus → Leicht → Stark, mit statischem
+  Fokus, ausgehend von der Stufe des Menüs; „Gegner ein/aus“ wandert von R1 auf R3 (rechten Stick drücken); L2/R2
+  bleiben die Kameraeffekte. `CoreActivity` gibt L1, R1 und R3 im Fotomodus an `PhotoMode.photoButton`, nie an die
+  Tasten des Spiels (gleich welche Belegung). Dazu ein Knopf „◐ Tiefenschärfe: Aus/Leicht/Stark“ in der Leiste oben
+  (antippen: nächste Stufe) und die Tasten 7/8 der Tastatur; passt die Leiste nicht neben den Schließen-Knopf (4:3,
+  lange Sprachen), rücken die letzten Knöpfe in eine zweite Zeile (16:9: alle 11 Sprachen einzeilig, Bilder
+  `alle-sprachen-16x9-leiste.png` und `alle-sprachen-4x3-leiste.png`). Die Stufe gilt nur im Fotomodus (`CoreBridge.setDof`,
+  `setDofStatic(true)`); an seinem Ende kommen Stufe und Fokus des Menüs zurück, und ändert man die Tiefenschärfe im
+  App-Menü über dem Fotomodus, gilt ab da die des Menüs (`PhotoMode.menuClosed`). Die Tiefenschärfe zeichnet der
+  Bildfilter des Spiels (Filter01 in `FilterTrans`, Teil von Trans, das im Fotomodus weiterläuft): nach dem Code auch im
+  Fotomodus sichtbar, auf dem Gerät nicht geprüft. Knopfhilfe (Controller, Tastatur, Touch) und Hilfetext des Menüs in
+  allen 11 Sprachen; Tests `PhotoDofTest` (Stufen, R3, Rückkehr zur Menü-Stufe, Hilfetexte aller Sprachen), Bilder
+  DE/EN `builds\update-1.3.5\fotomodus-lr\fertig`.
+- OUYA (`ouya-potatomode`, 1.3.4-OUYA = 5799817d), nur gelesen: kein Fotomodus (Punkte 1 und 2 entfallen). Im Menü
+  setzt `OuyaMenu.goBack` den Fokus schon auf den Seitenknopf; die Liste springt dabei nach oben und rollt nur so weit,
+  dass der Knopf sichtbar ist (nicht genau an die alte Stelle). Nicht geändert.
+- **App-Symbol wählen** (Wunsch des Projektinhabers 15.12.2026, Reihenfolge 1–4 von ihm, nach der Studie
+  `reports\app-icon-choice-2026-12.md`; Branch `app-icon-choice`, Worktree RE4-iconchoice, Commit 5dbd06c6 auf
+  2a7c187d, vom Koordinator in update-135 gemergt (6770addb); nur App, kein Kern-Build): Im App-Menü unter MANAGEMENT über „Source and updates“ der Abschnitt „App icon“
+  mit vier Feldern in einer Reihe (Vorschau mit Launcher-Ecken; das aktive leuchtet wie ein gewählter Knopf,
+  Controller-Fokus wie überall, ausgegraut, wenn kein Neustart möglich ist). Ein anderes Symbol fragt zuerst (Fokus auf
+  „Cancel“), „Restart“ startet das Spiel neu wie „Shader-Speicher leeren“: `LauncherRestartActivity` (eigener Prozess,
+  das Spiel ist beendet) schaltet den Launcher-Eingang um und öffnet das Spiel über den neuen Eingang. Das kleine Symbol
+  im Kopf der Hauptseite folgt der Wahl. Manifest: `MainActivity` ohne Launcher-Filter (der Name bleibt für Skripte und
+  Neustart), vier `activity-alias` `AppIcon1`–`AppIcon4` (MAIN/LAUNCHER/LEANBACK_LAUNCHER, gleiches Banner), genau
+  einer an (`AppIcon.java`; Android merkt sich die Wahl über Updates). **Die Namen AppIcon1–4 dürfen sich nie mehr
+  ändern**, sonst verschwindet bei Nutzern das Symbol. Stand 15.12. (erster Entwurf): Symbol 1 = das 1.3.4-Symbol,
+  2–4 = Bilder des Projektinhabers (Mann mit Pistole vor rotem Mond, blutige Kettensäge mit Windrad, Dornen-Zeichen auf
+  Pergament); seit 16.12. siehe unten „Endstand“. `docs/icon/make_choice_icons.py` macht je eine
+  WebP-Hintergrundebene 432 px (leere Vordergrundebene wie beim Würfel) und ein Quadrat 256 px (Android 7,
+  Menü-Vorschau) in `app/src/iconChoice/res`. Diesen Ordner bekommen nur die Flavors in `ICON_CHOICE_FLAVOURS` (`app/build.gradle`,
+  vorerst alle); ein Flavor ohne ihn behält die vier Eingänge, alle mit Symbol 1, und blendet die Zeile aus
+  (`app/src/main/res/values/app_icons.xml`). Auf Android TV ausgeblendet (Banner für alle gleich). Texte in 11
+  Sprachen (4 neue, 800 Texte). Die Entwürfe A/B/C der Studie sind nicht drin.
+  - Emulator (Android 16, Pixel-Launcher): Ausschalten des Eingangs, über den das Spiel lief, schließt es sofort (auch
+    mit DONT_KILL_APP), deshalb nur im Neustart-Helfer; das Symbol auf dem Startbildschirm behält seinen Platz und
+    zeigt nach etwa 1 s das neue Bild; ein Tipp startet über den neuen Eingang, ein zweiter holt dieselbe Aufgabe nach
+    vorn; das Update von einem Eingang auf vier behält das Symbol.
+  - Geprüft (Windows, Gradle mit dem JBR von Android Studio): `testCoreDebugUnitTest` 305 Tests, 0 Fehler,
+    15 übersprungen (neu `AppIconShotTest`: Zeile, Rückfrage, Umschalten, vier Eingänge im Manifest, Bilder des
+    Inhabers, Flavor-Schalter); `assembleCoreDebug`, `assembleSideloadDebug`, `assembleCarDebug` (je 12 Symbol-Dateien,
+    166 KB); `lintCoreDebug`/`lintSideloadDebug`/`lintCarDebug` 0 Fehler (187/186/188 Warnungen; in den geänderten
+    Stellen nur „seit dem“ in der deutschen Rückfrage, Fehlalarm); `check_translations.py` ok; x86_64-Emulator-Build installiert, alle vier
+    Symbole auf dem Startbildschirm. Bilder: `builds\update-1.3.5\app-icon-choice`. **Nicht geprüft:** echte Geräte,
+    andere Launcher, Android 7, Android TV, Auto; den Neustart-Knopf selbst nur im Bildtest (der Kern läuft im
+    Emulator nicht).
+  - Google Play: die Play-Variante ist `car` (`bundleCarRelease`). Die Symbole zeigen Motive, die an das
+    Originalspiel erinnern; nimmt man `car` aus `ICON_CHOICE_FLAVOURS`, zeigt sie wieder nur den Würfel ohne Auswahl.
+    Der Projektinhaber hat am 15.12. entschieden: Symbol 1 ist auch bei Play der Standard.
+  - **Endstand 16.12.2026** (Entscheidungen des Projektinhabers 15./16.12., Unter-Sitzung „Update 1.3.4“, nicht auf
+    Geräten geprüft):
+    - Vier neue Bilder des Projektinhabers (15.12.), Reihenfolge 1 dunkelrote Silhouette mit Pistole und roten Würfeln
+      (Standard), 2 Mann in Sepia vor dem Mond, 3 derselbe Mann vor rotem Mond, 4 Dornen-Zeichen um einen Würfel auf
+      Pergament. Die Kettensäge ist raus, der 1.3.4-Würfel ist nicht mehr in der Auswahl („C: Würfel fällt weg“).
+    - Die Reihenfolge steht in EINER Tabelle, `app/src/iconChoice/res/values/app_icons.xml` (Platz N = `AppIconN`,
+      je Platz Startsymbol und Vorschau); tauschen heißt ganze Plätze tauschen, die Namen `AppIcon1`–`4` bleiben.
+      Platz 1 ist in jeder Variante (auch `car`/Play) der Standard und auch das Symbol der App selbst
+      (`android:icon` der `application` = `@drawable/app_icon_1`: Einstellungen → Apps, App-Info).
+    - Jedes Symbol zeigt das ganze Bild, nur verkleinert (Wunsch des Projektinhabers 16.12.: „mehr Rand“):
+      Ebene = 1,5 × Bildseite um die Mitte, die sichtbaren 72 dp sind genau das Bild, die äußeren 18 dp der weich
+      fortgesetzte Rand; runde Launcher schneiden die Ecken ab. 8 WebP-Dateien, zusammen 137 KB.
+    - Menüfarben bleiben für alle Symbole die Sepia von 1.3.4 (Projektinhaber 16.12.: „belassen wir so wie sie jetzt
+      gerade sind“); ein Entwurf mit Farben je Symbol (`MenuTheme`) wurde verworfen und nicht committet.
+    - Der Würfel bleibt nur als Ersatz für eine Variante ohne Auswahl (`app/src/main/res/values/app_icons.xml`, heute
+      keine), als Vorlage des Texture-Packer-Symbols, im Android-TV-Banner und als OUYA-Kachel.
+    - Bilder: `builds\update-1.3.5\icons-final` (Masken DE/EN). Die Originalbilder bessert der Projektinhaber noch aus
+      (Übergänge); danach neu erzeugen mit `make_choice_icons.py`, eigener kleiner Commit.
+    - **Symbol 3 neu** (Projektinhaber 16.12.2026: „tausche das bild nr 3 gegen das anbei aus fürs icon“, Bilder
+      „Chainsaw OK“): ein neues Bild des Inhabers, ein blutiges Kettensägenblatt vor einer Windmühle, Gestalten im Nebel
+      (1254 px, sRGB, `builds\update-1.3.5\icons-final\owner-new`), statt des Manns vor rotem Mond. Genauso
+      behandelt wie die anderen (`make_choice_icons.py`, Name `chainsaw`, ganzes Bild, derselbe Rand). Reihenfolge jetzt
+      1 Silhouette (Standard), 2 Mann in Sepia, 3 Kettensäge, 4 Dornen-Zeichen. Der Platz heißt weiter `AppIcon3`: wer
+      Symbol 3 gewählt hatte, bekommt die Kettensäge. Bilder: `icons-final\icon3-kettensaege-menue-de.png` und
+      `icon3-kettensaege-masken-de.png`.
+  - **Neustart nach dem Wechsel** (Fehler auf dem Retroid des Projektinhabers 15.12.2026, Android 13: nach dem
+    Wechsel kurz der Shader-Lader, dann wieder der Android-Launcher; ein Tipp aufs Symbol startete das Spiel normal):
+    Ursache im Emulator bestätigt (Android 13 und 16, Start über das Symbol im Launcher wie beim Inhaber; Event-Log
+    `wm_finish_activity … disabled-package`). Der alte Task des Spiels bleibt nach dem Ende seines Prozesses stehen
+    (sein erstes Fenster, vom Launcher über den alten Eingang geöffnet, bleibt als Eintrag), und der Neustart über den
+    neuen Eingang (`FLAG_ACTIVITY_CLEAR_TASK`) übernahm genau diesen Task. Etwa 1 s nach dem Umschalten kommt Androids
+    „package changed“-Meldung; ihr Aufräumen schließt jeden Task des abgeschalteten Eingangs und damit das neu
+    gestartete Spiel. Behebung: `LauncherRestartActivity.removeOtherTasks` entfernt die alten Tasks der App
+    (`ActivityManager.getAppTasks`, `finishAndRemoveTask`), bevor sie umschaltet; das Spiel öffnet in einem eigenen
+    Task, den das Aufräumen nicht anfasst. Geprüft im Emulator (Android 13 `ce4_api33` und Android 16
+    `CubeEvil4_Phone36`, x86_64-Hülle, Platzhalter-Discs, ein Prüfhaken im Startbildschirm, der den Neustart wie das
+    Menü auslöst, nicht committet): je alle vier Symbole nacheinander und einmal das schon aktive, jedes Mal vom
+    Symbol im Launcher gestartet; das Spiel bleibt (nach 7 s noch vorn), kein `disabled-package` mehr, der richtige
+    Eingang ist an, der Launcher zeigt das neue Symbol; ein späterer Tipp aufs Symbol holt denselben Task zurück
+    (ein Task in den Letzten). Vorher auf beiden Versionen nachgestellt: zurück im Launcher nach ~1 s. **Nicht
+    geprüft:** das Symbol in der Kopfzeile des Menüs im Emulator (kein Spielkern, das Menü öffnet dort nicht; es liest
+    denselben Eingang), echte Geräte, Android 7–12.
+- **Menüfarben wieder wie 1.3.3** (Wunsch des Projektinhabers 15.12.2026: „die highlightfarben des ingame menus wieder
+  … auf jene, die vor der gestrigen icon-tausch orgie genutzt waren“): die Werte von 1a31dee6 zurück, `CoreMenu.GOLD`
+  0xffd7bc7d (statt 0xffe4b882), `CoreMenu.ACTIVE` 0xff45432e, das Oliv (statt 0xff583c28), `FocusLook.FILL`
+  0xff7d661c (statt 0xff89602f), `FocusLook.EDGE` bleibt = `CoreMenu.GOLD`, `BenchmarkFlow` nimmt weiter
+  `CoreMenu.GOLD` (derselbe Wert wie seine alte Kopie). Die Sepia gab es also nur in 1.3.4. Unverändert: die
+  ausgegrauten Knöpfe (e829789e), die Symbolzeile, das Symbol in der Kopfzeile. `FocusLookTest` (gegen
+  `CoreMenu.ACTIVE`) unverändert grün, 8/8. Bild vorher/nachher: `builds\update-1.3.5\menuefarben\vorher-nachher-de.png`.
+  OUYA: eigener Commit auf `ouya-potatomode` (die Werte von 441a16bf zurück).
+- **Controller-Fokus helleres Oliv statt Gelb** (Wunsch des Projektinhabers 16.12.2026: „das gelb passt nicht zum sepia
+  von markierten buttons“; ein Grau wurde gezeigt und verworfen; erst O3 0xff77664b gewählt und committet (e3285f41),
+  am selben Tag dann „Nimm doch O1“): `FocusLook.FILL` 0xff65634c (statt Gelb 0xff7d661c), das Oliv der gewählten
+  Knöpfe (`CoreMenu.ACTIVE` 0xff45432e), nur heller, gleicher Farbton; `FocusLook.EDGE` bleibt `CoreMenu.GOLD` (der
+  Rand der gewählten Knöpfe, beim Fokus 2 dp statt 1 dp). Werte: Füllung L 41,6 (gewählter Knopf L 28,1, also +13,5;
+  normaler Knopf L 16), Weiß auf der Füllung 5,25 : 1, Goldschrift (gewählt und im Fokus) 3,31 : 1; Force-Dark lässt
+  die Füllung stehen. O1 liegt nah an den Grenzen von `FocusLookTest`: +13,5 über dem gewählten Knopf (verlangt 12)
+  und 8,85 über dem Goldrand nach Force-Dark (L 32,7, verlangt 8); eine dunklere Füllung fiele durch. Unverändert:
+  gewählte Knöpfe, Gold, ausgegraute Knöpfe, der gedrückte Zustand (Oliv mit Goldrand, nicht der Fokus-Look). OUYA:
+  Fokus ist dort ein weißer Rahmen, nichts geändert. Bilder: `builds\update-1.3.5\fokus-oliv\oliv-varianten-de.png`
+  und `oliv-ausgegraut-de.png` (O1 #65634c, O2 #6e6b51, O3 #77664b); verworfenes Grau in `fokus-grau\`.
+- **Erfolg „Limited Healing“ statt „Steady Hands“** (Entscheidung des Projektinhabers 16.12.2026, in 1.3.5): Id 31 an
+  der Stelle von 13, 13 stillgelegt, weiter 30; Patch 0282 (Kern-Build). Commits 0ff3c18b (Kern), d7185d44 (App),
+  Einzelheiten und Prüfungen im Abschnitt „Erfolg „Limited Healing““. Releasetext: New und Changed je eine Zeile.
+
+## 1.3.4 (ab 14.12.2026, Branch `update-134` auf 1.3.3 = 6d8a183b)
+
+versionName 1.3.4, versionCode 148, Releasetext `port/android-decomp/docs/releases/v1.3.4.md`. Unter-Sitzung „Update
+1.3.4“ des Koordinators (Worktree RE4-wt116, WSL `~/re4-wt116`, Läufe in `~/p134`), nur lokal; RE4-Fixed master per
+Fast-Forward, Push und Tags nur auf Wort des Projektinhabers über den Koordinator. Patch 0281 (nächster freier 0282;
+die geparkte Kamera-Studie auf ihrem eigenen Zweig `fixed-camera-study` benutzt 0281 auch und wird später
+umnummeriert). OUYA und Windows unverändert. Kern-Build nötig (Patch 0281).
+
+Zwei Nutzerberichte (1.3.3): (1) die hohlen Ringe der versteckten Gegenstände auf der Minikarte sind schlecht zu
+sehen; (2) Schießstand: nur eine Kappe pro Runde, die Kappenzahl steigt nicht, die Runde hört beim Hinausgehen durch
+die Tür nicht auf. Nach Bildern von vier Zeichen (A–D, `builds\update-1.3.4\minimap`) und dem Vergleich mit der
+Verkaufsversion die Wahl des Projektinhabers: „Bitte Version D bei der Minimap. Tür Lösung wie von dir vorgeschlagen.“
+
+- **Minikarte, Version D** (`minimap_view.h` `PickupDots`, nur App): ein versteckter Gegenstand oder Schatz (Kiste,
+  Fass, geschlossene Truhe, bei einem Gegner; `kind | 8`) ist eine kleine Holzkiste: ein holzfarbenes Quadrat
+  (0,80/0,52/0,26) auf einem weichen dunklen Rand, mit dunkler Kante und einem Punkt in der Farbe des Inhalts (Gold für
+  Schätze, Blau für Gegenstände). Nur Dreiecke, daher auf jedem Grafikchip gleich, auch ohne breite Linien. Kein
+  Schalter; die Entwürfe A–C sind entfernt. Offene Schätze und Gegenstände und das Medaillon (Ring um einen weißen
+  Punkt) wie bisher. Hilfetext „Treasures and items“ in 11 Sprachen angepasst (`check_translations.py`: 796 Texte, ok).
+  - PC: `minimap_check` und `minimap_place_check` mit dem neuen Kopf gebaut, „--photo“ alle ok, 0 Probleme. Echtes
+    Zeichnen über eine Kopie von `gx_chunk_render` (nur Prüfung, nicht im Repo), die die Minikarte wie
+    `minimapDraw` (GLES) bzw. `SetOverlay` (Vulkan, lavapipe) über das Spielbild legt: r108 (hell) und r209 (dunkel),
+    1920×1080 und 1280×720, Linien `size/160` und 1 Pixel. Die Kisten sind in GLES und Vulkan gleich; Unterschiede
+    (0,1–1,3 % der Kartenpixel) nur auf Linien (Raumumriss, Ring), wie vorher. Bilder (nur lokal, enthalten
+    Spielgrafik): `builds\update-1.3.4\minimap\fertig`.
+- **Patch 0281** (`src/st2/r22c.cpp`, „a bug of the prototype“; Verkaufsversion US `st2_4.rel` Befehl für Befehl,
+  EU und JP mit denselben Aufrufen):
+  - Kappen: Ein Besuch leert den Koffer (`ItemMgr.clear` + `set_range`); der Prototyp vergaß dabei die schon
+    vorhandenen Kappen: dieselbe Kappe kam mehrmals, vorhandene noch einmal, Spiel B und die Sonderkappe sahen sie nicht.
+    Das fertige Spiel merkt sich die vorhandenen Kappen 0xDC–0xF3 (mit dem Halter 0xA2) und Gegenstand 0x49 als Maske
+    (US 0x4108/0x41d8, EU/JP 0x3aec/0x3bbc) und legt sie in den Koffer des Schießstands zurück, beim Waffenwechsel und
+    am Ende des Besuchs (dort nach dem Laden des gesicherten Koffers nur, was fehlt: `ItemMgr.get` würde stapelbare
+    Kappen sonst doppelt zählen). `getCap` überspringt auch die in diesem Besuch schon gewonnenen Kappen.
+  - Tür: Während einer Runde stand die Doppeltür offen (die Türen des Besuchs sind normal); man konnte hinaus und den
+    Besuch an der Ausgangstür beenden, während die Runde weiterlief. Wie im fertigen Spiel: `shootInit` schaltet
+    Bereich 9 aus, schließt beide Türen ab (`setCloseLock`) und Bereich 10 ein; `shootResult` schaltet Bereich 10 beim
+    Ergebnis aus (vor Schritt 4 wieder ein), `shootEnd` macht die Türen wieder normal und Bereich 10 aus. Bereich 10
+    (gleiche Fläche wie Bereich 9, A-Knopf „OPEN“) fragt Meldung 18 „Quit target practice?“; Ja beendet die Runde
+    sofort (Schritt 4, keine Wertung, keine Kappe). Die Verkaufs-Discs (EU, US, JP) haben Bereich 10 und Meldung 18,
+    die Debug-Disc beides nicht: dort entsteht der Bereich zur Laufzeit aus Bereich 9 (`SceAtCreateExecAt`, danach
+    ohne Elternmodell), A an der Tür beendet die Runde ohne Frage (Weg des Projektinhabers, 14.12.2026).
+  - `R22cWork` hat drei Felder mehr (Maske, Bereich, Frage); die Arbeitsdaten werden je Raum angelegt und nie
+    gespeichert: alte Spielstände unverändert.
+- **Geprüft am PC** (i686, Kern mit Prüfprotokoll-Patch, nur in den Läufen; Punkte auf mindestens 3500 gesetzt, damit
+  jede Runde eine Kappe gibt; Debug-, EU-, US- und JP-Disc): 0 Baufehler, Laufzeit- und Kerntests bestanden.
+  - Viele Runden in einem Besuch (40000 Bilder): Kappen 1, 5, 2, 3, 4, danach keine mehr, keine doppelt (1.3.3: 1, 5, 1,
+    2, 3, 3, 5, 5 …), auf allen vier Discs gleich.
+  - Mit Halter, Kappe 1 und 2 und Gegenstand 0x49 vor dem Besuch (ein älterer Spielstand; Debug und US): im Besuch
+    bleiben 1 und 2 im Koffer, die Runden geben 3, 4, 5, beim Hinausgehen liegen 1–5 je einmal im Koffer, Halter 1, 0x49
+    1.
+  - Ergebnistafel (US): „No. of Prizes“ 01, 02, 03 nach den Runden 1–3.
+  - Während einer Runde Türen abgeschlossen, Bereich 9 aus, Bereich 10 an; danach wieder normal. A an der Doppeltür in
+    Runde 2: Debug-Disc beendet sofort; EU, US und JP zeigen „Quit target practice? Yes / No“ (Bild US und EU), Ja
+    beendet die Runde ohne Kappe; danach Hinausgehen gibt nur die Kappe aus Runde 1.
+  - Hinausgehen nach einer Runde wie bisher (alle vier Discs): Kappe 1 in den Koffer, Halter 1, weiter nach r204.
+  - „No“ auf die Frage (US und EU, Bild mit dem Zeiger auf „No“): die Runde läuft weiter bis zu ihrem normalen Ende und
+    gibt dann eine neue Kappe (5).
+  - Nicht geprüft: die Kronkorken-Vitrine selbst (sie liest den Koffer; per Skript-Tasten am PC nicht erreicht), Gerät.
+- Gradle `testCoreDebugUnitTest` 297 Tests, 0 Fehler (15 übersprungen wie bisher), `lintCoreDebug` 0 Fehler, 186
+  Warnungen wie bei 1.3.3 (keine in den geänderten Zeilen). Bilder Schießstand (nur lokal):
+  `builds\update-1.3.4\schiessbude`.
+- **Neues App-Symbol und TV-Banner** (Nachtrag 14.12.2026, Version bleibt 1.3.4 / 148). Google Play warnte am 14.12.
+  vor Identitätsdiebstahl („Impersonation“): das rote Symbol mit dem schwarzen Dornen-Wappen erinnert an Resident
+  Evil. Wahl des Projektinhabers: „bitte den der anderen KI, der gefällt mir wesentlich besser. bitte baue das icon und
+  den banner anbei in version 1.3.4 ein.“ Seine zwei Bilder (dunkelbrauner Würfel auf Pergament mit Blutlache, randlos,
+  1254×1254; Banner 1672×941 mit Pergament-Kachel, Umriss-Würfel, „CubeEvil4“ mit roter „4“ und „native port“) liegen
+  außerhalb des Repos in `builds\play-icon-drafts`; `port/android-decomp/docs/icon/make_launcher_files.py` macht daraus
+  (Lanczos in linearem Licht, README daneben):
+  - `drawable-nodpi/icon_cubeevil4.png` 512×512, das Bild wie es ist: Titel der Hauptseite im Menü (30 dp) und Symbol
+    unter Android 7 (`drawable/ic_launcher.xml`, quadratisch).
+  - `drawable-nodpi/icon_cubeevil4_layer.png` 512×512, die 108-dp-Ebene des adaptiven Symbols
+    (`drawable-v26/ic_launcher.xml`: Hintergrund = Bild, Vordergrund leer): das Bild auf 84 %, Würfel und Lache mittig
+    (31 von 1254 Pixeln nach oben), ihr fernster Punkt im 66-dp-Sicherheitskreis, so bleiben sie in runden, Squircle-,
+    abgerundet-quadratischen und Tropfen-Masken ganz; außen setzt sich der dunkle Bildrand geglättet fort (nur zu sehen,
+    wenn ein Launcher die ganzen 108 dp zeigt). Das Rot (`values/launcher_colors.xml`, #9A1B1C) ist entfernt. Alle
+    Varianten (core, sideload, car, classic) nehmen diese Hauptressourcen.
+  - `drawable-nodpi/tv_banner.png` 640×360 (vorher 320×180): Android TV zeigt Banner mit 160×90 dp, also 320×180 Pixel
+    auf einem 1080p-Fernseher (Dichte 2) und bis 640×360 bei Dichte 4; eine Datei in nodpi, scharf bis 4K-Oberflächen.
+    Inhalt wie vom Projektinhaber gemacht (rote „4“ bleibt); „native port“ ist bei 320×180 so gut lesbar wie im alten
+    Banner.
+  - Für Google Play (von Hand hochzuladen, nicht im Repo, in `builds\play-icon-drafts`): `play-hi-res-icon-512.png`
+    (32 bit, deckend, ohne eigene Rundung) und `play-tv-banner-1280x720.png` (24 bit wie Play es für TV-Banner verlangt;
+    Werte in 4er-Stufen, höchstens 2 von 255 daneben, unter der Körnung des Bildes: 0,94 statt 1,26 MB).
+  - Geprüft: Masken rund, Squircle, abgerundetes Quadrat, Tropfen und Android 7 bei 48 und 96 px auf hell und dunkel,
+    alt und neu, TV-Banner in echter Größe (720p, 1080p, fokussiert, 4K), Menütitel en/de/ar bei 1080p und das adaptive
+    Symbol aus den echten Ressourcen (Robolectric, Prüftest nicht im Repo; unter Android 7 ein BitmapDrawable):
+    `builds\update-1.3.4\icon`. Gradle: `assembleCoreDebug`, `assembleSideloadDebug`, `assembleCarDebug` gebaut (in
+    allen drei APKs dieselben drei Bilder, byte-gleich, Symbol `drawable-v26/ic_launcher.xml`, Banner
+    `tv_banner.png`, keine Farbe `launcher_background` mehr), `testCoreDebugUnitTest` 297 Tests, 0 Fehler (15
+    übersprungen), `lintCoreDebug` 0 Fehler, 186 Warnungen wie vorher (`MonochromeLauncherIcon` war schon da),
+    `check_translations.py` 796 Texte ok.
+    Nicht angefasst: OUYA (eigenes Symbol, nicht auf Play), der Texture Packer (`packer/`, eigene App, zeigt noch das
+    Wappen, rot auf dunkel). Kein Kern-Build für diesen Teil (1.3.4 als Ganzes braucht ihn wegen Patch 0281).
+- **Menü in Sepia** (Nachtrag 14.12.2026): „kannst du die sepia/gelbtöne der buttons im ingame menu in der android und
+  OUYA version auch an den sepiaton des icons anpassen?“ Nach Bildern von zwei Varianten (`builds\update-1.3.4\menu-sepia`)
+  die Wahl des Projektinhabers: Variante 2. `CoreMenu.GOLD` #d7bc7d → #e4b882 (Farbton der hellen Würfelkanten, so hell
+  wie vorher), `CoreMenu.ACTIVE` (gewählter oder gedrückter Knopf) #45432e → #583c28 (Braun des dunklen Bildrands; das
+  Würfelbraun #5a3a2e wirkte rostrot, zu nah an den roten Knöpfen), Fokus `FocusLook.FILL` #7d661c → #89602f und
+  `FocusLook.EDGE` = `CoreMenu.GOLD`; die eigene Kopie in `BenchmarkFlow` nimmt jetzt `CoreMenu.GOLD`. Mit GOLD gehen
+  Regler (`SliderCell`), Pfeilauswahl (`ArrowSelector`) und Erfolgsbalken (`AchievementViews.FILL`). Kontraste (WCAG)
+  gleich oder besser: Gold auf dem Menügrund 9,07 → 9,15, Goldschrift auf gewähltem Knopf 5,43 → 5,49, Schrift auf
+  gewähltem Knopf 8,62 → 8,64, Schrift auf dem Fokus 4,77 → 4,78; die Regeln von `FocusLookTest` (nimmt jetzt
+  `CoreMenu.ACTIVE`) gelten weiter. Unverändert: grüne und rote Knöpfe, Erfolgsfarben (`FILL_DONE` #c9a85e, Meldung im
+  Spiel, Pokal, Rand offener Karten #5a5640), Minikarte, Touch-Rahmen und -Stile, die grüngrauen Grundfarben.
+  Gradle core/sideload/car gebaut, `testCoreDebugUnitTest` 297 Tests, 0 Fehler (15 übersprungen; `FocusLookTest` 5/0),
+  `lintCoreDebug` 0 Fehler, 186 Warnungen, `check_translations.py` ok; Nachher-Bilder (Robolectric, echte App)
+  gleich den Bildern der Variante 2. OUYA: dieselben Werte über den OUYA-Chat.
+- **Gesperrte Knöpfe grau** (Nachtrag 14.12.2026, Test des Projektinhabers): „Der 'Speichern' Button bei
+  INSTANT-SPIELSTAND sollte aber disabled sein, also abgedunkelt oder ausgegraut und nicht in der Sepiafarbe.“ Ursache:
+  „Save“ ist absichtlich ausgewählt (die erste Handlung des Spielstands, seit 326f716c), und die Zustandsliste der Knöpfe
+  (`CoreMenu.style`) prüfte „ausgewählt“ vor „gesperrt“; gesperrt war er richtig (der Kern meldet `canSave` = 0 im
+  Titel, in Ereignissen, an unsicheren Orten). Neu: In `style`, `cellLook`, `quietRed`, `benchButton` und den
+  HUD-Kästchen kommt „gesperrt“ zuerst und zeigt einen schlichten Knopf (`SURFACE` #222a25, Rand `BORDER` #414b41,
+  Schrift `CoreMenu.GREYED` #70796f), nie die Sepia von „ausgewählt“ oder den Fokus; „Up to date“ bleibt grün, nur ohne
+  Fokus. Der Controller-Fokus überspringt Gesperrtes: `CoreMenu.MenuRoot` nimmt es aus der Fokussuche (Android 8+ tut
+  das selbst, Android 7 nicht; `FocusLookTest` prüft sdk 24 und 33). `SliderCell.setEnabled` sperrt Zelle, Balken und
+  Wert zusammen (Balken dann grau); der Gyro-Regler sperrt so die ganze Zelle. Betroffen waren: Save im Titel und in
+  Zwischensequenzen, die Minikarten-Auswahlen bei Minikarte aus, „Gyro from“, „Invert vertical“ und der
+  Empfindlichkeitsregler bei Gyro aus, die beiden „Zielen mit“ bei „Move and aim“, Schärfe/Kostüme/Waffen und das rote
+  „Löschen“ ohne Texturpaket. Bilder vorher/nachher: `builds\update-1.3.4\disabled-buttons`.
+- OUYA (`ouya-potatomode`, 1.3.2-OUYA): hat dieselbe Minikarte (`minimap_view.h`) und denselben Schießstand-Code;
+  beides ließe sich übernehmen (Kopf + Hilfetexte, Patch 0281 + Kern vorbereiten). Nicht angefasst, Entscheidung des
+  Projektinhabers.
+
+## 1.3.3 (ab 13.12.2026, Branch `update-133` auf 1.3.2 = 9e8f8ae0)
+
+versionName 1.3.3, versionCode 147, Releasetext `port/android-decomp/docs/releases/v1.3.3.md`. Unter-Sitzung „Update
+1.3.3“ des Koordinators (Worktree RE4-wt116, WSL `~/re4-wt116`, Läufe in `~/p133`), nur lokal; RE4-Fixed master per
+Fast-Forward, Push und Tags nur auf Wort des Projektinhabers über den Koordinator. OUYA und Windows unverändert, kein
+Patch (nächster freier bleibt 0281).
+
+Wunsch des Projektinhabers (13.12.2026): bei „Native“ auf Bildschirmen breiter als 16:9 Seitenbalken bei
+Raumwechseln, Zwischensequenzen und Bildschirmen wie der Schreibmaschine. Nach Bildern von fünf Wegen (A–E,
+`builds\update-1.3.3\raw`) seine Wahl: „Bitte "Tür-Bild breit" und Lösung D bei den Bildern (Rand gespiegelt,
+weich, dunkler)“.
+
+- **A, Tür-Bild breit** (`runtime/picture.cpp`, `stillHook`): bisher zeichnete nur das freie Spiel (Rno0 3) breit;
+  Rno0 4 (Türdemo, auch Weiterspielen nach dem Tod und der Raumsprung des Werkzeugmenüs), 1 (Raum laden) und 2
+  (Aufbau und Einblenden) fielen in den 16:9-Kasten. Jetzt behält der Raumwechsel das Format des Bildes davor
+  (`beforeWide`): aus dem freien Spiel breit (das Stehbild des Stopp-Filters Filter09, die Blenden und die ersten
+  Bilder des neuen Raums ohne Kasten; der Bildabschnitt wird mit `re4_gx_wide(1)` markiert, weil die Kopie des
+  Stopp-Filters und die Blenden ohne Kamera-Projektion zeichnen), aus einem Menübild (Laden an der Schreibmaschine,
+  „Retry“ im Optionsbild) weiter im Kasten wie bisher. Zielfernrohr, Fernglas, Filme und Stehbilder unverändert.
+  Logzeile „picture: Native wide (…, room change)“. `state_trace.cpp`: die Türzeile von `RE4_TRACE_AT` nennt die
+  Blende (`m_door_fade_eff`: 0 Stopp-Filter, 1 schnell, 2 keine); alle Türen von r100–r103 haben 0.
+  - PC (i686, EU-Disc, 20:9, `RE4_VIEW_ASPECT=1.6667`, Tür r100→r101 gegen 1.3.2 mit denselben Tasten): 85 Bilder
+    pixelgleich, alle vor der Tür; die Türbilder 2986–3011 breit (das weiße Einblenden des Stopp-Filters deckt den
+    ganzen Bildschirm). In r101 weichen einzelne Bilder um 0–57 Pixel ab (eine dünne Kante, Helligkeit im Mittel
+    0,1/255): Ursache sind die breit aufgebauten Bilder von Rno0 1/2 (ein Versuch nur mit Rno0 4 breit ergab
+    pixelgleiche r101-Bilder); behalten, damit Laden und Einblenden nicht kurz in den Kasten springen. Bilder einzeln
+    gerendert (je eigener Prozess) gleich; Unterschiede beim Rendern in Folge kamen vom Renderer-Zustand.
+  - Tod und Weiterspielen (`RE4_TEST_LIFE`, A gedrückt): Todesdemo, CONTINUE, Türdemo und Einblenden durchgehend
+    breit, ohne Kasten. „Retry“ im START-Menü: Menübild und Türdemo im Kasten, danach breit.
+  - 19,5:9 und 21:9: dieselbe Tür bei 19,5:9 (1950×900, `RE4_VIEW_ASPECT=1.625`) und 21:9 (2100×900, 1.75) mit
+    neuem Kern und mit 1.3.2: je 14 Bilder, alle außer den Türbildern pixelgleich, die Türbilder breit, der Anfang
+    von r101 35 bzw. 84 Pixel (dieselbe dünne Kante).
+- **D, gespiegelte Seitenränder** (`gx_fixed_shaders.h` `kEdgeSmallFs`/`kEdgeFs`/`RE4GX_EDGE_COLOUR`, `gx_gl.cpp`
+  `DrawEdges`, `gx_vk.cpp` `EdgeSmall`/`EdgeStripFx` + `kEdgeSwapVs/Fs`, `GxRenderer::SetSideEdges`): bei „Native“
+  zeichnet jedes Bild im 16:9-Kasten (Schreibmaschine, Funk, Menübilder, Filme, Zielfernrohr, Fernglas) die Streifen
+  daneben aus dem eigenen Rand: erst die gezeigten Zeilen in ein 160×90-Bild (5×5 Proben je Punkt), dann je Seite
+  gespiegelt an der Kastenkante (bei sehr breiten Bildschirmen wiederholt gespiegelt), 3×3 weichgezeichnet, am Kasten
+  0,55 hell, zum Bildschirmrand auf 0,23 (Entwurf 0,6/0,27: etwas weicher und dunkler, wie gewünscht; gespiegelte
+  Schrift der Schreibmaschine nicht lesbar). Breite Bilder (freies Spiel) zeichnen nichts davon. GLES: zwei Durchgänge
+  im Present nach dem Hauptbild; Vulkan: das kleine Bild als Filterdurchgang, die Streifen in derselben Render-Pass
+  wie das Hauptbild (Swapchain mit Drehung, auch im Bildschirmfoto-Weg `DrawPresent`). `GxStats::edgePasses`.
+  - Zielfernrohr (Gewehr in r100, `RE4_TEST_WEAPON=free+20:9`, R gehalten): die Maske ist schwarz, nur die Bildmitte
+    hell; am Rand spiegelt sich die dunkle Umgebung (Streifen im Mittel 8,7/255, an der Kastenkante etwa 23/255): fast
+    schwarz, daher keine Ausnahme. Das Fernglas hat dieselbe Maske (Filter0a), nicht eigens gerendert.
+- **Menü** (ANZEIGE, neben dem Bildformat): „Seitenränder: Gespiegelt / Schwarz“ (`CoreMenu.SIDE_EDGES`
+  „sideEdges“, Standard an), leuchtet nur bei „Native“, wirkt nur dort (`core_mode.cpp`: `format == 5 &&
+  optSideEdges`), Hilfetext darunter; `CoreBridge.setSideEdges`, gesetzt mit den anderen Bildwerten beim Start und nach
+  dem Menü. 4 Texte in 11 Sprachen (`check_translations.py`: 796 Texte, alle ok).
+- **Prüfungen:** freies Spiel mit „Gespiegelt“ pixelgleich wie 1.3.2 (5 Bilder vor der Tür, GLES und
+  Vulkan); Schreibmaschine und Funk bei 16:9, 4:3, 4:3 (GC) und Gestreckt mit und ohne `RE4_GX_EDGES` pixelgleich
+  (GLES und Vulkan); „Schwarz“ bei Native pixelgleich wie das Bild von 1.3.2 aus Teil 1; GLES gegen Vulkan bei 20:9,
+  19,5:9, 21:9 und 24:9: Schreibmaschine 0 Pixel über 2 %, Funk 19 (das rauschende Bild im Funkgerät). Gradle
+  `testCoreDebugUnitTest` 297 Tests, 0 Fehler (15 übersprungen: Bildtests ohne Umgebungsvariable), `lintCoreDebug`
+  0 Fehler, 186 Warnungen (keine im neuen Code); `CoreMenuShotTest` mit `RE4_MENU_SHOTS_NATIVE=1` (Bildformat
+  Native, damit „Seitenränder“ leuchtet).
+- Werkzeug: `gx_chunk_render` `RE4_GX_EDGES=1` (Gespiegelt bei Format 5). Bilder (nur lokal, enthalten Spielgrafik):
+  `builds\update-1.3.3\fertig`. Gerät ungeprüft. Kern-Build nötig (`picture.cpp`).
 
 ## 1.3.2 (ab 12.12.2026, Branch `update-13x` auf 1.3.1 = 7d56ea76)
 
@@ -21734,7 +22118,7 @@ die GameCube ließ sie überlaufen (schon vorher so, selten).
 | 0018 `motion.cpp`, `r117.cpp` | Lokale Unions: `FccF32`/`FccS16` setzen Floats aus big-endian Byteströmen zusammen (Bytereihenfolge für little-endian umgedreht), `R117Work::stepMode` |
 | 0019 `dvd.cpp` | `cDvd::Init` kopiert alle `FileTbl`-Namen in beschreibbaren Speicher (`strdup`): `read.cpp` benennt Einträge an Ort und Stelle um (`SET_DRS_NAME`: `.das` → `.drs`), auf der GameCube lagen Stringliterale in beschreibbarem RAM |
 | 0020 `math_sub.h`, `math_sub.cpp` | C-Fassungen von `fabsf`, `SQRTF`, `SINF`, `COSF`, `LIMIT_ANGLE` (siehe M4.5) |
-| 0021 `trans.cpp`, `shape.cpp`, `dbmodule.cpp`, `Espgen42.cpp`, `espgen45.cpp`, `pendulum.cpp` | Paired-Single-Laden/Speichern mit GQR-Quantisierung und Skinning `CalcSk1_x/x2` in C, Locked Cache als Host-Puffer |
+| 0021 `trans.cpp`, `shape.cpp`, `dbmodule.cpp`, `Espgen42.cpp`, `espgen45.cpp`, `pendulum.cpp` | Paired-Single-Laden/Speichern mit GQR-Quantisierung und Skinning `CalcSk1_x/x2` in C (ein Vertex in `include/skin_loop.h`, auf ARM mit NEON; gleiche Ergebnisse, in CI geprüft), Locked Cache als Host-Puffer |
 | 0022 `dbg_tool.h` | `asm("li %0,0")` → `z = 0` |
 | 0023 `em.h` | `EmRoutineSetW` setzt die vier Zustandsbytes einzeln statt über ein u32 |
 | 0024 `pl_sub.cpp` | Bit 0x40 im ersten Byte von `cMotBase::pMod` (ungecachter Spiegel der GameCube) entfällt; auf little-endian träfe es ein anderes Objekt |

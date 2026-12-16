@@ -39,6 +39,7 @@
 // 20.10.2026), and the four channels of each block stay apart for the app
 // (re4_dsp_surround: Android's spatializer can render them for headphones;
 // decision of the project owner, 20.10.2026).
+#include "dsp_mix.h"
 #include "dolphin/ax.h"
 #include "dolphin/dsp.h"
 
@@ -325,15 +326,7 @@ void source(AXPB& pb, Reader& in, s16* out)
 // the voice's depop value for that bus (AXSPB.c __AXDepopVoice).
 void mixInto(s32* bus, const s16* in, u16& volume, u16 delta, bool ramp, s16& dpop)
 {
-    s32 v = 0;
-    for (int i = 0; i < kMs; i++) {
-        v = clamp16((s32) in[i] * (s32) volume >> 15);
-        bus[i] += v;
-        if (ramp) {
-            volume = (u16) (volume + delta);
-        }
-    }
-    dpop = (s16) v;
+    dpop = dspmix::mix(reinterpret_cast<int32_t*>(bus), in, kMs, volume, ramp ? delta : 0);
 }
 
 // The PB updates of millisecond `ms` (AXSetVoiceUpdateWrite: word offset into
@@ -399,12 +392,7 @@ void voice(AXPB& pb)
             tv->cur = in.cur;
         }
         // the volume envelope
-        u16 ve = pb.ve.currentVolume;
-        for (int i = 0; i < kMs; i++) {
-            s[i] = clamp16((s32) s[i] * (s32) ve >> 15);
-            ve = (u16) (ve + pb.ve.currentDelta);
-        }
-        pb.ve.currentVolume = ve;
+        pb.ve.currentVolume = dspmix::envelope(s, kMs, pb.ve.currentVolume, pb.ve.currentDelta);
         if (pb.lpf.on) {
             s32 y = (s16) pb.lpf.yn1;
             for (int i = 0; i < kMs; i++) {

@@ -732,6 +732,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       CoreBridge.setHoldClocks(CoreMenu.holdClocks(g));  // (1.2.4, issue 419)
       CoreBridge.setVkBandwidth(g.getBoolean("vkBandwidth", false));
       CoreBridge.setFxaa(g.getBoolean("fxaa", false));
+      CoreBridge.setSideEdges(CoreMenu.sideEdges(g));  // (1.3.3)
       CoreBridge.setSharpen(CoreMenu.sharpenLevel(g));
       CoreBridge.setSharperText(CoreMenu.sharperText(g));
       CoreBridge.setCrt(CoreMenu.crtLevel(g));
@@ -739,6 +740,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       CoreBridge.setColour(CoreMenu.colourMode(g), CoreMenu.colourLevel(g));
       CoreBridge.setBloodMist(CoreMenu.bloodMist(g));
       CoreBridge.setTvFilter(g.getBoolean("tvFilter", false));
+      CoreBridge.setSoftAlpha(g.getBoolean("softAlpha", false));
       CoreBridge.setPsx(g.getBoolean("psx", false));
       TexturePacks.apply(this, g);
       CoreBridge.setFlares(CoreBridge.flareMode(g));
@@ -952,7 +954,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     applyOutputSize();
     SharedPreferences g = getSharedPreferences(GRAPHICS_PREFS, MODE_PRIVATE);
     CoreBridge.setGraphics(CoreMenu.scaleHalves(g), g.getInt("samples", 1), g.getInt("anisotropy", 1),
-        g.getInt("aspect", 0));
+        g.getInt("aspect", 0), g.getInt("mipBias", 0));
     CoreBridge.setUpscaler(CoreMenu.upscaler(g));
     TexturePacks.apply(this, g);
   }
@@ -1292,12 +1294,14 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
    * The menu's renderer (vulkan-bauplan.md E7): it takes a new process (the renderer and its surface are chosen at the
    * start), so the game ends as with quit(), and LauncherRestartActivity ends this process and opens the game again.
    */
-  private void restartIntoGame(String why) {
+  private void restartIntoGame(String why) { restartIntoGame(why, -1); }
+  /** `appIcon` >= 0 (MANAGEMENT -> App icon, 1.3.5): the launcher's icon changes on the way (AppIcon). */
+  private void restartIntoGame(String why, int appIcon) {
     Log.i(TAG, "the app restarts into the game (" + why + ")");
     clearVulkanMark("the app restarts");
     CoreLog.stop();
     startActivity(new Intent(this, LauncherRestartActivity.class)
-        .putExtra(LauncherRestartActivity.GAME_PID, Process.myPid())
+        .putExtra(LauncherRestartActivity.GAME_PID, Process.myPid()).putExtra(AppIcon.NEW_ICON, appIcon)
         .putExtra(LauncherRestartActivity.BACK_TO_GAME, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     finishAndRemoveTask();
     new Handler(Looper.getMainLooper()).postDelayed(() -> System.exit(0), 3000);
@@ -1420,6 +1424,19 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     @Override public void touchControlsHidden(boolean hidden) {
       if (touchControls != null) touchControls.view().setVisibility(hidden ? View.GONE : View.VISIBLE);
     }
+
+    @Override public void photoInput(boolean on) { input.setPhotoMode(on); }
+
+    @Override public int menuDof() {
+      SharedPreferences g = getSharedPreferences(GRAPHICS_PREFS, MODE_PRIVATE);
+      return CoreMenu.dofLevel(g) | (CoreMenu.dofStatic(g) ? PhotoMode.DOF_STATIC : 0);
+    }
+
+    @Override public void dof(int level) {
+      SharedPreferences g = getSharedPreferences(GRAPHICS_PREFS, MODE_PRIVATE);
+      CoreBridge.setDof(level >= 0 ? level : CoreMenu.dofLevel(g));
+      CoreBridge.setDofStatic(level >= 0 || CoreMenu.dofStatic(g));
+    }
   };
 
   private void openMenu() {
@@ -1441,6 +1458,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     menu.setOnDismissListener(d -> {
       menu = null;
       releaseAll();
+      if (photo != null && photo.active()) photo.menuClosed();
       if (resumed && !touchEditing) {
         CoreBridge.pause(false, 0);
         audio.start();
@@ -1600,13 +1618,9 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       Log.i(TAG, "touch: swipes " + (on ? "draw the knife and slash" : "leave the knife alone"));
     }
 
+    // this fork looks for no updates: no request to GitHub, the update button stays hidden
     @Override public void checkUpdate(AppUpdate.Listener listener) {
-      // the car flavor comes from Google Play, which updates it: no button (UNKNOWN hides it)
-      if (!getResources().getBoolean(R.bool.app_update)) {
-        listener.checked(AppUpdate.UNKNOWN);
-        return;
-      }
-      AppUpdate.check(CoreActivity.this, listener);
+      listener.checked(AppUpdate.UNKNOWN);
     }
 
     @Override public void openUpdate() { AppUpdate.open(CoreActivity.this); }
@@ -1839,6 +1853,8 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       ShaderCache.requestClear(CoreActivity.this);
       restartIntoGame("shader cache cleared");
     }
+
+    @Override public void appIconChanged(int index) { restartIntoGame("app icon " + index, index); }
 
     @Override public void rendererChanged(boolean on) {
       getSharedPreferences(GRAPHICS_PREFS, MODE_PRIVATE).edit().putString(RENDERER, on ? "vulkan" : "gles")
@@ -3079,6 +3095,12 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       if (keyboard) {
         photo.keyboardKey(code, down, first);
       } else if (e.getRepeatCount() == 0 && (controller(e) || KeyEvent.isGamepadButton(code))) {
+        // (1.3.5) L1 and R1 step the depth of field, R3 hides the enemies (R1's Z did that before)
+        if (code == KeyEvent.KEYCODE_BUTTON_L1 || code == KeyEvent.KEYCODE_BUTTON_R1
+            || code == KeyEvent.KEYCODE_BUTTON_THUMBR) {
+          if (first) photo.photoButton(code);
+          return true;
+        }
         input.key(e.getDeviceId(), code, down);
         photo.padKey();
       }
@@ -3505,6 +3527,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     CoreBridge.setEvenPacing(CoreMenu.evenPacing(g));
     CoreBridge.setHoldClocks(CoreMenu.holdClocks(g));  // (1.2.4, issue 419)
     CoreBridge.setFxaa(g.getBoolean("fxaa", false));
+    CoreBridge.setSideEdges(CoreMenu.sideEdges(g));  // (1.3.3)
     CoreBridge.setSharpen(CoreMenu.sharpenLevel(g));
     CoreBridge.setSharperText(CoreMenu.sharperText(g));
     CoreBridge.setCrt(CoreMenu.crtLevel(g));
@@ -3512,6 +3535,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     CoreBridge.setColour(CoreMenu.colourMode(g), CoreMenu.colourLevel(g));
     CoreBridge.setBloodMist(CoreMenu.bloodMist(g));
     CoreBridge.setTvFilter(g.getBoolean("tvFilter", false));
+    CoreBridge.setSoftAlpha(g.getBoolean("softAlpha", false));
     CoreBridge.setPsx(g.getBoolean("psx", false));
     CoreBridge.setFlares(CoreBridge.flareMode(g));
     CoreBridge.setViewDistance(CoreBridge.VIEW_PERCENT[CoreBridge.viewDistance(g)]);
@@ -3532,7 +3556,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
       // benchmark sets the level and 60 FPS itself
       SharedPreferences g = graphics();
       CoreActivity.this.applyOptions();
-      CoreBridge.setGraphics(CoreMenu.scaleHalves(g), 1, 1, 5);
+      CoreBridge.setGraphics(CoreMenu.scaleHalves(g), 1, 1, 5, g.getInt("mipBias", 0));
       CoreBridge.setFxaa(false);
       CoreMenu.sendFrameSkip(0);
       CoreBridge.setFastCores(true);
@@ -3542,7 +3566,8 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     @Override public void applyValues(int[] v) {
       SharedPreferences g = graphics();
       CoreActivity.this.applyOptions();
-      CoreBridge.setGraphics(v[PerfProfile.SCALE], v[PerfProfile.SAMPLES], v[PerfProfile.ANISO], g.getInt("aspect", 0));
+      CoreBridge.setGraphics(v[PerfProfile.SCALE], v[PerfProfile.SAMPLES], v[PerfProfile.ANISO], g.getInt("aspect", 0),
+        g.getInt("mipBias", 0));
       CoreBridge.setFxaa(v[PerfProfile.FXAA] != 0);
       CoreBridge.setSmooth(v[PerfProfile.SMOOTH] != 0);
       CoreMenu.sendFrameSkip(v[PerfProfile.SMOOTH] == 0 ? v[PerfProfile.SKIP] : 0);

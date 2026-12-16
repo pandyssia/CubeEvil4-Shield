@@ -2,16 +2,15 @@
 
 Findings and evidence: [findings.md](findings.md). Scope decisions: [decisions.md](decisions.md). Target: a steady 30 fps (full game speed; the game logic runs at 30 Hz).
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-16)
 
-The game thread was the limit. It now has the GX layer on a second core (findings.md section 18,
-[gp-thread-design.md](gp-thread-design.md)). Next is checking that build in play, then measuring what is still slow.
+The GX layer is on a second core (findings.md section 18, [gp-thread-design.md](gp-thread-design.md)). Since then: a `slow:` log line, mipmaps for game textures, menu changes and NEON loops (sections 20, 21), all in `master`.
 
 ## Next
 
-1. Play-test the `master` build (list in [README.md](README.md), "Open items").
-2. Log slow pictures in normal play with the thread on: game thread, layer thread, waits, vertices, clock.
-3. Only then choose among the remaining ideas below.
+1. Play-test further (list in [README.md](README.md), "Open items").
+2. Profile with matching symbols; read the `slow:` lines of play reports.
+3. Only then choose among PGO, Cortex-A15 tuning and the ideas below.
 
 ## Remaining ideas
 
