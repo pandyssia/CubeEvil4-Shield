@@ -53,6 +53,12 @@ jobs:
             "ndk;$NDK_VERSION" "cmake;3.22.1" "platforms;android-35"
           command -v ninja || { sudo apt-get update && sudo apt-get install -y ninja-build; }
 
+      - name: Check the texture decoder
+        run: |
+          d=port/android-decomp
+          g++ -O2 -std=c++17 -I $d/app/src/main/cpp $d/tools/test_gx_texture.cpp $d/app/src/main/cpp/gx_texture.cpp -o /tmp/test_gx_texture
+          /tmp/test_gx_texture
+
       - name: Build the game core
         run: bash port/tools/whole_build_android.sh --ndk "$ANDROID_HOME/ndk/$NDK_VERSION" --abi "$CORE_ABI"
 
