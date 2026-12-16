@@ -13,8 +13,6 @@
     <string name="ingame_mip_bias">Sesgo de mipmaps</string>
     <string name="ingame_soft_alpha">Bordes recortados suaves</string>
     <string name="ingame_soft_alpha_help">Bordes recortados suaves: con MSAA, suaviza los bordes de hojas, vallas y pelo cubriendo solo parte de cada píxel. Sin MSAA no hace nada. Si desaparecen cosas, desactívalo.</string>
-    <string name="ingame_preset_gamecube">Aspecto GameCube</string>
-    <string name="ingame_preset_gamecube_help">Ajusta todas las opciones de imagen lo más parecido posible a la GameCube: 1x, 4:3, filtro de TV, sin extras. Se sobrescriben tus ajustes de imagen.</string>
     <string name="ingame_picture">Formato de imagen</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

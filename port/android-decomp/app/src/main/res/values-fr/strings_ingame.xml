@@ -15,8 +15,6 @@
     <string name="ingame_mip_bias">Biais des mipmaps</string>
     <string name="ingame_soft_alpha">Bords découpés lissés</string>
     <string name="ingame_soft_alpha_help">Bords découpés lissés : avec MSAA, adoucit les bords des feuilles, clôtures et cheveux en ne couvrant qu’une partie de chaque pixel. Sans effet sans MSAA. Si des éléments disparaissent, désactivez-le.</string>
-    <string name="ingame_preset_gamecube">Rendu GameCube</string>
-    <string name="ingame_preset_gamecube_help">Règle toutes les options d’image au plus près de la GameCube : 1x, 4:3, filtre TV, aucun extra. Vos réglages d’image sont remplacés.</string>
     <string name="ingame_picture">Format d’image</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

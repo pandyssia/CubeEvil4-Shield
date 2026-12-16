@@ -22,8 +22,6 @@
     <string name="ingame_mip_bias">Mipmap bias</string>
     <string name="ingame_soft_alpha">Smooth cutout edges</string>
     <string name="ingame_soft_alpha_help">Smooth cutout edges: with MSAA on, softens the edges of leaves, fences and hair by covering only part of each pixel. Does nothing without MSAA. If things disappear, turn it off.</string>
-    <string name="ingame_preset_gamecube">GameCube look</string>
-    <string name="ingame_preset_gamecube_help">Sets every picture option as close to the GameCube as the app can: 1x, 4:3, the TV filter, no extras. Your picture settings are overwritten.</string>
     <string name="ingame_picture">Picture</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

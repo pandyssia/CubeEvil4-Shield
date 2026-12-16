@@ -13,8 +13,6 @@
     <string name="ingame_mip_bias">Смещение мип-уровней</string>
     <string name="ingame_soft_alpha">Мягкие края вырезов</string>
     <string name="ingame_soft_alpha_help">Мягкие края вырезов: при включённом MSAA смягчает края листвы, заборов и волос, закрывая лишь часть каждого пикселя. Без MSAA не действует. Если что-то пропадает, выключите.</string>
-    <string name="ingame_preset_gamecube">Как на GameCube</string>
-    <string name="ingame_preset_gamecube_help">Настраивает изображение как можно ближе к GameCube: 1x, 4:3, ТВ-фильтр, без дополнений. Ваши настройки изображения будут заменены.</string>
     <string name="ingame_picture">Формат изображения</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>
