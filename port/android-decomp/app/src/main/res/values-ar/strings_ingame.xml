@@ -15,6 +15,8 @@
     <string name="ingame_off">إيقاف</string>
     <string name="ingame_texture_filter">تصفية الخامات</string>
     <string name="ingame_mip_bias">انحياز Mipmap</string>
+    <string name="ingame_soft_alpha">حواف مفرغة ناعمة</string>
+    <string name="ingame_soft_alpha_help">حواف مفرغة ناعمة: عند تشغيل MSAA تُنعّم حواف الأوراق والأسوار والشعر بتغطية جزء من كل بكسل. لا أثر لها دون MSAA. إذا اختفت عناصر فأوقفها.</string>
     <string name="ingame_preset_gamecube">مظهر GameCube</string>
     <string name="ingame_preset_gamecube_help">يضبط كل خيارات الصورة لتكون أقرب ما يمكن إلى GameCube: ‏1x و4:3 ومرشح التلفاز بلا إضافات. تُستبدل إعدادات الصورة لديك.</string>
     <string name="ingame_picture">نسبة الأبعاد</string>

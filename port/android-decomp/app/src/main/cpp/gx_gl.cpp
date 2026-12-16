@@ -4327,14 +4327,14 @@ bool GlRenderer::Prewarm(double budgetMs) {
   }
   if (m.aheadNext >= m.ahead.size())
     return false;
-  const std::uint32_t centroid = m.options.centroid && m.samples > 1 ? 1 : 0;
+  const std::uint32_t centroid = m.options.centroid && m.samples > 1 ? (m.options.softAlpha ? 5 : 1) : 0;
   while (m.aheadNext < m.ahead.size() && !(made && ms >= budgetMs)) {
     GlRenderer::AheadKey &a = m.ahead[m.aheadNext];
     if (a.listed)
       a.key.centroid = centroid;  // the list holds each program once, for every MSAA setting
     // another MSAA setting's program, the PSone demake's (bit 1) while it is off, or drawn already (until 0.99.5 the
     // whole field against bit 0: with the PSone demake on its programs were never made ahead)
-    if ((a.key.centroid & 1) != centroid || ((a.key.centroid & 2) && !m.psxOn) || m.programs.count(a.key)) {
+    if ((a.key.centroid & 5) != centroid || ((a.key.centroid & 2) && !m.psxOn) || m.programs.count(a.key)) {
       m.aheadNext++;
       continue;
     }

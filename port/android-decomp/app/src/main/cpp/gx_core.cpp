@@ -549,6 +549,8 @@ ShaderKey GxCore::MakeKey(const Re4GxDraw &d) {
   ShaderKey k;
   std::memset(&k, 0, sizeof(k));
   k.centroid = options.centroid && samples > 1 ? 1 : 0;
+  if (k.centroid && options.softAlpha && api == GxApi::kGl)
+    k.centroid |= 4;
   if (psxOn && !(xfReg[0x26] & 1))
     k.centroid |= 2;  // PSone demake: the 3D draws only (ShaderKey::centroid bit 1)
   k.layout = d.layout;

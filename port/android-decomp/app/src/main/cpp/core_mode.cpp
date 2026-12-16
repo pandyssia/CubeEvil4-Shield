@@ -591,6 +591,7 @@ bool vulkanFailed = false;
 // optScale: the EFB scale in halves (0: dynamic; 2: 1x, 3: 1.5x ... 8: 4x; the menu's in-between levels)
 std::atomic<int> optScale{0}, optSamples{1}, optAnisotropy{1}, optAspect{-1};
 std::atomic<int> optMipBias{0};  // quarters of a level
+std::atomic<int> optSoftAlpha{0};  // the menu's smooth cut-out edges (CoreBridge.setSoftAlpha)
 int letterboxSent = -1;  // what the core was told last (drawGx; -1: nothing yet)
 int viewAspectSent = -1;  // "Native": the 3D's aspect the core was told last (drawGx; -1: nothing yet)
 re4mm::HudLayout hudSent{-1, -1, -1, -1};  // the life gauge's corner the core was told last (drawGx)
@@ -1746,6 +1747,7 @@ static void replayWork(const std::vector<std::unique_ptr<re4gxio::Loaded>> &chun
         options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
         options.bilinear = optAnisotropy.load() == 0;
         options.mipBias = optMipBias.load() / 4.0f;
+        options.softAlpha = optSoftAlpha.load() != 0;
         options.halfDof = optHalfDof.load() != 0;
         r->SetOptions(options);
         std::string error;
@@ -1855,6 +1857,7 @@ void replayGx(int halves) {
           options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
           options.bilinear = optAnisotropy.load() == 0;
           options.mipBias = optMipBias.load() / 4.0f;
+          options.softAlpha = optSoftAlpha.load() != 0;
           options.centroid = v.centroid;
           options.fullResolve = v.fullResolve;
           options.halfDof = optHalfDof.load() != 0;
@@ -2664,6 +2667,7 @@ bool drawGx() {
     options.anisotropy = static_cast<float>(std::max(1, optAnisotropy.load()));
     options.bilinear = optAnisotropy.load() == 0;
     options.mipBias = optMipBias.load() / 4.0f;
+    options.softAlpha = optSoftAlpha.load() != 0;
     if (optInvalidate.load() < 0) {
       const char *invalidate = getenv("RE4_GX_INVALIDATE");
       optInvalidate = invalidate && *invalidate == '1' ? 1 : 0;
@@ -2725,7 +2729,7 @@ bool drawGx() {
     if (cached && programList && *programList) gx->SetProgramList(programList);
     // (GL's programs on a thread of its own; the Vulkan renderer keeps its SPIR-V and pipelines itself)
     if (cached && !vulkan)
-      startWarm(cache, programList ? programList : "", gx->Samples() > 1 && options.centroid ? 1u : 0u);
+      startWarm(cache, programList ? programList : "", gx->Samples() > 1 && options.centroid ? (options.softAlpha ? 5u : 1u) : 0u);
     int maxSamples = 1;
     float maxAnisotropy = 1.0f;
     if (vulkan) {
@@ -4673,6 +4677,11 @@ extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setVkBandwid
 }
 
 // Original TV filter (the menu): the game's vertical copy filter on the picture (GxRenderer::SetTvFilter).
+extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setSoftAlpha(JNIEnv *, jclass, jboolean on) {
+  const int want = on ? 1 : 0;
+  if (optSoftAlpha.exchange(want) != want) LOG("smooth cut-out edges: %s", want ? "on" : "off");
+}
+
 extern "C" JNIEXPORT void JNICALL Java_com_ast_re4decomp_CoreBridge_setTvFilter(JNIEnv *, jclass, jboolean on) {
   const int want = on ? 1 : 0;
   if (optTvFilter.exchange(want) != want) LOG("original TV filter: %s", want ? "on" : "off");

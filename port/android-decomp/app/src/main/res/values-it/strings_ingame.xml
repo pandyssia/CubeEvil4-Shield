@@ -11,6 +11,8 @@
     <string name="ingame_off">Disattivato</string>
     <string name="ingame_texture_filter">Filtro texture</string>
     <string name="ingame_mip_bias">Bias delle mipmap</string>
+    <string name="ingame_soft_alpha">Bordi ritagliati morbidi</string>
+    <string name="ingame_soft_alpha_help">Bordi ritagliati morbidi: con MSAA, ammorbidisce i bordi di foglie, recinzioni e capelli coprendo solo parte di ogni pixel. Senza MSAA non fa nulla. Se qualcosa scompare, disattivalo.</string>
     <string name="ingame_preset_gamecube">Aspetto GameCube</string>
     <string name="ingame_preset_gamecube_help">Imposta tutte le opzioni grafiche il più vicino possibile al GameCube: 1x, 4:3, filtro TV, nessun extra. Le tue impostazioni grafiche vengono sovrascritte.</string>
     <string name="ingame_picture">Formato immagine</string>

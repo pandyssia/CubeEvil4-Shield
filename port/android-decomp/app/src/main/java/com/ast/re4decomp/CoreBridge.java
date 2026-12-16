@@ -311,6 +311,7 @@ public final class CoreBridge {
   public static native void setDynamicCaps(int cap30, int cap60);
   /** Original TV filter: the game's vertical copy filter on the picture. */
   public static native void setTvFilter(boolean on);
+  public static native void setSoftAlpha(boolean on);
   public static native void setPsx(boolean on);
   /** HD textures (Cheats & Mods, TexturePacks): the player's pack file ("" off), "Sharpness: Half", the replacements'
    *  budget in MB. "" when the pack is open (or off), else why it cannot be used. */

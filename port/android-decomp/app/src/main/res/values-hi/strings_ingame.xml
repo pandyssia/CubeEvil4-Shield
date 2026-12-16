@@ -11,6 +11,8 @@
     <string name="ingame_off">बंद</string>
     <string name="ingame_texture_filter">टेक्सचर फ़िल्टर</string>
     <string name="ingame_mip_bias">मिपमैप बायस</string>
+    <string name="ingame_soft_alpha">कटआउट के कोमल किनारे</string>
+    <string name="ingame_soft_alpha_help">कटआउट के कोमल किनारे: MSAA चालू होने पर हर पिक्सेल का केवल कुछ हिस्सा ढककर पत्तियों, बाड़ और बालों के किनारे नरम करता है। MSAA के बिना कोई असर नहीं। चीज़ें गायब हों तो बंद करें।</string>
     <string name="ingame_preset_gamecube">GameCube जैसा रूप</string>
     <string name="ingame_preset_gamecube_help">सभी चित्र विकल्प GameCube के जितना हो सके करीब करता है: 1x, 4:3, TV फ़िल्टर, कोई अतिरिक्त प्रभाव नहीं। आपकी चित्र सेटिंग बदल दी जाती हैं।</string>
     <string name="ingame_picture">चित्र अनुपात</string>

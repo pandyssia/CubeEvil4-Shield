@@ -951,7 +951,7 @@ final class CoreMenu extends Dialog {
     // 1x, 4:3 with the game's bars, the TV filter; no anti-aliasing, the game's own filtering
     e.putInt("scaleHalves", 2).putInt("aspect", 1).putInt("samples", 1).putBoolean("fxaa", false)
         .putInt("anisotropy", 1).putInt("mipBias", 0).putInt(CoreActivity.OUTPUT_RES, 0).putInt(UPSCALER, 0)
-        .putBoolean("tvFilter", true).putBoolean("smooth60", false);
+        .putBoolean("tvFilter", true).putBoolean("smooth60", false).putBoolean("softAlpha", false);
     // the app's own extras off
     e.putInt(DOF_LEVEL, 0).putBoolean("dof", false).putInt(CoreBridge.FLARE_MODE, 0).putBoolean("flares", false)
         .putInt(BLOOM_LEVEL, 0).putInt(RealtimeShadows.KEY, 0).putBoolean("psx", false).putInt(SHARPEN_LEVEL, 0)
@@ -1486,9 +1486,13 @@ final class CoreMenu extends Dialog {
     toggle(aaRow, R.string.ingame_aa_fxaa, graphics.getBoolean("fxaa", false), on -> {
       graphics.edit().putBoolean("fxaa", on).apply(); CoreBridge.setFxaa(on);
     });
+    toggle(buttonsRow(filtering), R.string.ingame_soft_alpha, graphics.getBoolean("softAlpha", false), on -> {
+      graphics.edit().putBoolean("softAlpha", on).apply(); CoreBridge.setSoftAlpha(on);
+    });
     MenuLayout.Buttons textureRow = buttonsRow(filtering);
     graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {"Bilinear",
-        "Trilinear", "2× AF", "4× AF", "8× AF", "16× AF"}, new int[] {0, 1, 2, 4, 8, 16}, 1, anisotropy);
+        "Trilinear", "2× anisotropic", "4× anisotropic",
+        "8× anisotropic", "16× anisotropic"}, new int[] {0, 1, 2, 4, 8, 16}, 1, anisotropy);
     // "Sharper menu text" (1.0.0, decision of the project owner, 16.11.2026: "Bitte baue den Schärfefilter für die
     // Schrift auch in 1.0.0 ein."): the game's own menu words drawn sharper at high resolutions; on by default
     toggle(textureRow, R.string.ingame_sharper_text, sharperText(graphics), on -> {
@@ -1498,6 +1502,7 @@ final class CoreMenu extends Dialog {
     graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
         new String[] {"-1", "-0.5", "0", "+0.5", "+1"}, new int[] {-4, -2, 0, 2, 4}, 0, Integer.MAX_VALUE);
     indentedHelp(s(R.string.ingame_fxaa_help));
+    indentedHelp(s(R.string.ingame_soft_alpha_help));
     indentedHelp(s(R.string.ingame_sharper_text_help));
     heading(R.string.ingame_postprocessing);
     LinearLayout effects = labelledOptions(R.string.ingame_effects);

@@ -213,6 +213,9 @@ struct GxOptions {
   // and the alpha test drops or keeps the edge from picture to picture (the Retroid, 20.10.2026:
   // thin branches flickered with 2x and 4x MSAA only). Without MSAA it changes nothing
   bool centroid = true;
+  // with MSAA, cut-out edges by sample coverage (ShaderKey::centroid bit 2; OpenGL ES: off unless the menu's
+  // switch, one Adreno lost every alpha-tested draw with it; Vulkan has it always)
+  bool softAlpha = false;
   // MSAA in own buffers: every resolve of the whole EFB, not only of the region a copy reads
   // (a test of the device replay)
   bool fullResolve = false;

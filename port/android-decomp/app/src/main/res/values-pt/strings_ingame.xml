@@ -12,6 +12,8 @@
     <string name="ingame_off">Desligado</string>
     <string name="ingame_texture_filter">Filtro de texturas</string>
     <string name="ingame_mip_bias">Viés de mipmap</string>
+    <string name="ingame_soft_alpha">Bordas recortadas suaves</string>
+    <string name="ingame_soft_alpha_help">Bordas recortadas suaves: com MSAA, suaviza as bordas de folhas, cercas e cabelos cobrindo só parte de cada pixel. Sem MSAA não faz nada. Se algo desaparecer, desligue.</string>
     <string name="ingame_preset_gamecube">Visual GameCube</string>
     <string name="ingame_preset_gamecube_help">Ajusta todas as opções de imagem o mais próximo possível do GameCube: 1x, 4:3, filtro de TV, sem extras. Suas configurações de imagem são substituídas.</string>
     <string name="ingame_picture">Formato da imagem</string>
