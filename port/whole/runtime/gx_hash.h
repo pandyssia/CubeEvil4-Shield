@@ -43,15 +43,16 @@ inline std::uint64_t contentHash(const std::uint8_t* p, std::size_t n, std::uint
         h ^= h >> 16;
         return h;
     };
-    std::uint32_t h1 = (std::uint32_t) n, h2 = 0;
-    for (int k = 0; k < 4; k += 2) {
+    // both halves take all eight lanes, so that a change in any lane changes both
+    std::uint32_t h1 = (std::uint32_t) n, h2 = (std::uint32_t) n * 0xC2B2AE35u;
+    for (int k = 0; k < 4; k++) {
         h1 = rotl(h1 ^ a[k], 7) * 0x9E3779B1u;
         h1 = rotl(h1 ^ b[k], 11) * 0x9E3779B1u;
-        h2 = rotl(h2 ^ a[k + 1], 9) * 0x85EBCA77u;
-        h2 = rotl(h2 ^ b[k + 1], 13) * 0x85EBCA77u;
+        h2 = rotl(h2 ^ b[3 - k], 9) * 0x85EBCA77u;
+        h2 = rotl(h2 ^ a[3 - k], 13) * 0x85EBCA77u;
     }
     h1 = fmix(h1);
-    h2 = fmix(h2 + h1);
+    h2 = fmix(h2);
     return (std::uint64_t) h2 << 32 | h1;
 }
 
