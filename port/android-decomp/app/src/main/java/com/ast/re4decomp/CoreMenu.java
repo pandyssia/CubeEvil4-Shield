@@ -48,6 +48,8 @@ final class CoreMenu extends Dialog {
   interface Host {
     /** Picture options changed (the preferences hold them). */
     void graphicsChanged();
+    /** Many picture settings were written at once: all of them sent again. */
+    void presetChanged();
     void exportAll();
     /** "Export Player Data (.zip)" (0.99.15, PlayerBackup): the memory card's files, the touch layout, the instant save
      *  and the settings in one ZIP the player names. */
@@ -942,6 +944,28 @@ final class CoreMenu extends Dialog {
     return t;
   }
 
+  /** The picture settings nearest to the GameCube's, all at once (the display page's button). A custom profile
+   *  from then on; the settings it overwrites are not kept. */
+  private void gameCubePreset() {
+    SharedPreferences.Editor e = graphics.edit();
+    // 1x, 4:3 with the game's bars, the TV filter; no anti-aliasing, the game's own filtering
+    e.putInt("scaleHalves", 2).putInt("aspect", 1).putInt("samples", 1).putBoolean("fxaa", false)
+        .putInt("anisotropy", 1).putInt("mipBias", 0).putInt(CoreActivity.OUTPUT_RES, 0).putInt(UPSCALER, 0)
+        .putBoolean("tvFilter", true).putBoolean("smooth60", false);
+    // the app's own extras off
+    e.putInt(DOF_LEVEL, 0).putBoolean("dof", false).putInt(CoreBridge.FLARE_MODE, 0).putBoolean("flares", false)
+        .putInt(BLOOM_LEVEL, 0).putInt(RealtimeShadows.KEY, 0).putBoolean("psx", false).putInt(SHARPEN_LEVEL, 0)
+        .putInt(CRT_LEVEL, 0).putInt(COLOUR_MODE, 0).putInt(BLOOD_MIST, 0).putBoolean(SHARPER_TEXT, false)
+        .putBoolean(TexturePacks.ON, false).putBoolean("minimap", false);
+    // everything the game draws itself on
+    e.putBoolean("weatherEffects", true).putBoolean("specialEffects", true).putBoolean("shadowsLight", true)
+        .putInt("particleEffects", 0).putInt(CoreBridge.VIEW_DISTANCE, 0).putInt(PerfProfile.ACTIVE, PerfProfile.CUSTOM);
+    e.apply();
+    storeFrameSkipMode(graphics, 0);
+    host.presetChanged();
+    showPage(page, false);
+  }
+
   private void showPage(int next, boolean focus) {
     if (working) return;
     scrollY[page] = scroll.getScrollY(); page = next; ++requestSerial;
@@ -1428,6 +1452,8 @@ final class CoreMenu extends Dialog {
     int anisotropy = info == null ? 1 : Math.max(1, info[1]);
     // (1.1.0, the project owner's fourth menu round, 21.11.2026) side labels: "Resolution" (picture format, resolution |
     // benchmark, display resolution | upscaler), "Filtering" (MSAA | FXAA, texture filter | sharper menu text)
+    cellAction(buttonsRow(body), s(R.string.ingame_preset_gamecube), v -> gameCubePreset());
+    indentedHelp(s(R.string.ingame_preset_gamecube_help));
     LinearLayout resolution = labelledOptions(R.string.ingame_resolution);
     // "Native" (5, wish of the project owner, 07.11.2026): the screen's own aspect (core_mode.cpp, re4mm::Native)
     graphicChoices(buttonsRow(resolution), R.string.ingame_picture, "aspect", new String[] {s(R.string.ingame_original_43), s(R.string.ingame_43_no_bars), "16:9", s(R.string.ingame_native), s(R.string.ingame_stretched)},

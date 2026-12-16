@@ -13,6 +13,8 @@
     <string name="ingame_off">Désactivé</string>
     <string name="ingame_texture_filter">Filtrage des textures</string>
     <string name="ingame_mip_bias">Biais des mipmaps</string>
+    <string name="ingame_preset_gamecube">Rendu GameCube</string>
+    <string name="ingame_preset_gamecube_help">Règle toutes les options d’image au plus près de la GameCube : 1x, 4:3, filtre TV, aucun extra. Vos réglages d’image sont remplacés.</string>
     <string name="ingame_picture">Format d’image</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

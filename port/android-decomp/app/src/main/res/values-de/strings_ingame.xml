@@ -11,6 +11,8 @@
     <string name="ingame_off">Aus</string>
     <string name="ingame_texture_filter">Texturfilter</string>
     <string name="ingame_mip_bias">Mipmap-Bias</string>
+    <string name="ingame_preset_gamecube">GameCube-Look</string>
+    <string name="ingame_preset_gamecube_help">Stellt alle Bildoptionen so nah wie möglich am GameCube ein: 1x, 4:3, TV-Filter, keine Extras. Deine Bildeinstellungen werden überschrieben.</string>
     <string name="ingame_picture">Bildformat</string>
     <string name="ingame_original_43">4:3 (GC)</string>
     <string name="ingame_43_no_bars">4:3</string>

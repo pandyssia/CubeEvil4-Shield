@@ -1456,6 +1456,11 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
 
   private final CoreMenu.Host menuHost = new CoreMenu.Host() {
     @Override public void graphicsChanged() { applyGraphics(); }
+    @Override public void presetChanged() {
+      applyOptions();
+      shadowsChanged();
+      CoreBridge.setMinimap(false);
+    }
 
     @Override public void exportAll() {
       startForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_EXPORT_ALL);
