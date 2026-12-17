@@ -693,7 +693,7 @@
     <string name="ingame_hd_damaged">文件已损坏。请重新复制到设备或重新转换。</string>
     <string name="ingame_hd_cancelled">已取消导入。原有纹理包保持不变。</string>
     <string name="ingame_hd_read_failed">无法读取文件：%1$s</string>
-    <string name="ingame_hd_help">高清纹理会用 Dolphin 纹理包中更清晰的图片替换游戏中的图片。CubeEvil4 不包含任何纹理，也不提供任何链接：请只使用你自己获得且有权使用的纹理包。用 CubeEvil4 Texture Packer（电脑或 Android）转换纹理包，并在此导入 .c4tex 文件；它绝不会改动你的光盘或存档。清晰度“一半”占用更少的显存。</string>
+    <string name="ingame_hd_help">高清纹理会用 Dolphin 纹理包中更清晰的图片替换游戏中的图片。ShieldEvil4 不包含任何纹理，也不提供任何链接：请只使用你自己获得且有权使用的纹理包。用 CubeEvil4 Texture Packer（电脑或 Android）转换纹理包，并在此导入 .c4tex 文件；它绝不会改动你的光盘或存档。清晰度“一半”占用更少的显存。</string>
     <string name="ingame_hd_import_from">导入纹理包“%1$s”（%2$s）？</string>
     <string name="ingame_hd_import_busy">已有纹理包正在导入。请在完成后再试。</string>
     <string name="ingame_hd_import_on">高清纹理已开启。可在应用菜单（SELECT）的“作弊与模组”中关闭或删除纹理包。</string>
@@ -705,7 +705,7 @@
     <string name="ingame_lang_info">%1$s · 替换%2$s · %3$s 个游戏文件 · %4$s · 导入于 %5$s</string>
     <string name="ingame_lang_in_use">正在使用（游戏语言）。</string>
     <string name="ingame_lang_importing">正在检查并复制语言包：%1$s / %2$s …</string>
-    <string name="ingame_lang_help">语言包是玩家为欧版光盘制作的翻译，例如用巴西葡萄牙语替换西班牙语，或者韩语（游戏以日文模式显示）。CubeEvil4 不包含任何语言包，也不提供链接：请只使用你自己获得并有权使用的语言包。导入它的文件夹或 ZIP 文件：CubeEvil4 只保留与你的光盘不同的部分，并检查它只更改文字、字幕、字形和菜单图片。你可以导入多个语言包；每个都是“游戏语言”中的单独选项，与已有语言包同名的新包会替换它。你的光盘和存档保持不变。</string>
+    <string name="ingame_lang_help">语言包是玩家为欧版光盘制作的翻译，例如用巴西葡萄牙语替换西班牙语，或者韩语（游戏以日文模式显示）。ShieldEvil4 不包含任何语言包，也不提供链接：请只使用你自己获得并有权使用的语言包。导入它的文件夹或 ZIP 文件：ShieldEvil4 只保留与你的光盘不同的部分，并检查它只更改文字、字幕、字形和菜单图片。你可以导入多个语言包；每个都是“游戏语言”中的单独选项，与已有语言包同名的新包会替换它。你的光盘和存档保持不变。</string>
     <string name="ingame_lang_choice_help">%1$s：语言包，替换%2$s。</string>
     <string name="ingame_lang_japanese_mode">日文文字</string>
     <string name="ingame_lang_choice_help_japanese">%1$s：语言包；游戏以日文模式运行，使用语言包的文字、字形和菜单。</string>

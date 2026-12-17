@@ -4,7 +4,7 @@ A fork of **[CubeEvil4 by Andiweli](https://github.com/Andiweli/CubeEvil4-Androi
 [pandyssia](https://github.com/pandyssia) to run well on the **NVIDIA Shield Tablet** (Tegra K1,
 32-bit ARM, Android 7.0). It is not the original CubeEvil4 and not an official release.
 
-**Download:** [releases](https://github.com/pandyssia/CubeEvil4-Shield/releases). Current version: 1.0.0, based on
+**Download:** [releases](https://github.com/pandyssia/ShieldEvil4/releases). Current version: 1.0.0, based on
 CubeEvil4 1.3.5.
 
 ShieldEvil4 is an unofficial, non-commercial fan port that runs the original code of the GameCube
@@ -50,7 +50,7 @@ and notes with all measurements in [port/docs/shield-k1/](port/docs/shield-k1/RE
 
 ## Building
 
-[GitHub Actions](https://github.com/pandyssia/CubeEvil4-Shield/actions/workflows/android.yml) builds
+[GitHub Actions](https://github.com/pandyssia/ShieldEvil4/actions/workflows/android.yml) builds
 the game core and a release APK on every push that changes the code, and it can be started by hand. Each
 successful run offers:
 

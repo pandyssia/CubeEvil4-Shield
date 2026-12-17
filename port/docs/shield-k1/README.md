@@ -1,7 +1,7 @@
 # Shield Tablet (Tegra K1) performance effort: index
 
 **Audience:** AI agents (and humans) working on this fork. Read this file first, then only the files your task needs.
-**Fork:** `pandyssia/CubeEvil4-Shield`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
+**Fork:** `pandyssia/ShieldEvil4`, forked from `Andiweli/CubeEvil4-Android` at commit `dd6efc3a` (version 1.3.0).
 **Goal:** make CubeEvil4 run well on the NVIDIA Shield Tablet (Tegra K1, 32-bit ARM, Android 7.0). Today it runs 10-60 fps in the first area depending on view direction and cannot hold 100% game speed (user observation, one tablet).
 **Status (2026-12-16):** `master` is the working state: the layer thread, the play-report fixes and menu changes (findings.md section 20), the NEON and loop work (section 21) and upstream 1.3.5. The owner played the build of `679108de` and reported that everything looks good (no timings taken). Sections tagged `code-read` or `estimate` that predate the measurements are superseded where a `measured-K1` section disagrees.
 

@@ -5,7 +5,7 @@ zuerst und aktualisiert sie am Ende (siehe `CLAUDE.md`).
 
 ## Shield-Tablet-Fork: Änderungen am Port (Stand 14.12.2026, Branch `master`)
 
-Fork `pandyssia/CubeEvil4-Shield` für das NVIDIA Shield Tablet (Tegra K1, 32 bit, Android 7.0). Messwerte und
+Fork `pandyssia/ShieldEvil4` für das NVIDIA Shield Tablet (Tegra K1, 32 bit, Android 7.0). Messwerte und
 Plan: `port/docs/shield-k1/` (englisch). Ein neuer Patch (0281); `src/` und `include/` sind unverändert.
 
 - **Neue Bau-Regel:** `port/whole/CMakeLists.txt` baut den `armeabi-v7a`-Kern mit `-mfpu=neon-vfpv4`, damit die

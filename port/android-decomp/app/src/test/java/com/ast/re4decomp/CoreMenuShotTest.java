@@ -709,7 +709,7 @@ public class CoreMenuShotTest {
     try (FileOutputStream out = new FileOutputStream(file)) { picture.compress(Bitmap.CompressFormat.PNG, 100, out); }
   }
   private static View withText(View view, String text) {
-    if (view instanceof android.widget.TextView && text.equals(((android.widget.TextView) view).getText().toString())) return view;
+    if (view instanceof android.widget.TextView && (text.equals(((android.widget.TextView) view).getText().toString()) || text.equals(view.getTag()))) return view;
     if (view instanceof android.view.ViewGroup) {
       android.view.ViewGroup group = (android.view.ViewGroup) view;
       for (int i = 0; i < group.getChildCount(); i++) {

@@ -700,7 +700,7 @@ public class CoreMenuLayoutTest {
   }
 
   private static TextView findText(View view, String text) {
-    if (view instanceof TextView && !(view instanceof Button) && ((TextView) view).getText().toString().equals(text)) {
+    if (view instanceof TextView && !(view instanceof Button) && (((TextView) view).getText().toString().equals(text) || text.equals(view.getTag()))) {
       return (TextView) view;
     }
     if (view instanceof ViewGroup) {
@@ -1907,7 +1907,7 @@ public class CoreMenuLayoutTest {
   }
 
   private static boolean hasText(View view, String text) {
-    if (view instanceof TextView && !(view instanceof Button) && ((TextView) view).getText().toString().equals(text)) return true;
+    if (view instanceof TextView && !(view instanceof Button) && (((TextView) view).getText().toString().equals(text) || text.equals(view.getTag()))) return true;
     if (view instanceof ViewGroup)
       for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) if (hasText(((ViewGroup) view).getChildAt(i), text)) return true;
     return false;

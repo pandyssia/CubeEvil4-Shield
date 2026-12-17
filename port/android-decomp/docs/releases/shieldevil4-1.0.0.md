@@ -23,7 +23,7 @@ For 32-bit ARM with VFPv4 (Cortex-A7, A15 or newer), Android 7.0 or later. Teste
 ## Changed
 
 - Faster texture decoding, skinning, sound mixing and texture checks (NEON); the gain has not been timed.
-- Clearer help texts; the anisotropic filter choices are spelled out.
+- Each menu explanation is headed by its option's name; the anisotropic filter choices are spelled out.
 - No update check; links point to this fork.
 
 Source code: the tag `shieldevil4-1.0.0` of this repository, under the licences in [LICENSE](../../../../LICENSE)

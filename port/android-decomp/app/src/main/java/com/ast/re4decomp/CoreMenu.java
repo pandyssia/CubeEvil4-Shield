@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.style.RelativeSizeSpan;
 import android.text.style.StyleSpan;
 import android.view.Gravity;
@@ -475,7 +476,9 @@ final class CoreMenu extends Dialog {
   }
   private void help(int id) {
     // (1.1.0, the project owner's fourth menu round) on the pages with side labels under the option column
-    if (sideLabels()) indentedHelp(s(id)); else help(body, id);
+    if (!sideLabels()) { help(body, id); return; }
+    TextView t = indentedHelp(s(id));
+    nameHelp(t, id);
   }
   /** The pages laid out as DISPLAY (1.1.0, the project owner's fourth menu round, 21.11.2026: "alle Unterseiten ... mit
    *  den Beschriftungen links"): labels on the left beside their rows, the rows and helps in the option column. */
@@ -499,6 +502,50 @@ final class CoreMenu extends Dialog {
   }
   private void help(LinearLayout parent, int id) {
     TextView t = text(s(id), 15, false); t.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(8)); parent.addView(t);
+    nameHelp(t, id);
+  }
+  /** The names for the explanations that do not begin with "Name: " themselves: the labels of their options. */
+  private static int[] helpNames(int id) {
+    if (id == R.string.ingame_achv_help) return new int[] {R.string.ingame_achievements};
+    if (id == R.string.ingame_profile_help) return new int[] {R.string.ingame_profile};
+    if (id == R.string.ingame_language_help) return new int[] {R.string.ingame_game_language};
+    if (id == R.string.ingame_fxaa_help) return new int[] {R.string.ingame_aa_fxaa};
+    if (id == R.string.ingame_far_camera_help) return new int[] {R.string.ingame_far_camera};
+    if (id == R.string.ingame_volume_help) return new int[] {R.string.ingame_volume};
+    if (id == R.string.ingame_potato_help) return new int[] {R.string.ingame_potato};
+    if (id == R.string.ingame_smooth_help) return new int[] {R.string.ingame_smooth60};
+    if (id == R.string.ingame_skip_or_smooth) return new int[] {R.string.ingame_frame_skip, R.string.ingame_smooth60};
+    if (id == R.string.ingame_merge_help) return new int[] {R.string.ingame_merge_draws};
+    if (id == R.string.ingame_vertex_ring_help) return new int[] {R.string.ingame_vertex_ring};
+    if (id == R.string.ingame_hd_help) return new int[] {R.string.ingame_hd_textures};
+    if (id == R.string.ingame_lang_help) return new int[] {R.string.ingame_lang_packs};
+    if (id == R.string.ingame_cheat_character_help) return new int[] {R.string.ingame_cheat_character};
+    return null;
+  }
+  /** A bold first line with the option's name, so that an explanation can be found: a leading "Name: " of the text
+   *  becomes that line, else helpNames gives it. The view's tag keeps the whole text (the tests find it by it). */
+  private void nameHelp(TextView t, int id) {
+    String whole = s(id), name = null, rest = whole;
+    int[] names = helpNames(id);
+    if (names != null) {
+      StringBuilder b = new StringBuilder(s(names[0]));
+      for (int i = 1; i < names.length; i++) b.append(" · ").append(s(names[i]));
+      name = b.toString();
+    } else {
+      int colon = whole.indexOf(':');
+      if (colon < 0 || (whole.indexOf('：') >= 0 && whole.indexOf('：') < colon)) colon = whole.indexOf('：');
+      if (colon > 0 && colon <= 45 && !whole.substring(0, colon).matches("(?s).*[.?!。？！].*")) {
+        name = whole.substring(0, colon).trim();
+        rest = whole.substring(colon + 1).trim();
+        if (!rest.isEmpty()) rest = rest.substring(0, 1).toUpperCase(Locale.getDefault()) + rest.substring(1);
+      }
+    }
+    t.setTag(whole);
+    if (name == null) return;
+    SpannableStringBuilder out = new SpannableStringBuilder(name).append('\n').append(rest);
+    out.setSpan(new StyleSpan(Typeface.BOLD), 0, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    out.setSpan(new ForegroundColorSpan(INK), 0, name.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    t.setText(out);
   }
   /**
    * An explanation on DISPLAY that starts below the buttons' left edge (wish of the project owner, 05.11.2026):
@@ -1595,7 +1642,7 @@ final class CoreMenu extends Dialog {
     indentedHelp(s(R.string.ingame_dof_help));
     indentedHelp(s(R.string.ingame_flares_help));
     indentedHelp(s(R.string.ingame_bloom_help));
-    if (shadowsRow) indentedHelp(s(R.string.ingame_rt_shadows_help));
+    if (shadowsRow) nameHelp(indentedHelp(s(R.string.ingame_rt_shadows_help)), R.string.ingame_rt_shadows_help);
     if (shadowsRow && shadowsCheck != RealtimeShadows.CAPABLE) {
       indentedHelp(getContext().getString(R.string.ingame_rt_shadows_not_recommended, s(shadowsWhy(shadowsCheck))));
     }
@@ -3568,7 +3615,7 @@ final class CoreMenu extends Dialog {
   }
 
   /** The port's page (wish of the project owner, 19.10.2026). */
-  static final String SOURCE_URL = "https://github.com/pandyssia/CubeEvil4-Shield";
+  static final String SOURCE_URL = "https://github.com/pandyssia/ShieldEvil4";
 
   private void openSource() {
     try {
