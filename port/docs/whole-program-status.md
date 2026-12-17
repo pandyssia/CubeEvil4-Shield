@@ -35,6 +35,9 @@ Plan: `port/docs/shield-k1/` (englisch). Ein neuer Patch (0281); `src/` und `inc
   (`include/skin_loop.h`, über Patch 0021), Ton mischen (`runtime/dsp_mix.h`), Inhalts-Hash
   (`runtime/gx_hash.h`). Jeweils im GitHub-Build geprüft (`tools/test_gx_texture.cpp`,
   `port/whole/tests/neon_test.cpp` auf emuliertem ARM); Geschwindigkeit auf dem Tablet nicht gemessen.
+- **Release „Shield of Plagas“ 1.0.0 (17.12.2026):** der Fork heißt nicht mehr CubeEvil4 (Zusatzbedingung c in
+  `port/LICENSE`); App-Name, Titel und Hinweis „modified by pandyssia · CubeEvil4 by Andiweli“ in allen Sprachen,
+  versionCode 150. App-ID, Datenordner und Dateiformate unverändert.
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostete den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild; deshalb der eigene Thread. Die Messschalter liegen nur in den Testbranches
   `shield-gx-null-test`, `shield-gx-putpath` und `shield-gp-thread`.

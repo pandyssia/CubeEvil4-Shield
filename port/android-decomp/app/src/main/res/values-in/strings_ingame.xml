@@ -2,7 +2,7 @@
 <!-- Indonesian (Bahasa Indonesia): the texts of values/strings_ingame.xml, same names and placeholders.
      The folder is values-in, the code every Android version uses for Indonesian (locales_config: id). -->
 <resources>
-    <string name="ingame_title">Opsi CubeEvil4</string>
+    <string name="ingame_title">Opsi Shield of Plagas</string>
     <string name="ingame_back">Kembali ke game</string>
 
     <string name="ingame_graphics">Grafis</string>
@@ -260,7 +260,7 @@
 
     <string name="ingame_source">Sumber dan pembaruan</string>
     <string name="ingame_source_line">Info lebih lanjut tentang port ini di %1$s</string>
-    <string name="ingame_source_only">CubeEvil4 untuk Android dan OUYA/Potato hanya tersedia di sini.</string>
+    <string name="ingame_source_only">Shield of Plagas adalah fork dari CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), diubah oleh pandyssia.</string>
     <string name="ingame_source_avoid">Hindari mengunduhnya dari situs lain atau platform game.</string>
     <string name="ingame_unofficial_title">Versi tidak resmi</string>
     <string name="ingame_unofficial_text">Aplikasi ini tidak ditandatangani dengan tanda tangan pengembangnya dan mungkin telah diubah. CubeEvil4 resmi hanya tersedia di github.com/Andiweli/CubeEvil4-Android.</string>
@@ -608,7 +608,7 @@
     <string name="ingame_limit_cpu">prosesor</string>
     <string name="ingame_limit_both">chip grafis, prosesor mendekati batasnya</string>
     <string name="ingame_limit_none">tidak ada yang mencolok</string>
-    <string name="ingame_bench_welcome">Selamat datang di CubeEvil4</string>
+    <string name="ingame_bench_welcome">Selamat datang di Shield of Plagas</string>
     <string name="ingame_bench_redo">Ukur lagi</string>
     <string name="ingame_bench_redo_text">Baru: benchmark kini menyisakan cadangan untuk tempat yang lebih berat, agar resolusi tetap stabil saat kamu bermain. Pengaturanmu tetap seperti adanya selama kamu tidak menerima saran baru.</string>
     <string name="ingame_bench_text">Aplikasi mengukur kemampuan perangkat ini dan menyarankan pengaturan terbaik. Untuk itu permainan pergi ke dermaga danau (hujan, air, kabut) dan kamera berputar mengelilingi karakter. Butuh sekitar 2–3 menit; suara mati. Setelahnya kamu kembali ke tempat semula. B / Kembali membatalkan.</string>
@@ -633,7 +633,7 @@
     <string name="ingame_bench_check">Pemeriksaan · %1$s · kini %2$d FPS · B / Kembali: batal</string>
     <string name="ingame_bench_before">pengaturan sebelumnya</string>
     <string name="ingame_bench_update">Baru: profil performa</string>
-    <string name="ingame_bench_update_text">CubeEvil4 kini bisa mengukur perangkat ini dan menyarankan pengaturan terbaik (sekitar 3 menit, dari menu judul atau saat bermain bebas). Pengaturanmu tetap seperti adanya selama kamu tidak menerapkan saran.</string>
+    <string name="ingame_bench_update_text">Shield of Plagas kini bisa mengukur perangkat ini dan menyarankan pengaturan terbaik (sekitar 3 menit, dari menu judul atau saat bermain bebas). Pengaturanmu tetap seperti adanya selama kamu tidak menerapkan saran.</string>
     <string name="ingame_bench_now">Ukur sekarang</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Perender</string>
@@ -837,7 +837,7 @@
     <string name="ingame_achv_31_text">Tamatkan permainan dengan memakai paling banyak 2 item penyembuh per bab</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">Ikon aplikasi</string>
-    <string name="ingame_app_icon_help">Ikon CubeEvil4 di layar utama Anda. Game dimulai ulang untuk menggantinya; launcher mungkin perlu sebentar untuk menampilkan ikon baru.</string>
+    <string name="ingame_app_icon_help">Ikon Shield of Plagas di layar utama Anda. Game dimulai ulang untuk menggantinya; launcher mungkin perlu sebentar untuk menampilkan ikon baru.</string>
     <string name="ingame_app_icon_number">Ikon aplikasi %1$d</string>
     <string name="ingame_app_icon_text">Game dimulai ulang dengan ikon baru. Progres sejak penyimpanan terakhir akan hilang. Di beberapa launcher, ikon perlu diletakkan lagi di layar utama.</string>
 </resources>

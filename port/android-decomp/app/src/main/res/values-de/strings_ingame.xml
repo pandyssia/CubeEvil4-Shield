@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German (Deutsch): the texts of values/strings_ingame.xml, same names and placeholders. -->
 <resources>
-    <string name="ingame_title">CubeEvil4 Optionen</string>
+    <string name="ingame_title">Shield of Plagas Optionen</string>
     <string name="ingame_back">Zurück zum Spiel</string>
 
     <string name="ingame_graphics">Grafik</string>
@@ -259,7 +259,7 @@
 
     <string name="ingame_source">Quelle und Updates</string>
     <string name="ingame_source_line">Mehr zu dieser Portierung unter %1$s</string>
-    <string name="ingame_source_only">CubeEvil4 für Android und OUYA/Potato ist nur hier verfügbar.</string>
+    <string name="ingame_source_only">Shield of Plagas ist ein Fork von CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), geändert von pandyssia.</string>
     <string name="ingame_source_avoid">Vermeide den Download von Fremdseiten oder Spieleplattformen.</string>
     <string name="ingame_unofficial_title">Inoffizielle Version</string>
     <string name="ingame_unofficial_text">Diese App ist nicht mit der Signatur des Entwicklers signiert und kann verändert worden sein. Das offizielle CubeEvil4 gibt es nur unter github.com/Andiweli/CubeEvil4-Android.</string>
@@ -612,7 +612,7 @@
     <string name="ingame_limit_cpu">der Prozessor</string>
     <string name="ingame_limit_both">der Grafikchip, der Prozessor nahe an seiner Grenze</string>
     <string name="ingame_limit_none">nichts Auffälliges</string>
-    <string name="ingame_bench_welcome">Willkommen bei CubeEvil4</string>
+    <string name="ingame_bench_welcome">Willkommen bei Shield of Plagas</string>
     <string name="ingame_bench_redo">Neu messen</string>
     <string name="ingame_bench_redo_text">Neu: Der Benchmark lässt jetzt eine Reserve für schwerere Stellen, damit die Auflösung beim Spielen ruhig bleibt. Deine Einstellungen bleiben, wie sie sind, solange du den neuen Vorschlag nicht annimmst.</string>
     <string name="ingame_bench_text">Die App misst, was dieses Gerät schafft, und schlägt die besten Einstellungen vor. Das Spiel springt dafür an den Steg am See (Regen, Wasser, Nebel), die Kamera dreht sich um die Spielfigur. Das dauert etwa 2–3 Minuten, der Ton ist aus. Danach bist du wieder dort, wo du warst. B / Zurück bricht ab.</string>
@@ -637,7 +637,7 @@
     <string name="ingame_bench_check">Prüfung · %1$s · gerade %2$d FPS · B / Zurück: abbrechen</string>
     <string name="ingame_bench_before">Einstellungen vorher</string>
     <string name="ingame_bench_update">Neu: Leistungsprofile</string>
-    <string name="ingame_bench_update_text">CubeEvil4 kann jetzt dieses Gerät messen und die besten Einstellungen vorschlagen (etwa 3 Minuten, aus dem Titelmenü oder beim freien Spielen). Deine Einstellungen bleiben, wie sie sind, solange du keinen Vorschlag annimmst.</string>
+    <string name="ingame_bench_update_text">Shield of Plagas kann jetzt dieses Gerät messen und die besten Einstellungen vorschlagen (etwa 3 Minuten, aus dem Titelmenü oder beim freien Spielen). Deine Einstellungen bleiben, wie sie sind, solange du keinen Vorschlag annimmst.</string>
     <string name="ingame_bench_now">Jetzt messen</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Renderer</string>
@@ -841,7 +841,7 @@
     <string name="ingame_achv_31_text">Beende das Spiel mit höchstens 2 Heilmitteln pro Kapitel</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">App-Symbol</string>
-    <string name="ingame_app_icon_help">Das Symbol von CubeEvil4 auf deinem Startbildschirm. Das Spiel startet dafür neu; dein Launcher braucht eventuell einen Moment, bis er das neue Symbol zeigt.</string>
+    <string name="ingame_app_icon_help">Das Symbol von Shield of Plagas auf deinem Startbildschirm. Das Spiel startet dafür neu; dein Launcher braucht eventuell einen Moment, bis er das neue Symbol zeigt.</string>
     <string name="ingame_app_icon_number">App-Symbol %1$d</string>
     <string name="ingame_app_icon_text">Das Spiel startet mit dem neuen Symbol neu. Fortschritt seit dem letzten Speichern geht verloren. Bei manchen Launchern musst du das Symbol danach neu auf den Startbildschirm legen.</string>
 </resources>

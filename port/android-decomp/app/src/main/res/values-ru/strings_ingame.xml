@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Russian (Русский): the texts of values/strings_ingame.xml, same names and placeholders. -->
 <resources>
-    <string name="ingame_title">Настройки CubeEvil4</string>
+    <string name="ingame_title">Настройки Shield of Plagas</string>
     <string name="ingame_back">Вернуться в игру</string>
 
     <string name="ingame_graphics">Графика</string>
@@ -259,7 +259,7 @@
 
     <string name="ingame_source">Исходный код и обновления</string>
     <string name="ingame_source_line">Подробнее об этом порте: %1$s</string>
-    <string name="ingame_source_only">CubeEvil4 для Android и OUYA/Potato доступен только здесь.</string>
+    <string name="ingame_source_only">Shield of Plagas — это форк CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), изменённый pandyssia.</string>
     <string name="ingame_source_avoid">Не скачивайте его с других сайтов или игровых платформ.</string>
     <string name="ingame_unofficial_title">Неофициальная версия</string>
     <string name="ingame_unofficial_text">Это приложение не подписано подписью разработчика и могло быть изменено. Официальный CubeEvil4 доступен только на github.com/Andiweli/CubeEvil4-Android.</string>
@@ -618,7 +618,7 @@
     <string name="ingame_limit_cpu">процессор</string>
     <string name="ingame_limit_both">графический чип, процессор близок к пределу</string>
     <string name="ingame_limit_none">ничего заметного</string>
-    <string name="ingame_bench_welcome">Добро пожаловать в CubeEvil4</string>
+    <string name="ingame_bench_welcome">Добро пожаловать в Shield of Plagas</string>
     <string name="ingame_bench_redo">Измерить заново</string>
     <string name="ingame_bench_redo_text">Новое: тест теперь оставляет запас для более тяжёлых мест, чтобы разрешение во время игры оставалось стабильным. Ваши настройки не меняются, пока вы не примете новое предложение.</string>
     <string name="ingame_bench_text">Приложение измеряет возможности устройства и предлагает лучшие настройки. Для этого игра переходит к причалу у озера (дождь, вода, туман), а камера вращается вокруг персонажа. Это займёт около 2–3 минут; звук выключен. Затем вы вернётесь туда, где были. B / Назад отменяет.</string>
@@ -643,7 +643,7 @@
     <string name="ingame_bench_check">Проверка · %1$s · сейчас %2$d FPS · B / Назад: отмена</string>
     <string name="ingame_bench_before">прежние настройки</string>
     <string name="ingame_bench_update">Новое: профили производительности</string>
-    <string name="ingame_bench_update_text">CubeEvil4 теперь может измерить это устройство и предложить лучшие настройки (около 3 минут, из главного меню или во время свободной игры). Ваши настройки не меняются, пока вы не примените предложение.</string>
+    <string name="ingame_bench_update_text">Shield of Plagas теперь может измерить это устройство и предложить лучшие настройки (около 3 минут, из главного меню или во время свободной игры). Ваши настройки не меняются, пока вы не примените предложение.</string>
     <string name="ingame_bench_now">Измерить сейчас</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Рендерер</string>
@@ -847,7 +847,7 @@
     <string name="ingame_achv_31_text">Пройдите игру, используя не больше 2 лечебных предметов за главу</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">Значок приложения</string>
-    <string name="ingame_app_icon_help">Значок CubeEvil4 на главном экране. Для смены игра перезапустится; лаунчеру может понадобиться немного времени, чтобы показать новый значок.</string>
+    <string name="ingame_app_icon_help">Значок Shield of Plagas на главном экране. Для смены игра перезапустится; лаунчеру может понадобиться немного времени, чтобы показать новый значок.</string>
     <string name="ingame_app_icon_number">Значок приложения %1$d</string>
     <string name="ingame_app_icon_text">Игра перезапустится с новым значком. Прогресс с последнего сохранения будет потерян. В некоторых лаунчерах значок придётся снова разместить на главном экране.</string>
 </resources>

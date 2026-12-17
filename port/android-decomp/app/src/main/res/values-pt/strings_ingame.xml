@@ -2,7 +2,7 @@
 <!-- Portuguese (Português, worded for Brazil; Portugal gets the same texts): the texts of
      values/strings_ingame.xml, same names and placeholders. -->
 <resources>
-    <string name="ingame_title">Opções do CubeEvil4</string>
+    <string name="ingame_title">Opções do Shield of Plagas</string>
     <string name="ingame_back">Voltar ao jogo</string>
 
     <string name="ingame_graphics">Gráficos</string>
@@ -260,7 +260,7 @@
 
     <string name="ingame_source">Código-fonte e atualizações</string>
     <string name="ingame_source_line">Mais sobre este port em %1$s</string>
-    <string name="ingame_source_only">CubeEvil4 para Android e OUYA/Potato só está disponível aqui.</string>
+    <string name="ingame_source_only">Shield of Plagas é um fork de CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modificado por pandyssia.</string>
     <string name="ingame_source_avoid">Evite baixá-lo de outros sites ou plataformas de jogos.</string>
     <string name="ingame_unofficial_title">Versão não oficial</string>
     <string name="ingame_unofficial_text">Este app não está assinado com a assinatura do desenvolvedor e pode ter sido modificado. O CubeEvil4 oficial só está disponível em github.com/Andiweli/CubeEvil4-Android.</string>
@@ -616,7 +616,7 @@
     <string name="ingame_limit_cpu">o processador</string>
     <string name="ingame_limit_both">o chip gráfico, o processador perto do seu limite</string>
     <string name="ingame_limit_none">nada notável</string>
-    <string name="ingame_bench_welcome">Bem-vindo ao CubeEvil4</string>
+    <string name="ingame_bench_welcome">Bem-vindo ao Shield of Plagas</string>
     <string name="ingame_bench_redo">Medir de novo</string>
     <string name="ingame_bench_redo_text">Novo: o benchmark agora deixa uma reserva para os lugares mais pesados, para que a resolução fique estável enquanto você joga. Suas configurações ficam como estão enquanto você não aceitar a nova sugestão.</string>
     <string name="ingame_bench_text">O app mede o que este dispositivo consegue e sugere as melhores configurações. Para isso o jogo vai ao cais do lago (chuva, água, neblina) e a câmera gira ao redor do personagem. Leva cerca de 2–3 minutos; o som fica desligado. Depois você volta para onde estava. B / Voltar cancela.</string>
@@ -641,7 +641,7 @@
     <string name="ingame_bench_check">Teste · %1$s · agora %2$d FPS · B / Voltar: cancelar</string>
     <string name="ingame_bench_before">configurações anteriores</string>
     <string name="ingame_bench_update">Novo: perfis de desempenho</string>
-    <string name="ingame_bench_update_text">O CubeEvil4 agora pode medir este dispositivo e sugerir as melhores configurações (cerca de 3 minutos, no menu do título ou enquanto você joga livremente). Suas configurações ficam como estão enquanto você não aplicar uma sugestão.</string>
+    <string name="ingame_bench_update_text">O Shield of Plagas agora pode medir este dispositivo e sugerir as melhores configurações (cerca de 3 minutos, no menu do título ou enquanto você joga livremente). Suas configurações ficam como estão enquanto você não aplicar uma sugestão.</string>
     <string name="ingame_bench_now">Medir agora</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Renderizador</string>
@@ -845,7 +845,7 @@
     <string name="ingame_achv_31_text">Complete o jogo usando no máximo 2 itens de cura por capítulo</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">Ícone do app</string>
-    <string name="ingame_app_icon_help">O ícone do CubeEvil4 na sua tela inicial. O jogo reinicia para trocá-lo; o launcher pode levar um momento para mostrar o novo ícone.</string>
+    <string name="ingame_app_icon_help">O ícone do Shield of Plagas na sua tela inicial. O jogo reinicia para trocá-lo; o launcher pode levar um momento para mostrar o novo ícone.</string>
     <string name="ingame_app_icon_number">Ícone do app %1$d</string>
     <string name="ingame_app_icon_text">O jogo reinicia com o novo ícone. O progresso desde o último salvamento é perdido. Em alguns launchers é preciso colocar o ícone na tela inicial de novo.</string>
 </resources>

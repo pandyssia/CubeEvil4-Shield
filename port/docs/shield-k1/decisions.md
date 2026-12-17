@@ -21,6 +21,7 @@ Source: the fork owner's messages in the analysis session of 2026-12-11. These a
 | D15 | Picture options stay optional and plainly named | "Smooth cutout edges" (off by default), "2x anisotropic" to "16x anisotropic", "Distance sharpness" (Normal, Sharp, Sharpest); the "GameCube look" button was removed (2026-12-16). |
 | D16 | Documentation cleanup is limited to the fork's own files | Upstream's documents are left as they are (2026-12-16). |
 | D17 | Ask before starting a build | Includes a push that triggers the GitHub workflow (2026-12-16). |
+| D18 | The fork is released as "Shield of Plagas", versions from 1.0.0 | Upstream’s licence reserves the name "CubeEvil4" for modified versions; the app credits "CubeEvil4 by Andiweli" with the address. The app ID `com.ast.cubeevil4` is kept, so installed data stays. Release tags: `shield-of-plagas-<version>` (2026-12-17). |
 
 ## Constraints inherited from upstream (still binding)
 

@@ -226,7 +226,7 @@ public class CoreMenuRowsTest {
           root.setLayoutDirection(config.getLayoutDirection());
           String only = activity.getString(R.string.ingame_source_only);
           String avoid = activity.getString(R.string.ingame_source_avoid);
-          for (String kept : new String[] {"CubeEvil4", "Android", "OUYA/Potato"})
+          for (String kept : new String[] {"CubeEvil4 by Andiweli", "Shield of Plagas", "pandyssia"})
             assertTrue(language + ": keeps " + kept, only.contains(kept));
           TextView note = textIn(root, only + "\n" + avoid);
           assertNotNull(language + ": the note", note);

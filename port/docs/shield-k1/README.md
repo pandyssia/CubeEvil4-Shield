@@ -48,7 +48,7 @@
 3. The village fight and r104 are limited by the render thread, r106 by the GPU (sections 19, 20).
 4. Grain or dithering the owner sees: needs a PNG screenshot (section 20).
 5. Before the layer thread is used on any other device: core placement and the performance hint do not know about it, and `coreCpuUs` times it instead of the game thread.
-6. License check of upstream (the app's name among other terms) before publishing builds from the fork.
+6. Releases: the name is "Shield of Plagas" (decisions.md D18). Notes go in `port/android-decomp/docs/releases/shield-of-plagas-<version>.md`; bump `versionName` and `versionCode` in `port/android-decomp/app/build.gradle`.
 
 ## Branches
 
