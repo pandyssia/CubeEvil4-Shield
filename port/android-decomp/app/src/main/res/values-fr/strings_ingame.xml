@@ -3,7 +3,7 @@
      Before : and ? a no-break space, written \u00A0 (Android's resource build turns the
      character itself into a normal space), as French typography wants it. -->
 <resources>
-    <string name="ingame_title">Options Shield of Plagas</string>
+    <string name="ingame_title">Options ShieldEvil4</string>
     <string name="ingame_back">Retour au jeu</string>
 
     <string name="ingame_graphics">Graphismes</string>
@@ -261,7 +261,7 @@
 
     <string name="ingame_source">Code source et mises à jour</string>
     <string name="ingame_source_line">Plus d’infos sur ce portage\u00A0: %1$s</string>
-    <string name="ingame_source_only">Shield of Plagas est un fork de CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modifié par pandyssia.</string>
+    <string name="ingame_source_only">ShieldEvil4 est un fork de CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modifié par pandyssia.</string>
     <string name="ingame_source_avoid">Évitez de le télécharger sur d’autres sites ou plateformes de jeux.</string>
     <string name="ingame_unofficial_title">Version non officielle</string>
     <string name="ingame_unofficial_text">Cette application n’est pas signée avec la signature de son développeur et a pu être modifiée. Le CubeEvil4 officiel n’est disponible que sur github.com/Andiweli/CubeEvil4-Android.</string>
@@ -617,7 +617,7 @@
     <string name="ingame_limit_cpu">le processeur</string>
     <string name="ingame_limit_both">la puce graphique, le processeur proche de sa limite</string>
     <string name="ingame_limit_none">rien de notable</string>
-    <string name="ingame_bench_welcome">Bienvenue dans Shield of Plagas</string>
+    <string name="ingame_bench_welcome">Bienvenue dans ShieldEvil4</string>
     <string name="ingame_bench_redo">Mesurer à nouveau</string>
     <string name="ingame_bench_redo_text">Nouveau\u00A0: le benchmark garde maintenant une réserve pour les endroits plus lourds, pour que la résolution reste stable pendant que tu joues. Tes réglages restent tels quels tant que tu n\'acceptes pas la nouvelle proposition.</string>
     <string name="ingame_bench_text">L\'app mesure ce que cet appareil peut faire et propose les meilleurs réglages. Le jeu se rend pour cela au ponton du lac (pluie, eau, brouillard) et la caméra tourne autour du personnage. Cela prend environ 2 à 3 minutes ; le son est coupé. Ensuite, tu reviens là où tu étais. B / Retour annule.</string>
@@ -642,7 +642,7 @@
     <string name="ingame_bench_check">Vérification · %1$s · actuel %2$d FPS · B / Retour : annuler</string>
     <string name="ingame_bench_before">réglages d\'avant</string>
     <string name="ingame_bench_update">Nouveau : profils de performances</string>
-    <string name="ingame_bench_update_text">Shield of Plagas peut maintenant mesurer cet appareil et proposer les meilleurs réglages (environ 3 minutes, depuis le menu titre ou en jeu libre). Tes réglages restent tels quels tant que tu n\'appliques pas une proposition.</string>
+    <string name="ingame_bench_update_text">ShieldEvil4 peut maintenant mesurer cet appareil et proposer les meilleurs réglages (environ 3 minutes, depuis le menu titre ou en jeu libre). Tes réglages restent tels quels tant que tu n\'appliques pas une proposition.</string>
     <string name="ingame_bench_now">Mesurer maintenant</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Moteur de rendu</string>
@@ -846,7 +846,7 @@
     <string name="ingame_achv_31_text">Terminez le jeu en utilisant au plus 2 objets de soin par chapitre</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">Icône de l’app</string>
-    <string name="ingame_app_icon_help">L’icône de Shield of Plagas sur votre écran d’accueil. Le jeu redémarre pour la changer\u00A0; votre lanceur peut mettre un instant à afficher la nouvelle icône.</string>
+    <string name="ingame_app_icon_help">L’icône de ShieldEvil4 sur votre écran d’accueil. Le jeu redémarre pour la changer\u00A0; votre lanceur peut mettre un instant à afficher la nouvelle icône.</string>
     <string name="ingame_app_icon_number">Icône de l’app %1$d</string>
     <string name="ingame_app_icon_text">Le jeu redémarre avec la nouvelle icône. La progression depuis la dernière sauvegarde est perdue. Sur certains lanceurs, il faut replacer l’icône sur l’écran d’accueil.</string>
 </resources>

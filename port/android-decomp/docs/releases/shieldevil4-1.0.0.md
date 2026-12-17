@@ -1,4 +1,4 @@
-# Shield of Plagas 1.0.0
+# ShieldEvil4 1.0.0
 
 A fork of [CubeEvil4 by Andiweli](https://github.com/Andiweli/CubeEvil4-Android), modified by
 [pandyssia](https://github.com/pandyssia) for the NVIDIA Shield Tablet. Not the original CubeEvil4 and not an
@@ -26,7 +26,7 @@ For 32-bit ARM with VFPv4 (Cortex-A7, A15 or newer), Android 7.0 or later. Teste
 - Clearer help texts; the anisotropic filter choices are spelled out.
 - No update check; links point to this fork.
 
-Source code: the tag `shield-of-plagas-1.0.0` of this repository, under the licences in [LICENSE](../../../../LICENSE)
+Source code: the tag `shieldevil4-1.0.0` of this repository, under the licences in [LICENSE](../../../../LICENSE)
 and [port/LICENSE](../../../LICENSE).
 
 ---

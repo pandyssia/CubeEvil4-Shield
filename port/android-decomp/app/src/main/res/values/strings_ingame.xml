@@ -9,7 +9,7 @@
 -->
 <resources>
     <!-- the menu's top -->
-    <string name="ingame_title">Shield of Plagas Options</string>
+    <string name="ingame_title">ShieldEvil4 Options</string>
     <string name="ingame_back">Back to the game</string>
 
     <!-- Graphics -->
@@ -274,7 +274,7 @@
     <string name="ingame_source">Source and updates</string>
     <string name="ingame_source_line">More on this port at %1$s</string>
     <!-- the note under the link: the fork and its origin (port/LICENSE, additional terms); the names stay as they are in every language -->
-    <string name="ingame_source_only">Shield of Plagas is a fork of CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modified by pandyssia.</string>
+    <string name="ingame_source_only">ShieldEvil4 is a fork of CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modified by pandyssia.</string>
     <string name="ingame_source_avoid">Avoid downloading it from other sites or game platforms.</string>
     <!-- the warning of a release build signed with another key than the author's, at each start (UnofficialWarning; the project owner, 16.11.2026): CubeEvil4 and the GitHub address stay as they are -->
     <string name="ingame_unofficial_title">Unofficial version</string>
@@ -630,7 +630,7 @@
     <string name="ingame_limit_cpu">the processor</string>
     <string name="ingame_limit_both">the graphics chip, the processor close to its limit</string>
     <string name="ingame_limit_none">nothing noticeable</string>
-    <string name="ingame_bench_welcome">Welcome to Shield of Plagas</string>
+    <string name="ingame_bench_welcome">Welcome to ShieldEvil4</string>
     <string name="ingame_bench_redo">Measure again</string>
     <string name="ingame_bench_redo_text">New: the benchmark now leaves a reserve for heavier places, so the resolution stays steady while you play. Your settings stay as they are unless you accept the new suggestion.</string>
     <string name="ingame_bench_text">The app measures what this device can do and suggests the best settings. The game goes to the lake\'s dock for it (rain, water, fog) and the view turns around the player. It takes about 2–3 minutes; the sound is off. Afterwards you are back where you were. B / Back cancels.</string>
@@ -655,7 +655,7 @@
     <string name="ingame_bench_check">Check · %1$s · now %2$d FPS · B / Back: cancel</string>
     <string name="ingame_bench_before">settings before</string>
     <string name="ingame_bench_update">New: performance profiles</string>
-    <string name="ingame_bench_update_text">Shield of Plagas can now measure this device and suggest the best settings (about 3 minutes, from the title menu or while you play freely). Your settings stay as they are unless you apply a suggestion.</string>
+    <string name="ingame_bench_update_text">ShieldEvil4 can now measure this device and suggest the best settings (about 3 minutes, from the title menu or while you play freely). Your settings stay as they are unless you apply a suggestion.</string>
     <string name="ingame_bench_now">Measure now</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Renderer</string>
@@ -859,7 +859,7 @@
     <string name="ingame_achv_31_text">Complete the game using no more than 2 healing items per chapter</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">App icon</string>
-    <string name="ingame_app_icon_help">The icon of Shield of Plagas on your home screen. The game restarts to change it; your launcher may take a moment to show the new icon.</string>
+    <string name="ingame_app_icon_help">The icon of ShieldEvil4 on your home screen. The game restarts to change it; your launcher may take a moment to show the new icon.</string>
     <string name="ingame_app_icon_number">App icon %1$d</string>
     <string name="ingame_app_icon_text">The game restarts with the new icon. Progress since your last save is lost. On some launchers the icon has to be placed on the home screen again.</string>
 </resources>

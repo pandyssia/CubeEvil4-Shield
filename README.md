@@ -1,4 +1,4 @@
-# Shield of Plagas
+# ShieldEvil4
 
 A fork of **[CubeEvil4 by Andiweli](https://github.com/Andiweli/CubeEvil4-Android)**, modified by
 [pandyssia](https://github.com/pandyssia) to run well on the **NVIDIA Shield Tablet** (Tegra K1,
@@ -7,7 +7,7 @@ A fork of **[CubeEvil4 by Andiweli](https://github.com/Andiweli/CubeEvil4-Androi
 **Download:** [releases](https://github.com/pandyssia/CubeEvil4-Shield/releases). Current version: 1.0.0, based on
 CubeEvil4 1.3.5.
 
-Shield of Plagas is an unofficial, non-commercial fan port that runs the original code of the GameCube
+ShieldEvil4 is an unofficial, non-commercial fan port that runs the original code of the GameCube
 version of Resident Evil 4 natively on Android. This repository contains no game data: you need your
 own images of both discs of your own copy.
 

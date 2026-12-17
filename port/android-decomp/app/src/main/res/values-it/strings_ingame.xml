@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian (Italiano): the texts of values/strings_ingame.xml, same names and placeholders. -->
 <resources>
-    <string name="ingame_title">Opzioni Shield of Plagas</string>
+    <string name="ingame_title">Opzioni ShieldEvil4</string>
     <string name="ingame_back">Torna al gioco</string>
 
     <string name="ingame_graphics">Grafica</string>
@@ -259,7 +259,7 @@
 
     <string name="ingame_source">Codice sorgente e aggiornamenti</string>
     <string name="ingame_source_line">Maggiori informazioni su questo port: %1$s</string>
-    <string name="ingame_source_only">Shield of Plagas è un fork di CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modificato da pandyssia.</string>
+    <string name="ingame_source_only">ShieldEvil4 è un fork di CubeEvil4 by Andiweli (github.com/Andiweli/CubeEvil4-Android), modificato da pandyssia.</string>
     <string name="ingame_source_avoid">Evita di scaricarlo da altri siti o piattaforme di gioco.</string>
     <string name="ingame_unofficial_title">Versione non ufficiale</string>
     <string name="ingame_unofficial_text">Questa app non è firmata con la firma del suo sviluppatore e potrebbe essere stata modificata. Il CubeEvil4 ufficiale è disponibile solo su github.com/Andiweli/CubeEvil4-Android.</string>
@@ -615,7 +615,7 @@
     <string name="ingame_limit_cpu">il processore</string>
     <string name="ingame_limit_both">il chip grafico, il processore vicino al suo limite</string>
     <string name="ingame_limit_none">niente di particolare</string>
-    <string name="ingame_bench_welcome">Benvenuto in Shield of Plagas</string>
+    <string name="ingame_bench_welcome">Benvenuto in ShieldEvil4</string>
     <string name="ingame_bench_redo">Misura di nuovo</string>
     <string name="ingame_bench_redo_text">Novità: il benchmark ora lascia una riserva per i punti più pesanti, così la risoluzione resta stabile mentre giochi. Le tue impostazioni restano come sono finché non accetti il nuovo suggerimento.</string>
     <string name="ingame_bench_text">L\'app misura cosa può fare questo dispositivo e suggerisce le impostazioni migliori. Il gioco va al pontile del lago (pioggia, acqua, nebbia) e la visuale ruota attorno al personaggio. Ci vogliono circa 2–3 minuti; l\'audio è spento. Poi torni dove eri. B / Indietro annulla.</string>
@@ -640,7 +640,7 @@
     <string name="ingame_bench_check">Verifica · %1$s · ora %2$d FPS · B / Indietro: annulla</string>
     <string name="ingame_bench_before">impostazioni di prima</string>
     <string name="ingame_bench_update">Novità: profili prestazioni</string>
-    <string name="ingame_bench_update_text">Shield of Plagas ora può misurare questo dispositivo e suggerire le impostazioni migliori (circa 3 minuti, dal menu del titolo o mentre giochi liberamente). Le tue impostazioni restano come sono finché non applichi un suggerimento.</string>
+    <string name="ingame_bench_update_text">ShieldEvil4 ora può misurare questo dispositivo e suggerire le impostazioni migliori (circa 3 minuti, dal menu del titolo o mentre giochi liberamente). Le tue impostazioni restano come sono finché non applichi un suggerimento.</string>
     <string name="ingame_bench_now">Misura ora</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">Renderer</string>
@@ -844,7 +844,7 @@
     <string name="ingame_achv_31_text">Completa il gioco usando al massimo 2 oggetti curativi per capitolo</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">Icona dell\'app</string>
-    <string name="ingame_app_icon_help">L\'icona di Shield of Plagas nella schermata Home. Il gioco si riavvia per cambiarla; il launcher può impiegare un momento a mostrare la nuova icona.</string>
+    <string name="ingame_app_icon_help">L\'icona di ShieldEvil4 nella schermata Home. Il gioco si riavvia per cambiarla; il launcher può impiegare un momento a mostrare la nuova icona.</string>
     <string name="ingame_app_icon_number">Icona dell\'app %1$d</string>
     <string name="ingame_app_icon_text">Il gioco si riavvia con la nuova icona. I progressi dall\'ultimo salvataggio vanno persi. Con alcuni launcher bisogna rimettere l\'icona nella schermata Home.</string>
 </resources>

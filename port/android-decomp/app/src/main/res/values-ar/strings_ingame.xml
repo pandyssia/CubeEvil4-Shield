@@ -5,7 +5,7 @@
      left-to-right mark &#x200E; keeps "1280 × 672" and ".gci" in their order. The FPS display
      stays left to right (CoreActivity). tools/check_translations.py checks all three. -->
 <resources>
-    <string name="ingame_title">‏خيارات Shield of Plagas</string>
+    <string name="ingame_title">‏خيارات ShieldEvil4</string>
     <string name="ingame_back">العودة إلى اللعبة</string>
 
     <string name="ingame_graphics">الرسومات</string>
@@ -263,7 +263,7 @@
 
     <string name="ingame_source">الشيفرة المصدرية والتحديثات</string>
     <string name="ingame_source_line">المزيد عن هذه النسخة المنقولة على %1$s</string>
-    <string name="ingame_source_only">&#x200F;Shield of Plagas نسخة متفرعة من CubeEvil4 by Andiweli (&#x200E;github.com/Andiweli/CubeEvil4-Android&#x200E;)، عدّلها pandyssia.</string>
+    <string name="ingame_source_only">&#x200F;ShieldEvil4 نسخة متفرعة من CubeEvil4 by Andiweli (&#x200E;github.com/Andiweli/CubeEvil4-Android&#x200E;)، عدّلها pandyssia.</string>
     <string name="ingame_source_avoid">تجنّب تنزيله من مواقع أخرى أو من منصات الألعاب.</string>
     <string name="ingame_unofficial_title">نسخة غير رسمية</string>
     <string name="ingame_unofficial_text">هذا التطبيق غير موقَّع بتوقيع مطوّره وربما عُدِّل. لا يتوفر CubeEvil4 الرسمي إلا على github.com/Andiweli/CubeEvil4-Android.</string>
@@ -629,7 +629,7 @@
     <string name="ingame_limit_cpu">المعالج</string>
     <string name="ingame_limit_both">شريحة الرسوميات، والمعالج قريب من حده</string>
     <string name="ingame_limit_none">لا شيء لافت</string>
-    <string name="ingame_bench_welcome">مرحبًا بك في Shield of Plagas</string>
+    <string name="ingame_bench_welcome">مرحبًا بك في ShieldEvil4</string>
     <string name="ingame_bench_redo">القياس من جديد</string>
     <string name="ingame_bench_redo_text">جديد: يترك اختبار الأداء الآن هامشًا للأماكن الأثقل، لتبقى الدقة ثابتة أثناء اللعب. تبقى إعداداتك كما هي ما لم تقبل الاقتراح الجديد.</string>
     <string name="ingame_bench_text">يقيس التطبيق قدرات هذا الجهاز ويقترح أفضل الإعدادات. ولذلك تنتقل اللعبة إلى رصيف البحيرة (مطر، ماء، ضباب) وتدور الكاميرا حول الشخصية. يستغرق ذلك نحو 2–3 دقائق؛ والصوت مطفأ. بعدها تعود إلى حيث كنت. B / رجوع يلغي.</string>
@@ -654,7 +654,7 @@
     <string name="ingame_bench_check">فحص · %1$s · الآن %2$d FPS · B / رجوع: إلغاء</string>
     <string name="ingame_bench_before">الإعدادات السابقة</string>
     <string name="ingame_bench_update">جديد: ملفات الأداء</string>
-    <string name="ingame_bench_update_text">يمكن لـ Shield of Plagas الآن قياس هذا الجهاز واقتراح أفضل الإعدادات (نحو 3 دقائق، من قائمة العنوان أو أثناء اللعب الحر). تبقى إعداداتك كما هي ما لم تطبّق اقتراحًا.</string>
+    <string name="ingame_bench_update_text">يمكن لـ ShieldEvil4 الآن قياس هذا الجهاز واقتراح أفضل الإعدادات (نحو 3 دقائق، من قائمة العنوان أو أثناء اللعب الحر). تبقى إعداداتك كما هي ما لم تطبّق اقتراحًا.</string>
     <string name="ingame_bench_now">قِس الآن</string>
     <!-- the renderer (port/docs/vulkan-bauplan.md E7) -->
     <string name="ingame_renderer">العارض</string>
@@ -858,7 +858,7 @@
     <string name="ingame_achv_31_text">أكمل اللعبة دون استخدام أكثر من عنصرَي علاج في كل فصل</string>
     <!-- MANAGEMENT -> App icon (1.3.5) -->
     <string name="ingame_app_icon">أيقونة التطبيق</string>
-    <string name="ingame_app_icon_help">أيقونة Shield of Plagas على شاشتك الرئيسية. يُعاد تشغيل اللعبة لتغييرها، وقد يحتاج المشغّل لحظة حتى يعرض الأيقونة الجديدة.</string>
+    <string name="ingame_app_icon_help">أيقونة ShieldEvil4 على شاشتك الرئيسية. يُعاد تشغيل اللعبة لتغييرها، وقد يحتاج المشغّل لحظة حتى يعرض الأيقونة الجديدة.</string>
     <string name="ingame_app_icon_number">أيقونة التطبيق %1$d</string>
     <string name="ingame_app_icon_text">سيُعاد تشغيل اللعبة بالأيقونة الجديدة. سيُفقد التقدم منذ آخر حفظ. في بعض المشغّلات يجب وضع الأيقونة على الشاشة الرئيسية من جديد.</string>
 </resources>
