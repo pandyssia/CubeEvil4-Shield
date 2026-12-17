@@ -1,4 +1,4 @@
-# Builds the ShieldEvil4 app (debug APK of the "core" flavour) on GitHub's runners:
+# Builds the ShieldEvil4 app (release APK of the "core" flavour) on GitHub's runners:
 # the game core with the NDK (port/tools/whole_build_android.sh), then Gradle.
 # No game files are needed or included.
 #
@@ -71,17 +71,17 @@ jobs:
 
       - name: Build the APK
         working-directory: port/android-decomp
-        run: bash ./gradlew --no-daemon :app:assembleCoreDebug
+        run: bash ./gradlew --no-daemon :app:assembleCoreRelease
 
       # the file testers get: ShieldEvil4-<versionName>.apk
       - name: Name the APK
-        working-directory: port/android-decomp/app/build/outputs/apk/core/debug
+        working-directory: port/android-decomp/app/build/outputs/apk/core/release
         run: |
           version=$(sed -n "s/^ *versionName '\(.*\)'/\1/p" ../../../../../build.gradle)
           test -n "$version"
-          mv app-core-debug.apk "ShieldEvil4-$version.apk"
+          mv app-core-release-unsigned.apk "ShieldEvil4-$version.apk"
 
-      # replaces Gradle's throwaway debug signature
+      # Gradle leaves a release APK unsigned
       - name: Sign the APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -89,14 +89,19 @@ jobs:
         run: |
           if [ -z "$KEYSTORE_BASE64" ]; then
             echo "::warning::No ANDROID_KEYSTORE_BASE64 secret: this APK has a throwaway signature."
-            exit 0
           fi
           keystore="$RUNNER_TEMP/signing.keystore"
           trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$keystore"
+          else
+            export KEYSTORE_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+              -alias throwaway -keyalg RSA -keysize 2048 -validity 10000 -dname CN=throwaway
+          fi
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           # no alias given: the keystore must hold one key, with the keystore's password
-          for apk in port/android-decomp/app/build/outputs/apk/core/debug/*.apk; do
+          for apk in port/android-decomp/app/build/outputs/apk/core/release/*.apk; do
             "$tools/apksigner" sign --ks "$keystore" --ks-pass env:KEYSTORE_PASSWORD "$apk"
             "$tools/apksigner" verify --print-certs "$apk"
           done
@@ -104,7 +109,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: ShieldEvil4-${{ github.sha }}
-          path: port/android-decomp/app/build/outputs/apk/core/debug/*.apk
+          path: port/android-decomp/app/build/outputs/apk/core/release/*.apk
           if-no-files-found: error
 
       # unstripped core libraries, to symbolize simpleperf profiles of this APK

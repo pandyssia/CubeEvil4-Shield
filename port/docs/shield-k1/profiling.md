@@ -9,6 +9,7 @@ From the owner's PC with `adb`, game running at the spot to measure.
 - Test switches: `am force-stop com.ast.cubeevil4`, then `am start -n com.ast.cubeevil4/com.ast.re4decomp.MainActivity --es coreSettings 'NAME=1'`. They last until the app is closed. Useful: `RE4_GX_THREADS`, `RE4_GX_REUSE` (0 off, 1 on, 2 check).
 - Log: `/sdcard/Android/data/com.ast.cubeevil4/files/logs/core-log.txt`; every 600 pictures it gives the game thread's time, the render thread's split and the ring copy.
 - Thread load: read `/proc/<pid>/task/*/stat` twice, 40 s apart.
+- The GitHub APK is a release build since 2026-12-17, which `run-as` refuses: profiling needs a debug build (`assembleCoreDebug` in the workflow).
 - Profiler: the 32-bit ARM `simpleperf` from AOSP, copied to `/data/local/tmp`, then into the app's folder with `run-as com.ast.cubeevil4 cp`. First `adb shell setprop security.perf_harden 0` (lasts until reboot).
 - Record with `-e cpu-clock -f 2000` for 30 s; DWARF call chains do not work on this device. Report: `run-as com.ast.cubeevil4 ./simpleperf report -i perf.data --tids <tid> --sort dso,symbol`.
 - Function names need the unstripped libraries of the same build (artifact `symbols-<commit>`, kept 14 days).

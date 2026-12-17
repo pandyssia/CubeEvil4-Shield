@@ -51,12 +51,12 @@ and notes with all measurements in [port/docs/shield-k1/](port/docs/shield-k1/RE
 ## Building
 
 [GitHub Actions](https://github.com/pandyssia/CubeEvil4-Shield/actions/workflows/android.yml) builds
-the game core and a debug APK on every push that changes the code, and it can be started by hand. Each
+the game core and a release APK on every push that changes the code, and it can be started by hand. Each
 successful run offers:
 
 | Artifact | Contents |
 |---|---|
-| `ShieldEvil4-<commit>` | the APK (`ShieldEvil4-<version>.apk`) |
+| `ShieldEvil4-<commit>` | the APK (`ShieldEvil4-<version>.apk`, a release build) |
 | `symbols-<commit>` | unstripped core libraries, to read performance profiles (kept 14 days) |
 
 By default the game core is built for `armeabi-v7a` only, which is what the Shield Tablet needs.

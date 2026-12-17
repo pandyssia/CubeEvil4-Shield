@@ -37,6 +37,8 @@ final class OfficialBuild {
       // Google Play app signing key, car flavour com.ast.re4decomp (Play signs the app it hands out with its own key;
       // the owner's Play Console, 23.11.2026)
       "c453588f3a36081083f65a0eec4467cafc63a23e2eef86cdb62beec5e456ec74",
+      // the key of the fork ShieldEvil4 (pandyssia), which GitHub Actions signs with
+      "9221b1b7f23099f2973d593af4ccbe43962e8601c30fb6f0f5f548338b897b50",
   };
 
   /** The app's preferences of this check and the signature whose warning was confirmed (signerKey). */
