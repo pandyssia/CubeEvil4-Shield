@@ -56,7 +56,7 @@ successful run offers:
 
 | Artifact | Contents |
 |---|---|
-| `CubeEvil4-core-debug-<commit>` | the APK |
+| `ShieldEvil4-<commit>` | the APK (`ShieldEvil4-<version>.apk`) |
 | `symbols-<commit>` | unstripped core libraries, to read performance profiles (kept 14 days) |
 
 By default the game core is built for `armeabi-v7a` only, which is what the Shield Tablet needs.

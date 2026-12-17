@@ -1,4 +1,4 @@
-# Builds the CubeEvil4 "core" app (debug APK) on GitHub's runners:
+# Builds the ShieldEvil4 app (debug APK of the "core" flavour) on GitHub's runners:
 # the game core with the NDK (port/tools/whole_build_android.sh), then Gradle.
 # No game files are needed or included.
 #
@@ -73,6 +73,14 @@ jobs:
         working-directory: port/android-decomp
         run: bash ./gradlew --no-daemon :app:assembleCoreDebug
 
+      # the file testers get: ShieldEvil4-<versionName>.apk
+      - name: Name the APK
+        working-directory: port/android-decomp/app/build/outputs/apk/core/debug
+        run: |
+          version=$(sed -n "s/^ *versionName '\(.*\)'/\1/p" ../../../../../build.gradle)
+          test -n "$version"
+          mv app-core-debug.apk "ShieldEvil4-$version.apk"
+
       # replaces Gradle's throwaway debug signature
       - name: Sign the APK
         env:
@@ -95,7 +103,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: CubeEvil4-core-debug-${{ github.sha }}
+          name: ShieldEvil4-${{ github.sha }}
           path: port/android-decomp/app/build/outputs/apk/core/debug/*.apk
           if-no-files-found: error
 
