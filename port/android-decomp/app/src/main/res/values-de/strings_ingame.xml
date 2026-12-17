@@ -95,7 +95,7 @@
     <string name="ingame_info_hud">Information HUD</string>
     <string name="ingame_hud_fps">FPS Spiel/Display</string>
     <string name="ingame_hud_hz">Display-Hz</string>
-    <string name="ingame_hud_time">H:M:S ab Spielstart</string>
+    <string name="ingame_hud_time">H:M:S Spielzeit</string>
     <string name="ingame_hud_help">H:M:S ist die Spielzeit des Spiels, die jeder Spielstand behält, wie auf dem GameCube. Zeit in diesem Menü oder im Hintergrund zählt nicht.</string>
     <string name="ingame_hud_temperature">Temperatur</string>
     <string name="ingame_hud_battery">Akkustand</string>
@@ -147,7 +147,7 @@
     <string name="ingame_view_short">Kurz</string>
     <string name="ingame_view_very_short">Keine</string>
     <string name="ingame_view_far">Weit</string>
-    <string name="ingame_potato_help">Jeder Schalter spart Grafikleistung auf schwächeren Geräten. Partikel: „Weniger“ zeichnet die Hälfte, „Keine“ nur noch Feuer und Explosionen. Schatten &amp; Licht aus lässt Schatten, Lichtschein und Lichtstrahlen weg; die Beleuchtung der Räume bleibt. Treffer, Hinweise und der Laser bleiben immer.</string>
+    <string name="ingame_potato_help">Potato-Modus: Jede Option spart auf schwächeren Geräten Grafikarbeit. Wettereffekte und Spezialeffekte: Aus lässt sie weg. Partikeleffekte: Weniger zeichnet die Hälfte, Keine behält nur Feuer und Explosionen. Schatten &amp; Licht: Aus entfernt Schatten, Linsenleuchten und Lichtstrahlen; die Beleuchtung der Räume bleibt. Treffer, Hinweise und der Laser bleiben immer.</string>
     <string name="ingame_view_help">Sichtweite: Mittel, Kurz und Keine holen den Nebel näher und lassen weg, was dahinter liegt; das hilft schwächeren Handys bei niedriger Auflösung. Keine ist die kürzeste, für langsame Handys. Weit rückt den Nebel weiter weg: Du siehst weiter, aber es kostet am meisten. Räume ohne Distanznebel bleiben, wie sie sind.</string>
     <string name="ingame_rt_shadows">Echtzeitschatten</string>
     <string name="ingame_rt_shadows_figures">Figuren</string>
@@ -216,8 +216,8 @@
     <string name="ingame_touch_zoom_help">Zoomen in Zielfernrohr oder Fernglas per Touch: auf der rechten Hälfte oder am Touch-C-Stick nach oben oder unten ziehen, oder mit dem Zahnrad oben rechts die Zoom-Knöpfe + und − hinzufügen.</string>
     <string name="ingame_gyro_sensitivity">Gyro-Empfindlichkeit</string>
     <string name="ingame_gyro_sensitivity_help">Gyro-Empfindlichkeit: Bei 3× dreht sich das Zielen etwa so weit wie das Gerät, bei 6× doppelt so weit.</string>
-    <string name="ingame_gyro_invert_v">Vertikal umkehren</string>
-    <string name="ingame_gyro_invert_h">Horizontal umkehren</string>
+    <string name="ingame_gyro_invert_v">Vertikal umkehren (Gyro)</string>
+    <string name="ingame_gyro_invert_h">Horizontal umkehren (Gyro)</string>
     <string name="ingame_gyro_source">Gyro von</string>
     <string name="ingame_gyro_source_help">Gyro von: Auto nimmt den Gyrosensor des Controllers, mit dem du spielst, wenn er einen hat (zum Beispiel DualSense oder DualShock 4; ab Android 12), sonst den dieses Geräts. Gerät oder Controller nimmt immer diesen. Gezielt wird weiter nur, solange Leon eine Waffe anlegt.</string>
     <string name="ingame_alternate_help">Alternative Steuerung: L1 = Messer, L2 = Zielen (mit dem rechten Stick), R1 = Inventar (Waffen/Heilung), R2 = Schießen / Messer benutzen, Y = Karte. A, B, X (Ashley) und START wie bisher. Zielfernrohr: linker Stick hoch/runter zoomt.</string>
@@ -234,7 +234,7 @@
     <string name="ingame_update_page">Das neueste Release öffnet sich auf GitHub: Lade dort die APK herunter und installiere sie.</string>
 
     <string name="ingame_card">Speicherkarte (Steckplatz A)</string>
-    <string name="ingame_card_help">Spieldaten exportieren: die Spielstände als .gci (für Dolphin oder GameCube) oder alles in einer .zip (Spielstände, Instant-Spielstand, Erfolge, RetroTouch und Einstellungen). Der Import holt es zurück. „Alle Daten löschen“ leert die Speicherkarte.</string>
+    <string name="ingame_card_help">Spieldaten exportieren: die Spielstände als .gci (für Dolphin oder GameCube) oder alles in einer .zip (Spielstände, Instant-Spielstand, Erfolge, RetroTouch und Einstellungen). Der Import holt es zurück. „Alle Daten löschen“ löscht die Speicherkarte, den Sofortspeicherstand und die Erfolge.</string>
     <string name="ingame_card_busy">Die Karte wird gerade benutzt (das Spiel speichert oder lädt) oder das Spiel lädt noch – Menü schließen und gleich noch einmal öffnen.</string>
     <string name="ingame_card_none">Keine Speicherkarte.</string>
     <string name="ingame_export">Spieldaten exportieren (.gci)</string>
@@ -520,7 +520,7 @@
     <string name="ingame_vibration_controller">Controller</string>
     <string name="ingame_vibration_help">Wo du die Vibration spürst. Auto: in einem Controller mit eigenen Motoren (ab Android 12), sonst in diesem Gerät. Gerät: immer in diesem Gerät. Controller: nur im Controller. Die Spieloption „Vibration“ kann sie weiterhin ausschalten.</string>
     <string name="ingame_controller_default">Standardbelegung</string>
-    <string name="ingame_controller_help">Wähle eine Aktion, dann drücke ihre Taste. Eine Aktion aus zwei Tasten (Feuern, Nachladen, Messerhieb) fragt zuerst nach der Taste zum Halten. Nimmst du einer anderen Aktion die Taste, bekommt sie deine alte. Menüs und Hinweise des Spiels zeigen weiter die GameCube-Tasten.</string>
+    <string name="ingame_controller_help">Wähle eine Aktion, dann drücke ihre Taste. Eine Aktion aus zwei Tasten (Feuern, Nachladen, Messerhieb) fragt zuerst nach der Taste zum Halten. Nimmst du einer anderen Aktion die Taste, bekommt sie deine alte.</string>
     <string name="ingame_controller_alternate_note">Die alternative Steuerung ist an: sie behält ihre eigene Belegung; diese gilt, sobald sie aus ist.</string>
     <string name="ingame_act_menu">App-Menü (gehalten: Debug-Menü)</string>
     <string name="ingame_act_menu_app">App-Menü</string>
@@ -844,4 +844,9 @@
     <string name="ingame_app_icon_help">Das Symbol von ShieldEvil4 auf deinem Startbildschirm. Das Spiel startet dafür neu; dein Launcher braucht eventuell einen Moment, bis er das neue Symbol zeigt.</string>
     <string name="ingame_app_icon_number">App-Symbol %1$d</string>
     <string name="ingame_app_icon_text">Das Spiel startet mit dem neuen Symbol neu. Fortschritt seit dem letzten Speichern geht verloren. Bei manchen Launchern musst du das Symbol danach neu auf den Startbildschirm legen.</string>
+    <string name="ingame_minimap_help">Minimap: eine kleine Karte des Raums in einer Ecke des Bildes.</string>
+    <string name="ingame_cheat_qte_help">Automatische QTEs: Das Spiel besteht die Quick-Time-Events für dich.</string>
+    <string name="ingame_gyro_help">Gyro-Zielen: Drehe beim Zielen das Gerät oder den Controller, um zu zielen. „Vertikal umkehren“ und „Horizontal umkehren“ unter den Achsen kehren eine Richtung um.</string>
+    <string name="ingame_mouse_sensitivity_help">Mausempfindlichkeit: wie weit sich Kamera und Zielpunkt bei derselben Mausbewegung bewegen.</string>
+    <string name="ingame_log_capture_help">R3 = Grafikaufnahme: Ein Druck auf R3 (rechter Stick) speichert die Grafikdaten der nächsten Bilder im Ordner gx-dumps der App, um Bildfehler zu untersuchen. Sonst ausgeschaltet lassen.</string>
 </resources>

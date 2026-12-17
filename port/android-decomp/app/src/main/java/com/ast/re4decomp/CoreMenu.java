@@ -500,12 +500,30 @@ final class CoreMenu extends Dialog {
     group.addView(t);
     return t;
   }
+  /** The explanations of a row's options, in the options' order, right under that row. */
+  private void under(View row, int... ids) {
+    for (int id : ids) help((LinearLayout) row.getParent(), id);
+  }
+  /** An explanation made at run time, in the option column. */
+  private void helpText(LinearLayout parent, CharSequence words) {
+    TextView t = text("", 15, false); t.setText(words);
+    t.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(8)); parent.addView(t);
+  }
   private void help(LinearLayout parent, int id) {
     TextView t = text(s(id), 15, false); t.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(8)); parent.addView(t);
     nameHelp(t, id);
   }
   /** The names for the explanations that do not begin with "Name: " themselves: the labels of their options. */
   private static int[] helpNames(int id) {
+    if (id == R.string.ingame_cheat_merchant_help)
+      return new int[] {R.string.ingame_cheat_merchant_weapons, R.string.ingame_cheat_merchant_tunes};
+    if (id == R.string.ingame_fov_help) return new int[] {R.string.ingame_fov};
+    if (id == R.string.ingame_stick_help) return new int[] {R.string.ingame_stick_dead_zone, R.string.ingame_stick_range};
+    if (id == R.string.ingame_cheats_help) return new int[] {R.string.ingame_cheats};
+    if (id == R.string.ingame_vibration_help) return new int[] {R.string.ingame_vibration};
+    if (id == R.string.ingame_hud_help) return new int[] {R.string.ingame_info_hud};
+    if (id == R.string.ingame_button_style_help) return new int[] {R.string.ingame_button_style};
+    if (id == R.string.ingame_touch_help) return new int[] {R.string.ingame_side_touch_style};
     if (id == R.string.ingame_achv_help) return new int[] {R.string.ingame_achievements};
     if (id == R.string.ingame_profile_help) return new int[] {R.string.ingame_profile};
     if (id == R.string.ingame_language_help) return new int[] {R.string.ingame_game_language};
@@ -524,13 +542,23 @@ final class CoreMenu extends Dialog {
   }
   /** A bold first line with the option's name, so that an explanation can be found: a leading "Name: " of the text
    *  becomes that line, else helpNames gives it. The view's tag keeps the whole text (the tests find it by it). */
-  private void nameHelp(TextView t, int id) {
-    String whole = s(id), name = null, rest = whole;
+  private void nameHelp(TextView t, int id) { nameHelp(t, id, ""); }
+  private void nameHelp(TextView t, int id, String more) {
+    if (id == R.string.ingame_discs_help) return;  // (under its heading "Discs"; its first words are no option)
+    String whole = s(id) + more, name = null, rest = whole;
     int[] names = helpNames(id);
+    // these begin with a "Name: " that is not quite their label: it is left out under the label
+    boolean relabelled = id == R.string.ingame_cheat_merchant_help || id == R.string.ingame_fov_help
+        || id == R.string.ingame_stick_help || id == R.string.ingame_potato_help;
     if (names != null) {
       StringBuilder b = new StringBuilder(s(names[0]));
       for (int i = 1; i < names.length; i++) b.append(" · ").append(s(names[i]));
       name = b.toString();
+      if (relabelled) {
+        int colon = whole.indexOf(':');
+        if (colon < 0) colon = whole.indexOf('：');
+        if (colon > 0 && colon <= 60) rest = whole.substring(colon + 1).trim();
+      }
     } else {
       int colon = whole.indexOf(':');
       if (colon < 0 || (whole.indexOf('：') >= 0 && whole.indexOf('：') < colon)) colon = whole.indexOf('：');
@@ -1510,7 +1538,6 @@ final class CoreMenu extends Dialog {
   // OPTIONAL FEATURES (minimap, FPS display)
   private void display() {
     heading(R.string.ingame_graphics);
-    renderer();
     int[] info = CoreBridge.graphicsInfo();
     // Unknown GPU capabilities must not enable unsupported samples or anisotropy.
     int samples = info == null ? 1 : Math.max(1, info[0]);
@@ -1532,6 +1559,7 @@ final class CoreMenu extends Dialog {
       showSideEdges();
     });
     showSideEdges();
+    under(pictureRow, R.string.ingame_picture_help, R.string.ingame_side_edges_help);
     into = buttonsRow(resolution);
     resolutionChoices();
     graphicsLine = groupText(resolution, ""); graphicsLine.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(10));
@@ -1540,6 +1568,7 @@ final class CoreMenu extends Dialog {
     // and again), Dynamic named; in the menu's gold, under the resolution line
     above60Hint = groupText(resolution, ""); above60Hint.setTextColor(GOLD);
     above60Hint.setPadding(dp(MenuLayout.GAP), 0, dp(MenuLayout.GAP), dp(10));
+    help(resolution, R.string.ingame_resolution_help);
     showGraphics();
     // "Display resolution" (1.1.0): the size sent to the screen, the display's scaler stretches it (CoreActivity)
     // (1.1.0, the project owner's third menu round, 21.11.2026) side by side: display resolution | upscaler, MSAA | FXAA,
@@ -1551,11 +1580,7 @@ final class CoreMenu extends Dialog {
     graphicChoices(outputRow, R.string.ingame_upscaler, UPSCALER, new String[] {s(R.string.ingame_off),
         s(R.string.ingame_upscaler_sgsr), s(R.string.ingame_upscaler_fsr)},  // (the order as cost: light, strong)
         new int[] {0, 1, 2}, 0, Integer.MAX_VALUE);
-    indentedHelp(s(R.string.ingame_output_res_help));
-    indentedHelp(s(R.string.ingame_upscaler_help));
-    indentedHelp(s(R.string.ingame_picture_help));
-    indentedHelp(s(R.string.ingame_resolution_help));
-    indentedHelp(s(R.string.ingame_side_edges_help));
+    under(outputRow, R.string.ingame_output_res_help, R.string.ingame_upscaler_help);
     LinearLayout filtering = labelledOptions(R.string.ingame_side_filtering);
     MenuLayout.Buttons aaRow = buttonsRow(filtering);
     graphicChoices(aaRow, R.string.ingame_aa_msaa, "samples", new String[] {s(R.string.ingame_off), "2×", "4×"},
@@ -1563,9 +1588,11 @@ final class CoreMenu extends Dialog {
     toggle(aaRow, R.string.ingame_aa_fxaa, graphics.getBoolean("fxaa", false), on -> {
       graphics.edit().putBoolean("fxaa", on).apply(); CoreBridge.setFxaa(on);
     });
+    under(aaRow, R.string.ingame_msaa_help, R.string.ingame_fxaa_help);
     toggle(buttonsRow(filtering), R.string.ingame_soft_alpha, graphics.getBoolean("softAlpha", false), on -> {
       graphics.edit().putBoolean("softAlpha", on).apply(); CoreBridge.setSoftAlpha(on);
     });
+    help(filtering, R.string.ingame_soft_alpha_help);
     MenuLayout.Buttons textureRow = buttonsRow(filtering);
     graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {"Bilinear",
         "Trilinear", "2× anisotropic", "4× anisotropic",
@@ -1575,16 +1602,12 @@ final class CoreMenu extends Dialog {
     toggle(textureRow, R.string.ingame_sharper_text, sharperText(graphics), on -> {
       graphics.edit().putBoolean(SHARPER_TEXT, on).apply(); CoreBridge.setSharperText(on);
     });
+    under(textureRow, R.string.ingame_texture_filter_help, R.string.ingame_sharper_text_help);
     // the mipmap bias in quarters of a level: below 0 sharper (and more shimmer in motion)
     graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
         new String[] {s(R.string.ingame_mip_normal), s(R.string.ingame_mip_sharp),
             s(R.string.ingame_mip_sharpest)}, new int[] {0, -2, -4}, 0, Integer.MAX_VALUE);
-    indentedHelp(s(R.string.ingame_fxaa_help));
-    indentedHelp(s(R.string.ingame_soft_alpha_help));
-    indentedHelp(s(R.string.ingame_msaa_help));
-    indentedHelp(s(R.string.ingame_texture_filter_help));
-    indentedHelp(s(R.string.ingame_mip_bias_help));
-    indentedHelp(s(R.string.ingame_sharper_text_help));
+    help(filtering, R.string.ingame_mip_bias_help);
     heading(R.string.ingame_postprocessing);
     LinearLayout effects = labelledOptions(R.string.ingame_effects);
     // each press moves the depth of field on: off, light (as before), strong (wish of the project owner, 05.11.2026)
@@ -1608,6 +1631,7 @@ final class CoreMenu extends Dialog {
     });
     valueLabel(focus[0], R.string.ingame_dof_focus, dofStatic(graphics) ? R.string.ingame_dof_static
         : R.string.ingame_dof_dynamic, dofLevel(graphics) != 0);
+    under(effectRow, R.string.ingame_dof_help);
     MenuLayout.Buttons effectRow2 = buttonsRow(effects);
     // a faint glow at torches, candles and fires (wish of the project owner, 04.11.2026; off by default); since 0.99.6
     // each press moves it on (wish of the project owner, 09.11.2026): off, lens flares (the coloured rings only), halos +
@@ -1623,6 +1647,7 @@ final class CoreMenu extends Dialog {
       graphics.edit().putInt(BLOOM_LEVEL, next).apply();
       CoreBridge.setBloom(CoreBridge.bloomSent(graphics));
     });
+    under(effectRow2, R.string.ingame_flares_help, R.string.ingame_bloom_help);
     // Real-time shadows (RealtimeShadows; until 16.11.2026 debug builds only, since then every build, decisions of the
     // project owner): "Off > Characters > Characters and objects" (the project owner, 15.11.2026), since 16.11.2026
     // under the effects (the project owner: "Außerdem sollte der Echtzeitschatten unter ANZEIGE rein unter 'Effekte'"),
@@ -1638,18 +1663,16 @@ final class CoreMenu extends Dialog {
             graphics.edit().putInt(RealtimeShadows.KEY, next).apply();
             host.shadowsChanged();
           });
-    }
-    indentedHelp(s(R.string.ingame_dof_help));
-    indentedHelp(s(R.string.ingame_flares_help));
-    indentedHelp(s(R.string.ingame_bloom_help));
-    if (shadowsRow) nameHelp(indentedHelp(s(R.string.ingame_rt_shadows_help)), R.string.ingame_rt_shadows_help);
-    if (shadowsRow && shadowsCheck != RealtimeShadows.CAPABLE) {
-      indentedHelp(getContext().getString(R.string.ingame_rt_shadows_not_recommended, s(shadowsWhy(shadowsCheck))));
+      help(effects, R.string.ingame_rt_shadows_help);
+      if (shadowsRow && shadowsCheck != RealtimeShadows.CAPABLE) {
+        helpText(effects, getContext().getString(R.string.ingame_rt_shadows_not_recommended, s(shadowsWhy(shadowsCheck))));
+      }
     }
     // the picture filters one under the other, one general line under both (wish of the project owner, 02.11.2026)
     LinearLayout filters = labelledOptions(R.string.ingame_filter);
     // the GameCube's own softening for the TV (wish of the project owner, 01.11.2026)
     // (1.1.0, the project owner's third menu round) the two side by side
+    help(filters, R.string.ingame_filter_help);
     MenuLayout.Buttons tvRow = buttonsRow(filters);
     toggle(tvRow, R.string.ingame_tv_filter, graphics.getBoolean("tvFilter", false), on -> {
       graphics.edit().putBoolean("tvFilter", on).apply(); CoreBridge.setTvFilter(on);
@@ -1658,6 +1681,7 @@ final class CoreMenu extends Dialog {
     toggle(tvRow, R.string.ingame_psx, graphics.getBoolean("psx", false), on -> {
       graphics.edit().putBoolean("psx", on).apply(); CoreBridge.setPsx(on);
     });
+    under(tvRow, R.string.ingame_tv_filter_help, R.string.ingame_psx_help);
     // a sharpening for the 16:9 formats, whose 336 rows are enlarged to the screen's height (wish of the project
     // owner, 08.11.2026); each press moves it on: off, light, strong, as the depth of field
     final int[] sharpenLabels = {R.string.ingame_off, R.string.ingame_dof_light, R.string.ingame_dof_strong};
@@ -1671,10 +1695,7 @@ final class CoreMenu extends Dialog {
       graphics.edit().putInt(CRT_LEVEL, next).apply();
       CoreBridge.setCrt(next);
     });
-    indentedHelp(s(R.string.ingame_tv_filter_help));
-    indentedHelp(s(R.string.ingame_psx_help));
-    indentedHelp(s(R.string.ingame_filter_help) + " " + s(R.string.ingame_sharpen_help) + " "
-        + s(R.string.ingame_crt_help));
+    under(filterRow, R.string.ingame_sharpen_help, R.string.ingame_crt_help);
     // the colour (wish of the project owner, 11.11.2026): its look (off, warm film, survival horror) and beside it
     // its strength (light, strong); each press moves on
     LinearLayout colours = labelledOptions(R.string.ingame_colour);
@@ -1693,14 +1714,14 @@ final class CoreMenu extends Dialog {
       CoreBridge.setColour(colourMode(graphics), next);
     });
     valueLabel(strength[0], R.string.ingame_colour_strength, sharpenLabels[colourLevel(graphics)], colourMode(graphics) != 0);
+    under(colourRow, R.string.ingame_colour_help);
     // (1.3.0) Blood Mist under it (the project owner: "Ja, Blood Mist", 11.12.2026): the game's fog blood red; off,
     // light, strong; the name stays English in every language
     selector(buttonsRow(colours), R.string.ingame_blood_mist, texts(sharpenLabels), bloodMist(graphics), 0, next -> {
       graphics.edit().putInt(BLOOD_MIST, next).apply();
       CoreBridge.setBloodMist(next);
     });
-    indentedHelp(s(R.string.ingame_colour_help));
-    indentedHelp(s(R.string.ingame_blood_mist_help));
+    help(colours, R.string.ingame_blood_mist_help);
     heading(R.string.ingame_optional_features);
     // the current room's outline at the bottom left, turning with the player (wish of the project owner, 04.11.2026)
     // (1.1.0, the project owner's third menu round, 21.11.2026) minimap | photo mode on top, the Information HUD under
@@ -1723,6 +1744,7 @@ final class CoreMenu extends Dialog {
         });
     // (1.3.0, the project owner's decision 11.12.2026: three fixed places, three sizes) the minimap's place and size
     // under it: Bottom left (as always), Top left, Top right; Small, Medium (as always), Large; only with the minimap on
+    under(topRow, R.string.ingame_minimap_help, R.string.ingame_minimap_pickups_help);
     MenuLayout.Buttons placeRow = buttonsRow(features);
     pickups[1] = selector(placeRow, R.string.ingame_minimap_place, texts(new int[] {R.string.ingame_fps_bottom_left,
         R.string.ingame_fps_top_left, R.string.ingame_place_top_right}), minimapPlace(graphics), 0, place -> {
@@ -1735,6 +1757,8 @@ final class CoreMenu extends Dialog {
           CoreBridge.setMinimapPlace(minimapPlace(graphics), size);
         });
     for (ArrowSelector a : pickups) a.setEnabled(graphics.getBoolean("minimap", false));
+    under(placeRow, R.string.ingame_minimap_place_help);
+
     // "Photo mode" (1.1.0, wish of the project owner, 19.11.2026): L3, the keyboard's P or this menu's button freeze the
     // game and free the camera (PhotoMode); since 1.1.6 the wide button under the minimap's row
     MenuLayout.Buttons photoRow = buttonsRow(features);
@@ -1745,6 +1769,7 @@ final class CoreMenu extends Dialog {
     toggle(photoRow, R.string.ingame_recording_mode, host != null && host.recordingMode(), on -> {
       if (host != null) host.recordingModeChanged(on);
     });
+    under(photoRow, R.string.ingame_photo_mode_help, R.string.ingame_recording_mode_help);
     // the Information HUD (0.99.11, wish of the project owner, 12.11.2026; before the FPS display, here since
     // 04.11.2026): each press moves it on (wish of the project owner, 05.11.2026: it covered the minimap): off, bottom
     // left, bottom centre, top left, top centre, off again; while it is on, check boxes under it choose what it shows
@@ -1757,6 +1782,7 @@ final class CoreMenu extends Dialog {
     // (1.2.2) with a sentence on the temperature: whose it is, and its colours
     TextView hudHelp = text(s(R.string.ingame_hud_help) + " " + s(R.string.ingame_hud_temperature_help), 15, false);
     hudHelp.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(8));
+    nameHelp(hudHelp, R.string.ingame_hud_help, " " + s(R.string.ingame_hud_temperature_help));
     int fpsNow = CoreActivity.fpsPlace(graphics);
     selector(hudRow, R.string.ingame_info_hud, texts(fpsLabels), fpsNow, 0, next -> {
       graphics.edit().putInt(CoreActivity.FPS_PLACE, next).putBoolean("fps", next != 0).apply();
@@ -1768,6 +1794,7 @@ final class CoreMenu extends Dialog {
     // werden sondern sofort das Menu"): the game's logos before the title menu, from the next start (RE4_SKIP_INTRO)
     toggle(hudRow, R.string.ingame_skip_intro,
         graphics.getBoolean(CoreActivity.SKIP_INTRO, false), on -> graphics.edit().putBoolean(CoreActivity.SKIP_INTRO, on).apply());
+    under(hudRow, R.string.ingame_skip_intro_help);
     hud.addView(parts, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
     hudBox(parts, R.string.ingame_hud_fps, InfoHud.FPS);
     hudBox(parts, R.string.ingame_hud_hz, InfoHud.HZ);
@@ -1779,11 +1806,6 @@ final class CoreMenu extends Dialog {
     hud.addView(hudHelp);
     parts.setVisibility(fpsNow != 0 ? View.VISIBLE : View.GONE);
     hudHelp.setVisibility(fpsNow != 0 ? View.VISIBLE : View.GONE);
-    help(R.string.ingame_minimap_pickups_help);
-    help(R.string.ingame_minimap_place_help);
-    help(R.string.ingame_skip_intro_help);
-    help(R.string.ingame_photo_mode_help);
-    help(R.string.ingame_recording_mode_help);
   }
   /** One of the Information HUD's check boxes (InfoHud): on until cleared (the temperature and the battery off until
    *  ticked), the HUD takes it at once. */
@@ -1808,32 +1830,6 @@ final class CoreMenu extends Dialog {
     parent.addButton(box);
     return box;
   }
-  /** "Renderer": OpenGL ES or Vulkan (port/docs/vulkan-bauplan.md E7; not experimental since 16.11.2026, the project
-   *  owner: "Vulkan kannst du auch nicht mehr experimental machen"); a change restarts the game
-   *  after a question, "Cancel" keeps the one before (as the game's language). Without Vulkan here: OpenGL ES only. */
-  private void renderer() {
-    final String[] labels = {s(R.string.ingame_renderer_gles), s(R.string.ingame_renderer_vulkan)};
-    final int[] values = {0, 1};
-    final boolean supported = host != null && host.vulkanSupported();
-    final int[] current = {supported && host.vulkanChosen() ? 1 : 0};
-    final Button[][] buttons = new Button[1][];
-    buttons[0] = choices(R.string.ingame_renderer, labels, values, current[0], Integer.MAX_VALUE, labels.length, value -> {
-      if (value == current[0]) return;
-      Runnable keep = () -> select(buttons[0], labels, current[0]);
-      AlertDialog dialog = new AlertDialog.Builder(getContext())
-          .setTitle(R.string.ingame_language_restart_title)
-          .setMessage(R.string.ingame_renderer_restart_text)
-          .setNegativeButton(R.string.ingame_cancel, (d, w) -> keep.run())
-          .setPositiveButton(R.string.ingame_restart, (d, w) -> {
-            current[0] = value; close(); host.rendererChanged(value == 1);
-          }).create();
-      dialog.setOnCancelListener(d -> keep.run());
-      dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus());
-      Immersive.show(dialog);
-    });
-    if (!supported && buttons[0].length > 1) buttons[0][1].setEnabled(false);
-    indentedHelp(s(supported ? R.string.ingame_renderer_help : R.string.ingame_renderer_unavailable));
-  }
   private void controls() {
     // the touch controls under a heading of their own, a third of the row each (wish of the project owner, 05.11.2026)
     heading(R.string.ingame_touch_controls);
@@ -1842,9 +1838,10 @@ final class CoreMenu extends Dialog {
     // (the fourth menu round, 21.11.2026) beside the side label "Touch style"
     MenuLayout.Buttons touchRow = buttonsRow(labelledOptions(R.string.ingame_side_touch_style));
     final int[] touchModes = {TouchShowRule.AUTO, TouchShowRule.FORCE, TouchShowRule.SUPPRESS};
-    selector(touchRow, R.string.ingame_touch_controls, new String[] {s(R.string.ingame_touch_auto),
+    selector(touchRow, R.string.ingame_side_touch_style, new String[] {s(R.string.ingame_touch_auto),
         s(R.string.ingame_touch_force), s(R.string.ingame_touch_suppress)}, stepOf(touchModes, CoreActivity.touchMode(input)),
         0, i -> host.touchModeChanged(touchModes[i]));
+    under(touchRow, R.string.ingame_touch_help);
     // the touch buttons' look (wishes of the project owner, 09.11.2026 and 17.11.2026): RE, GC, PS2 and XBOX, the same
     // choice as the editor's style button, read each time the page opens
     into = touchRow;
@@ -1852,8 +1849,7 @@ final class CoreMenu extends Dialog {
         s(R.string.ingame_button_ps2), s(R.string.ingame_button_xbox)},
         new int[] {TouchStyle.RE, TouchStyle.GC, TouchStyle.PS2, TouchStyle.XBOX},
         host == null ? TouchStyle.DEFAULT_LOOK : host.touchLook(), Integer.MAX_VALUE, look -> host.touchLookChanged(look));
-    help(R.string.ingame_touch_help);
-    help(R.string.ingame_button_style_help);
+    under(touchRow, R.string.ingame_button_style_help);
     // the gyro in a section of its own, above the comfort controls (wishes of the project owner, 30.10.2026)
     heading(R.string.ingame_motion);
     boolean gyro = GyroAim.available(getContext()), gyroOn = gyro && input.getBoolean(CoreActivity.GYRO_AIM, false);
@@ -1873,6 +1869,7 @@ final class CoreMenu extends Dialog {
         GyroAim.clampSensitivity(input.getFloat(CoreActivity.GYRO_SENSITIVITY, 1f)), value -> host.gyroSensitivityChanged(value));
     sensitivity[0][0].setEnabled(gyro);
     sensitivity[0][1].setEnabled(gyroOn); sensitivity[0][2].setEnabled(gyroOn);
+    help(gyroGroup, R.string.ingame_gyro_help); help(gyroGroup, R.string.ingame_gyro_sensitivity_help);
     // "Gyro from" (1.1.0, the project owner's choice "Gyro A"): this device's gyroscope or a controller's own
     into = buttonsRow(gyroGroup);
     sources[0] = quarterChoices(R.string.ingame_gyro_source, new String[] {s(R.string.ingame_touch_auto),
@@ -1881,6 +1878,7 @@ final class CoreMenu extends Dialog {
         GyroAim.clampSource(input.getInt(CoreActivity.GYRO_SOURCE, GyroAim.SOURCE_AUTO)),
         value -> host.gyroSourceChanged(value));
     for (Button b : sources[0]) b.setEnabled(gyroOn);
+    help(gyroGroup, R.string.ingame_gyro_source_help);
     // the gyro's directions (wish of the project owner, 27.10.2026): at once in GyroAim
     MenuLayout.Buttons directions = buttonsRow(labelledOptions(R.string.ingame_side_axes));
     invert[0] = toggle(directions, R.string.ingame_gyro_invert_v, input.getBoolean(CoreActivity.GYRO_INVERT_V, false),
@@ -1888,38 +1886,41 @@ final class CoreMenu extends Dialog {
     invert[1] = toggle(directions, R.string.ingame_gyro_invert_h, input.getBoolean(CoreActivity.GYRO_INVERT_H, false),
         value -> host.gyroInvertChanged(false, value));
     for (Button b : invert) b.setEnabled(gyroOn);
-    help(R.string.ingame_gyro_sensitivity_help);
-    help(R.string.ingame_gyro_source_help);
     heading(R.string.ingame_comfort);
     // (the fourth menu round, 21.11.2026) "Control type": the four rows; "Assists": Turn Leon | gentler QTEs
     LinearLayout controlType = labelledOptions(R.string.ingame_side_control_type);
     MenuLayout.Buttons first = buttonsRow(controlType);
     toggle(first, R.string.ingame_alternate, input.getBoolean(CoreActivity.ALT_CONTROLS, false), on -> host.alternateChanged(on));
     toggle(first, R.string.ingame_knife_swipe, input.getBoolean(CoreActivity.KNIFE_SWIPE, true), on -> host.knifeSwipeChanged(on));
+    under(first, R.string.ingame_alternate_help, R.string.ingame_knife_swipe_help);
     MenuLayout.Buttons second = buttonsRow(controlType);
     toggle(second, R.string.ingame_latch, input.getBoolean(CoreActivity.TOUCH_LATCH, false), on -> host.latchChanged(on));
     toggle(second, R.string.ingame_latch_b, input.getBoolean(CoreActivity.TOUCH_LATCH_B, false), on -> host.latchBChanged(on));
+    under(second, R.string.ingame_latch_help);
     // "Auto aim" and "Always run" (wish of the project owner, 30.10.2026): after the latches, before the aiming row
     MenuLayout.Buttons third = buttonsRow(controlType);
     toggle(third, R.string.ingame_auto_aim, input.getBoolean(CoreActivity.AUTO_AIM, false), on -> host.autoAimChanged(on));
     toggle(third, R.string.ingame_always_run, input.getBoolean(CoreActivity.ALWAYS_RUN, false), on -> host.alwaysRunChanged(on));
+    under(third, R.string.ingame_auto_aim_help, R.string.ingame_always_run_help);
     // aiming the knife and the guns by touch or a controller (wish of the project owner, 30.10.2026): the game's
     // own "reverse" option and the stick's speed while aiming, right under the latches
-    into = buttonsRow(controlType);
+    MenuLayout.Buttons aimSpeedRow = buttonsRow(controlType); into = aimSpeedRow;
     switchWithSlider(R.string.ingame_aim_invert_v, input.getBoolean(CoreActivity.AIM_INVERT_V, false),
         on -> host.aimInvertChanged(on), R.string.ingame_aim_speed, CoreActivity.AIM_SPEED_MIN,
         CoreActivity.AIM_SPEED_MAX, CoreActivity.AIM_SPEED_STEP,
         CoreActivity.clampAimSpeed(input.getFloat(CoreActivity.AIM_SPEED, 1f)), value -> host.aimSpeedChanged(value));
+    under(aimSpeedRow, R.string.ingame_aim_help);
     // "Turn Leon with mouse / look area" (1.0, a player's wish the project owner took, 16.11.2026): off by default, under
     // aiming; since the project owner's third menu round (1.1.0) beside "Gentler QTEs"
     // 1.1.3 (a player's wish: very slow on some devices): its "Turn speed" beside it, "Gentler QTEs" in the row below
     LinearLayout assists = labelledOptions(R.string.ingame_side_assists);
-    into = buttonsRow(assists);
+    MenuLayout.Buttons turnRow = buttonsRow(assists); into = turnRow;
     switchWithSlider(R.string.ingame_body_turn, input.getBoolean(CoreActivity.BODY_TURN, false),
         on -> host.bodyTurnChanged(on), R.string.ingame_body_turn_speed, CoreActivity.BODY_TURN_MIN,
         CoreActivity.BODY_TURN_MAX, CoreActivity.BODY_TURN_STEP,
         CoreActivity.clampBodyTurn(input.getFloat(CoreActivity.BODY_TURN_SPEED, 1f)),
         value -> host.bodyTurnSpeedChanged(value));
+    under(turnRow, R.string.ingame_body_turn_help);
     MenuLayout.Buttons lastRow = buttonsRow(assists);
     // "Knife parry" (1.1.8, the project owner's "Ja einbauen" of 28.11.2026: a knife slash just before a Ganado's melee
     // swing parries it, the Ganado staggers), off; in the place of "Gentler QTEs" (the project owner, 28.11.2026)
@@ -1931,6 +1932,7 @@ final class CoreMenu extends Dialog {
     selector(lastRow, R.string.ingame_rapid_fire, texts(new int[] {R.string.ingame_off, R.string.ingame_rapid_firearms,
         R.string.ingame_rapid_knife, R.string.ingame_rapid_both}), CoreActivity.rapidMode(input), 0,
         next -> host.rapidFireChanged(next));
+    under(lastRow, R.string.ingame_knife_parry_help, R.string.ingame_rapid_fire_help);
     // "Quick weapon switch" (1.1.7, wish of the project owner, 28.11.2026): the case's weapons without the case (D-pad
     // left / right, the mapped keys, 1..9, the wheel, a finger on the life gauge), off; "Grenades in the cycle" beside it.
     // Since 1.2.1 (the project owner, 29.11.2026) a selector: Off › D-pad only › Swipe only › D-pad and swipe; "On" of
@@ -1945,19 +1947,14 @@ final class CoreMenu extends Dialog {
     selector(quickRow, R.string.ingame_quick_grenades, texts(new int[] {R.string.ingame_off,
         R.string.ingame_grenades_cycle, R.string.ingame_grenades_up_down}), CoreActivity.quickWeaponGrenades(input), 0,
         next -> host.quickWeaponGrenadesChanged(next));
+    under(quickRow, R.string.ingame_quick_weapon_help);
     // "Gentler QTEs" (wish of the project owner, 14.11.2026: Professional's quick-time events "not to be done by touch,
     // just about with a controller"): on by default; since 1.1.8 (the project owner, 28.11.2026) the whole width at the
     // comfort controls' end, under the quick weapon switch
     MenuLayout.Buttons qteRow = buttonsRow(assists);
     toggle(qteRow, R.string.ingame_gentle_qte,
         input.getBoolean(CoreActivity.GENTLE_QTE, CoreActivity.GENTLE_QTE_DEFAULT), on -> host.gentleQteChanged(on));
-    help(R.string.ingame_alternate_help); help(R.string.ingame_latch_help); help(R.string.ingame_auto_aim_help);
-    help(R.string.ingame_always_run_help); help(R.string.ingame_knife_parry_help); help(R.string.ingame_rapid_fire_help);
-    help(R.string.ingame_quick_weapon_help);
-    help(R.string.ingame_gentle_qte_help);
-    help(R.string.ingame_aim_help);
-    help(R.string.ingame_body_turn_help);
-    help(R.string.ingame_knife_swipe_help);
+    under(qteRow, R.string.ingame_gentle_qte_help);
     // touch aiming (wish of the project owner, 28.10.2026): what aims while L or R is held; since 05.11.2026 a section
     // of its own, a third of the row each
     // 1.1.5 (wish of the project owner, 26.11.2026): the section "Aiming" (it was "Touch Aiming"), the touch row's side
@@ -1965,21 +1962,21 @@ final class CoreMenu extends Dialog {
     heading(R.string.ingame_aiming_section);
     final int[] aimWith = {input.getInt(CoreActivity.TOUCH_AIM, CoreInput.AIM_MOVE_STICK),
         input.getInt(CoreActivity.CONTROLLER_AIM, CoreInput.CONTROLLER_AIM_LEFT)};
-    into = buttonsRow(labelledOptions(R.string.ingame_side_aim_with));  // (the fourth menu round: "Aim with")
+    MenuLayout.Buttons touchAimRow = buttonsRow(labelledOptions(R.string.ingame_side_aim_with)); into = touchAimRow;  // (the fourth menu round: "Aim with")
     touchAimSelector = rowChoices(new String[] {s(R.string.ingame_aim_move_stick), s(R.string.ingame_aim_touch_area),
         s(R.string.ingame_aim_c_stick)}, new int[] {CoreInput.AIM_MOVE_STICK, CoreInput.AIM_LOOK, CoreInput.AIM_C_STICK},
         aimWith[0], 3, mode -> {
           aimWith[0] = mode; host.touchAimChanged(mode);
         })[0];
+    under(touchAimRow, R.string.ingame_touch_aim_help, R.string.ingame_touch_zoom_help);
     final int[] controllerAims = {CoreInput.CONTROLLER_AIM_LEFT, CoreInput.CONTROLLER_AIM_RIGHT};
-    controllerAimSelector = selector(buttonsRow(labelledOptions(R.string.ingame_side_controller_aim)), 0,
+    MenuLayout.Buttons controllerAimRow = buttonsRow(labelledOptions(R.string.ingame_side_controller_aim));
+    controllerAimSelector = selector(controllerAimRow, 0,
         new String[] {s(R.string.ingame_aim_left_stick), s(R.string.ingame_aim_right_stick)},
         stepOf(controllerAims, aimWith[1]), 0, i -> {
           aimWith[1] = controllerAims[i]; host.controllerAimChanged(controllerAims[i]);
         });
-    help(R.string.ingame_touch_aim_help);
-    help(R.string.ingame_controller_aim_help);
-    help(R.string.ingame_touch_zoom_help);  // (0.99.15, GitHub #247)
+    under(controllerAimRow, R.string.ingame_controller_aim_help);
     // the controller configuration (wish of the project owner, 27.10.2026): at the bottom, only with a controller;
     // since 30.10.2026 under a heading of its own; since 1.1.5 right after AIMING, PLAYER VIEW below it (the project owner)
     heading(R.string.ingame_controller_section);
@@ -1998,6 +1995,7 @@ final class CoreMenu extends Dialog {
     percentSlider(sticks, R.string.ingame_stick_range, CoreInput.RANGE_MIN, 100, shape[1], value -> {
       shape[1] = value; host.stickShapeChanged(shape[0], shape[1]);
     });
+    under(sticks, R.string.ingame_stick_help);
     // "Move and aim" (1.1.5, wish of the project owner, 26.11.2026): off by default; in one row with the vibration, Move
     // and aim on the left (the project owner, 26.11.2026)
     MenuLayout.Buttons moveRow = buttonsRow(stickGroup);
@@ -2016,19 +2014,17 @@ final class CoreMenu extends Dialog {
         RumbleTarget.DEVICE, RumbleTarget.CONTROLLER, RumbleTarget.OFF},
         RumbleTarget.clampMode(input.getInt(CoreActivity.VIBRATION, RumbleTarget.AUTO)), Integer.MAX_VALUE, 4,
         mode -> host.vibrationChanged(mode));
+    under(moveRow, R.string.ingame_move_aim_help, R.string.ingame_vibration_help);
     // "Aim curve" (1.2.4, the project owner's choice from GitHub issue 417): off by default, the whole width under them
     MenuLayout.Buttons curveRow = buttonsRow(stickGroup);
     toggle(curveRow, R.string.ingame_aim_curve, input.getBoolean(CoreActivity.AIM_CURVE, false),
         on -> host.aimCurveChanged(on));
-    help(R.string.ingame_stick_help);
-    help(R.string.ingame_vibration_help);
-    help(R.string.ingame_move_aim_help);
-    help(R.string.ingame_aim_curve_help);
+    under(curveRow, R.string.ingame_aim_curve_help);
     // PLAYER VIEW above the laser sight (wish of the project owner, 05.11.2026): the far camera (a user's wish,
     // 01.11.2026; patch 0171) in the left half, the field of view (patch 0205) as a slider in the right half
     heading(R.string.ingame_player_view);
     // (the fourth menu round, 21.11.2026) "View": far camera | field of view; under it "Laser sight" (its section gone)
-    into = buttonsRow(labelledOptions(R.string.ingame_side_view));
+    MenuLayout.Buttons viewRow = buttonsRow(labelledOptions(R.string.ingame_side_view)); into = viewRow;
     View[] view = switchWithSlider(R.string.ingame_far_camera, input.getBoolean(CoreActivity.FAR_CAMERA, false), on -> {
       input.edit().putBoolean(CoreActivity.FAR_CAMERA, on).apply(); CoreBridge.setFarCamera(on);
     }, R.string.ingame_fov, -CoreActivity.FOV_RANGE, CoreActivity.FOV_RANGE, 1,
@@ -2036,6 +2032,7 @@ final class CoreMenu extends Dialog {
           int degrees = Math.round(value);
           input.edit().putInt(CoreActivity.FOV_OFFSET, degrees).apply(); CoreBridge.setFov(degrees);
         }, CoreMenu::degrees);
+    under(viewRow, R.string.ingame_far_camera_help, R.string.ingame_fov_help);
     // the laser sight's colour, beam and dot (wish of the project owner, 04.11.2026)
     MenuLayout.Buttons laserRow = buttonsRow(labelledOptions(R.string.ingame_laser_section));
     into = laserRow;
@@ -2053,7 +2050,7 @@ final class CoreMenu extends Dialog {
           input.edit().putInt(CoreActivity.AIM_SIGHT, step).apply();
           CoreBridge.setLaserColour(CoreActivity.laserSight(input));
         });
-    help(R.string.ingame_far_camera_help); help(R.string.ingame_fov_help); help(R.string.ingame_aim_sight_help);
+    under(laserRow, R.string.ingame_aim_sight_help);
     // the button mapping in a section of its own (the fourth menu round): "Map buttons and keys", the side label "Assign"
     heading(R.string.ingame_mapping_section);
     controllerButton = cellAction(buttonsRow(labelledOptions(R.string.ingame_side_assign)),
@@ -2216,6 +2213,7 @@ final class CoreMenu extends Dialog {
     if (!keyboard) help(R.string.ingame_map_controller_menus);
     if (keyboard) {
       help(R.string.ingame_mouse_help);
+      help(R.string.ingame_mouse_sensitivity_help);
       help(R.string.ingame_keyboard_c_help);  // (0.99.15, GitHub #247: the knife by the mouse, the C stick's keys)
     }
     ActionMap def = ActionMap.defaults(mapKind), m = host == null ? null : host.mapping(mapKind);
@@ -2485,6 +2483,7 @@ final class CoreMenu extends Dialog {
       graphics.edit().putBoolean("shadowsLight", on).apply(); CoreBridge.setPotato(CoreBridge.potatoSent(graphics)); CoreBridge.setBloom(CoreBridge.bloomSent(graphics));
       if (host != null) host.shadowsChanged();
     });
+    under(morePotato, R.string.ingame_potato_help);
     // a third row (wish of the project owner, 09.11.2026, from the OUYA branch): "View distance", each press moves it
     // on, the distance fog nearer and nothing drawn beyond it (patch 0223, in the core: OpenGL ES and Vulkan alike);
     // since 0.99.18 (the project owner, 15.11.2026) five steps, Normal, Medium, Short, None (the 35 % with thick fog),
@@ -2502,8 +2501,7 @@ final class CoreMenu extends Dialog {
           CoreBridge.setViewDistance(CoreBridge.VIEW_PERCENT[next]);
           CoreBridge.setBloom(CoreBridge.bloomSent(graphics));
         });
-    help(R.string.ingame_potato_help);
-    help(R.string.ingame_view_help);
+    help(potatoGroup, R.string.ingame_view_help);
     // the picture output under a heading of its own (wish of the project owner, 30.10.2026); since 05.11.2026
     // without a row label in two columns, the explanations over the whole width. Since 10.11.2026 (wish of the
     // project owner): Frame skip | 60 FPS, under them merged draws | vertex ring as before, then "Save bandwidth".
@@ -2531,8 +2529,7 @@ final class CoreMenu extends Dialog {
     // Aggressive, beside 60 FPS; since the fourth menu round beside the side label "Options", then Even frame pacing |
     // save bandwidth (Vulkan), under them the two that Vulkan greys out: merged draws | vertex ring
     LinearLayout options = labelledOptions(R.string.ingame_side_options);
-    MenuLayout.Buttons output = buttonsRow(options), more = buttonsRow(options), vkRow = buttonsRow(options),
-        clockRow = buttonsRow(options);
+    MenuLayout.Buttons output = buttonsRow(options);
     final String[] skipValues = {s(R.string.ingame_off), s(R.string.ingame_touch_auto), s(R.string.ingame_skip_normal),
         s(R.string.ingame_skip_aggressive)};
     final ArrowSelector skip = selector(output, R.string.ingame_frame_skip, skipValues,
@@ -2562,11 +2559,14 @@ final class CoreMenu extends Dialog {
     // with Vulkan both greyed out and shown off (question of the project owner, 09.11.2026): Vulkan always streams
     // the vertices through mapped buffers (gx_vk.cpp, the vertex ring has no effect there) and its draw calls are
     // cheap, merging only adds pipelines to build (core_mode.cpp leaves it out); the choice stays for OpenGL ES
-    final boolean vulkanRun = host != null && host.vulkanRunning();
     // "Even frame pacing" (1.1.0, the project owner's decision of 20.11.2026): under 60 FPS since the arrow selector
+    under(output, R.string.ingame_skip_auto_help, R.string.ingame_skip_normal_help, R.string.ingame_skip_aggressive_help, R.string.ingame_smooth_help, R.string.ingame_skip_or_smooth);
+    MenuLayout.Buttons more = buttonsRow(options);
     toggle(more, R.string.ingame_even_pacing, evenPacing(graphics), on -> {
       graphics.edit().putBoolean(EVEN_PACING, on).apply(); CoreBridge.setEvenPacing(on);
     });
+    under(more, R.string.ingame_even_pacing_help);
+    MenuLayout.Buttons vkRow = buttonsRow(options);
     Button merge = toggle(vkRow, R.string.ingame_merge_draws, graphics.getBoolean("mergeDraws", false), on -> {
       graphics.edit().putBoolean("mergeDraws", on).apply(); CoreBridge.setMerge(on);
     });
@@ -2574,35 +2574,18 @@ final class CoreMenu extends Dialog {
     Button ring = toggle(vkRow, R.string.ingame_vertex_ring, vertexRing(graphics), on -> {
       graphics.edit().putBoolean("vertexRing", on).apply(); CoreBridge.setVertexRing(on);
     });
+    under(vkRow, R.string.ingame_merge_help, R.string.ingame_vertex_ring_help);
+    MenuLayout.Buttons clockRow = buttonsRow(options);
     // "Save bandwidth (Vulkan)" (wish of the project owner, 10.11.2026): under them; Vulkan only (with OpenGL ES greyed
     // out and shown off, the choice kept), off by default until a Mali or Adreno report shows it helps
-    Button bandwidth = toggle(more, R.string.ingame_vk_bandwidth, graphics.getBoolean("vkBandwidth", false), on -> {
-      graphics.edit().putBoolean("vkBandwidth", on).apply(); CoreBridge.setVkBandwidth(on);
-    });
-    if (vulkanRun) {
-      toggleLabel(merge, R.string.ingame_merge_draws, false); merge.setEnabled(false);
-      toggleLabel(ring, R.string.ingame_vertex_ring, false); ring.setEnabled(false);
-    } else {
-      toggleLabel(bandwidth, R.string.ingame_vk_bandwidth, false); bandwidth.setEnabled(false);
-    }
     // "Hold higher clocks" (1.2.4, the project owner's choice from GitHub issue 419): off by default, the whole width at
     // the bottom of the options
     toggle(clockRow, R.string.ingame_hold_clocks, holdClocks(graphics), on -> {
       graphics.edit().putBoolean(HOLD_CLOCKS, on).apply(); CoreBridge.setHoldClocks(on);
     });
+    under(clockRow, R.string.ingame_hold_clocks_help);
     indentedView(unevenHint);
     showHint.run();
-    help(R.string.ingame_skip_normal_help);
-    help(R.string.ingame_skip_aggressive_help);
-    help(R.string.ingame_skip_auto_help);
-    help(R.string.ingame_even_pacing_help);
-    help(R.string.ingame_vk_bandwidth_help);
-    help(R.string.ingame_smooth_help);
-    help(R.string.ingame_skip_or_smooth);
-    help(R.string.ingame_merge_help);
-    help(R.string.ingame_vertex_ring_help);
-    if (vulkanRun) help(R.string.ingame_vulkan_perf_help);
-    help(R.string.ingame_hold_clocks_help);
   }
   private void management() {
     heading(R.string.ingame_card); help(R.string.ingame_card_help);
@@ -2622,6 +2605,7 @@ final class CoreMenu extends Dialog {
     // (on by default: CoreLog.enabled; the project owner, 21.11.2026: "soll per default aktiv sein")
     toggle(log, R.string.ingame_log_record, CoreLog.enabled(getContext()), on -> host.logChanged(on));
     toggle(log, R.string.ingame_log_capture, tools, on -> { tools = on; host.toolsChanged(on); });
+    help(R.string.ingame_log_capture_help);
     MenuLayout.Buttons reports = buttonsRow(body);
     cellAction(reports, s(R.string.ingame_report_send), v -> host.shareReport());
     cellAction(reports, s(R.string.ingame_report_save), v -> host.saveReport());
@@ -2919,6 +2903,7 @@ final class CoreMenu extends Dialog {
     cheatSwitch(player3, R.string.ingame_cheat_steady, STEADY_AIM_BIT);
     // the special costumes, out of the player character's section (the project owner, 16.11.2026)
     costumeSwitch(player3);
+    under(player3, R.string.ingame_cheats_help);
     heading(R.string.ingame_cheat_section_weapons);
     // (1.2.3, the project owner's items 6 and 7, 01.12.2026) instead of the six weapon buttons ("Basic weapons",
     // "Explosives"): four selectors, ‹ / › choose, the middle (or A) puts the item shown into the case once and lights
@@ -2944,10 +2929,12 @@ final class CoreMenu extends Dialog {
     LinearLayout unlocks = labelledOptions(R.string.ingame_side_unlocks);
     MenuLayout.Buttons more = cheatRow(unlocks);
     cheatSwitch(more, R.string.ingame_cheat_qte, 8);
+
     cellAction(more, s(R.string.ingame_cheat_extras), v -> {
       v.setSelected(true); main.postDelayed(() -> v.setSelected(false), CHEAT_FLASH_MS);
       cheatAction(4, R.string.ingame_cheat_extras);
     });
+    under(more, R.string.ingame_cheat_qte_help);
     // the case and the money under them (the project owner, 16.11.2026), then "Stack items" (1.1.0, the project owner,
     // 21.11.2026: "nach +1,000,000 PTAS"; patch 0254)
     final SharedPreferences game = getContext().getSharedPreferences(CoreActivity.GAME_PREFS, Context.MODE_PRIVATE);
@@ -2961,15 +2948,14 @@ final class CoreMenu extends Dialog {
     selector(ammo, R.string.ingame_cheat_stack, new String[] {s(R.string.ingame_stack_standard), "250", "500", "999"},
         stepOf(stackSteps, CoreActivity.stackMax(game)), 0, i -> host.stackItemsChanged(stackSteps[i]));
     cheatButton(ammo, 10, R.string.ingame_cheat_refill);
-    help(R.string.ingame_cheat_stack_help);
-    help(R.string.ingame_cheat_refill_help);
+    under(ammo, R.string.ingame_cheat_stack_help, R.string.ingame_cheat_refill_help);
     // "Merchant" (1.1.3, the project owner: "Ja bitte die beiden Cheat Buttons einbauen"): all weapons | all tune-ups
     MenuLayout.Buttons merchant = cheatRow(labelledOptions(R.string.ingame_side_merchant));
     toggle(merchant, R.string.ingame_cheat_merchant_weapons, game.getBoolean(CoreActivity.MERCHANT_WEAPONS, false),
         on -> host.merchantChanged(true, on));
     toggle(merchant, R.string.ingame_cheat_merchant_tunes, game.getBoolean(CoreActivity.MERCHANT_TUNES, false),
         on -> host.merchantChanged(false, on));
-    help(R.string.ingame_cheat_merchant_help);
+    under(merchant, R.string.ingame_cheat_merchant_help);
     cheatStatus = text("", 15, false); cheatStatus.setPadding(dp(MenuLayout.GAP), dp(6), dp(MenuLayout.GAP), dp(2));
     cheatStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE); cheatStatus.setVisibility(View.GONE);
     indentedView(cheatStatus);
@@ -2989,6 +2975,7 @@ final class CoreMenu extends Dialog {
       game.edit().putInt(CoreActivity.ENEMY_SEED, seed).apply();
       host.enemyRandomChanged(seed);
     });
+    under(items, R.string.ingame_cheat_random_items_help, R.string.ingame_cheat_random_enemies_help);
     LinearLayout advanced = labelledOptions(R.string.ingame_side_advanced);
     MenuLayout.Buttons world = cheatRow(advanced);
     toggle(world, R.string.ingame_health_bars, game.getBoolean(CoreActivity.HEALTH_BARS, false),
@@ -2996,6 +2983,7 @@ final class CoreMenu extends Dialog {
     // "More enemies" beside it (1.1.0, wish of the project owner, 19.11.2026): a seed of its own, a new one each time
     toggle(world, R.string.ingame_more_enemies, game.getInt(CoreActivity.MORE_ENEMIES, 0) != 0, on ->
         host.moreEnemiesChanged(on ? 1 + new java.util.Random().nextInt((1 << 20) - 1) : 0));
+    under(world, R.string.ingame_health_bars_help, R.string.ingame_more_enemies_help);
     // "Bloody mode" in the row under them (1.1.3, the project owner: the floor's blood pools stay)
     MenuLayout.Buttons blood = cheatRow(advanced);
     toggle(blood, R.string.ingame_cheat_bloody, game.getBoolean(CoreActivity.BLOODY, false),
@@ -3004,13 +2992,7 @@ final class CoreMenu extends Dialog {
     // staggered Ganado as HUNK does in The Mercenaries; off by default
     toggle(blood, R.string.ingame_cheat_neck_break, game.getBoolean(CoreActivity.NECK_BREAK, false),
         on -> host.neckBreakChanged(on));
-    help(R.string.ingame_cheat_random_items_help);
-    help(R.string.ingame_cheat_random_enemies_help);
-    help(R.string.ingame_health_bars_help);
-    help(R.string.ingame_more_enemies_help);
-    help(R.string.ingame_cheat_bloody_help);
-    help(R.string.ingame_cheat_neck_break_help);
-    help(R.string.ingame_cheats_help);
+    under(blood, R.string.ingame_cheat_bloody_help, R.string.ingame_cheat_neck_break_help);
     playerCharacter();
     mods();
   }
@@ -3039,6 +3021,7 @@ final class CoreMenu extends Dialog {
       else host.importTexturePack(textureListener);
     });
     Button delete = quietRed(cellAction(first, s(R.string.ingame_hd_delete), v -> askDeletePack()));
+    under(first, R.string.ingame_hd_help);
     Button onOff = toggle(second, R.string.ingame_hd_textures, info != null && graphics.getBoolean(TexturePacks.ON, true), on -> {
       graphics.edit().putBoolean(TexturePacks.ON, on).apply();
       if (host != null) host.graphicsChanged();
@@ -3063,9 +3046,8 @@ final class CoreMenu extends Dialog {
     costumes.setEnabled(info != null);
     weapons.setEnabled(info != null);
     delete.setEnabled(info != null && !TexturePacks.importing);
+    under(third, R.string.ingame_hd_groups_help);
     if (TexturePacks.importing && host != null) host.textureListener(textureListener);
-    help(R.string.ingame_hd_help);
-    help(R.string.ingame_hd_groups_help);
     if (host != null && host.gameLanguages()) languagePack();
   }
 

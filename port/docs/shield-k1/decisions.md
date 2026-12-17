@@ -5,7 +5,7 @@ Source: the fork owner's messages in the analysis session of 2026-12-11. These a
 | # | Decision | Detail |
 |---|---|---|
 | D1 | Exact-match float behavior may be relaxed on the K1 | The owner wants much more performance. Still not a blanket `-ffast-math`: the project compiles with `-ffp-contract=off`, `-fno-strict-float-cast-overflow` and similar flags because the game depends on NaN and float-to-int clamp behavior. Relax per hot loop or per flag, verify with a scripted room walk. |
-| D2 | No Vulkan on the Shield | The K1 Vulkan driver is 1.0.24 with four device extensions and shader ALU about 35% slower than GL (`measured-K1`). Force GLES on the K1. Do not spend effort on `gx_vk.cpp` (including the `timestampPeriod` bug). |
+| D2 | No Vulkan on the Shield | The K1 Vulkan driver is 1.0.24 with four device extensions and shader ALU about 35% slower than GL (`measured-K1`). Force GLES on the K1. Do not spend effort on `gx_vk.cpp` (including the `timestampPeriod` bug). Since 2026-12-17 the menu offers no renderer choice and the app always uses OpenGL ES. |
 | D3 | Visual extras are optional; keep only MSAA, higher resolution, anisotropic filtering | Other modern enhancements are not needed on the K1. They may be switched off by default or removed from the K1 path. MSAA, resolution scale and anisotropy stay as options. Costs: 4x MSAA about +2.9 ms at native resolution; 16x anisotropy about 4.2x trilinear cost (`measured-K1`). |
 | D4 | Move load to the GPU where possible; tune CPU hotspots with NEON | Direction, not a commitment to a design. See plan.md "Remaining ideas". |
 | D5 | Get culling in place | Occlusion and distance culling (the game already frustum-culls). plan.md "Remaining ideas". |

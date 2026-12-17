@@ -507,7 +507,7 @@ public final class CoreActivity extends Activity implements InputManager.InputDe
     VulkanGuard.Exit lastEnd = VulkanGuard.lastExit(this, 0);
     if (lastEnd != null) Log.i(TAG, "the game's last process ended: " + lastEnd);
     // the renderer: Vulkan (the test switch RE4_GX_API=vulkan) or OpenGL ES; the core hears it as RE4_GX_API
-    vulkan = chooseVulkan();
+    vulkan = false;  // ShieldEvil4: OpenGL ES only, whatever an earlier version's menu stored
     coreSettings = withRenderer(coreSettings, vulkan);
     // the game's language with the European discs (retail-eu-plan.md R7; a test script's setting wins)
     String release = imports.root == null ? null

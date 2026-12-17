@@ -95,7 +95,7 @@
     <string name="ingame_info_hud">जानकारी HUD</string>
     <string name="ingame_hud_fps">FPS गेम/डिस्प्ले</string>
     <string name="ingame_hud_hz">डिस्प्ले Hz</string>
-    <string name="ingame_hud_time">घं:मि:से गेम शुरू होने से</string>
+    <string name="ingame_hud_time">H:M:S खेलने का समय</string>
     <string name="ingame_hud_help">घं:मि:से गेम का अपना खेल-समय है, जिसे हर सेव रखता है, जैसे GameCube पर। इस मेनू में या बैकग्राउंड में बिताया समय नहीं गिना जाता।</string>
     <string name="ingame_hud_temperature">तापमान</string>
     <string name="ingame_hud_battery">बैटरी स्तर</string>
@@ -147,7 +147,7 @@
     <string name="ingame_view_short">कम</string>
     <string name="ingame_view_very_short">कोई नहीं</string>
     <string name="ingame_view_far">ज़्यादा</string>
-    <string name="ingame_potato_help">हर स्विच कमज़ोर डिवाइस पर ग्राफ़िक्स का काम बचाता है। कण प्रभाव: “कम” इनमें से आधे दिखाता है, “कोई नहीं” सिर्फ़ आग और विस्फोट रखता है। छाया और रोशनी बंद करने पर छायाएँ, रोशनी की चमक और प्रकाश किरणें हट जाती हैं; कमरों की रोशनी वैसी ही रहती है। गोली लगने की जगह, संकेत और लेज़र हमेशा बने रहते हैं।</string>
+    <string name="ingame_potato_help">पोटैटो मोड: हर विकल्प कमज़ोर डिवाइस पर ग्राफ़िक्स का काम घटाता है। मौसम प्रभाव और विशेष प्रभाव: बंद होने पर ये नहीं बनते। कण प्रभाव: कम आधे बनाता है, कोई नहीं सिर्फ़ आग और धमाके रखता है। छाया और रोशनी: बंद करने पर परछाइयाँ, लेंस की चमक और रोशनी की किरणें हट जाती हैं; कमरों की रोशनी बनी रहती है। चोट, संकेत और लेज़र हमेशा रहते हैं।</string>
     <string name="ingame_view_help">देखने की दूरी: मध्यम, कम और “कोई नहीं” कोहरे को पास ले आते हैं और उसके पीछे की चीज़ें छोड़ देते हैं; इससे कम रिज़ॉल्यूशन पर धीमे फ़ोन को मदद मिलती है। “कोई नहीं” सबसे कम है, धीमे फ़ोन के लिए। ज़्यादा कोहरे को और दूर कर देता है: आप और दूर तक देखते हैं, लेकिन यह सबसे ज़्यादा भार डालता है। बिना दूर के कोहरे वाले कमरे वैसे ही रहते हैं।</string>
     <string name="ingame_rt_shadows">रीयल-टाइम छायाएँ</string>
     <string name="ingame_rt_shadows_figures">पात्र</string>
@@ -216,8 +216,8 @@
     <string name="ingame_touch_zoom_help">टच से स्कोप या दूरबीन में ज़ूम: दाएँ आधे हिस्से पर या टच C स्टिक पर ऊपर या नीचे खींचें, या ऊपर दाएँ गियर से ज़ूम बटन + और − जोड़ें।</string>
     <string name="ingame_gyro_sensitivity">जाइरो संवेदनशीलता</string>
     <string name="ingame_gyro_sensitivity_help">जायरो संवेदनशीलता: 3× पर निशाना लगभग उतना ही घूमता है जितना आप डिवाइस घुमाते हैं, 6× पर दोगुना।</string>
-    <string name="ingame_gyro_invert_v">वर्टिकल उलटें</string>
-    <string name="ingame_gyro_invert_h">हॉरिज़ॉन्टल उलटें</string>
+    <string name="ingame_gyro_invert_v">वर्टिकल उलटें (Gyro)</string>
+    <string name="ingame_gyro_invert_h">हॉरिज़ॉन्टल उलटें (Gyro)</string>
     <string name="ingame_gyro_source">जाइरो कहाँ से</string>
     <string name="ingame_gyro_source_help">जाइरो कहाँ से: ऑटो उस कंट्रोलर का जाइरोस्कोप लेता है जिससे आप खेल रहे हैं, अगर उसमें हो (जैसे DualSense या DualShock 4; Android 12 और नया), वरना इस डिवाइस का। डिवाइस या कंट्रोलर हमेशा वही लेता है। जाइरो अब भी तभी निशाना लगाता है जब लियोन हथियार उठाता है।</string>
     <string name="ingame_alternate_help">वैकल्पिक नियंत्रण: L1 = चाकू, L2 = निशाना (दाएँ स्टिक से), R1 = इन्वेंटरी (हथियार/उपचार), R2 = फ़ायर / चाकू चलाएँ, Y = नक्शा। A, B, X (एश्ली) और START पहले जैसे। राइफ़ल स्कोप: बाएँ स्टिक को ऊपर/नीचे करने से ज़ूम।</string>
@@ -234,7 +234,7 @@
     <string name="ingame_update_page">नई रिलीज़ GitHub पर खुलती है: वहाँ से APK डाउनलोड करें और इंस्टॉल करें।</string>
 
     <string name="ingame_card">मेमोरी कार्ड (स्लॉट A)</string>
-    <string name="ingame_card_help">गेम डेटा एक्सपोर्ट करें: सेव गेम .gci के रूप में (Dolphin या GameCube के लिए), या सब कुछ एक .zip में (सेव, तुरंत सेव, उपलब्धियाँ, RetroTouch और सेटिंग)। इम्पोर्ट इसे वापस ले आता है। “सारा डेटा हटाएँ” मेमोरी कार्ड खाली करता है।</string>
+    <string name="ingame_card_help">गेम डेटा एक्सपोर्ट करें: सेव गेम .gci के रूप में (Dolphin या GameCube के लिए), या सब कुछ एक .zip में (सेव, तुरंत सेव, उपलब्धियाँ, RetroTouch और सेटिंग)। इम्पोर्ट इसे वापस ले आता है। “सारा डेटा मिटाएँ” मेमोरी कार्ड, इंस्टेंट सेव और उपलब्धियाँ मिटा देता है।</string>
     <string name="ingame_card_busy">कार्ड अभी उपयोग में है (गेम सेव या लोड कर रहा है) या गेम अभी लोड हो रहा है – मेनू बंद करें और थोड़ी देर बाद फिर खोलें।</string>
     <string name="ingame_card_none">कोई मेमोरी कार्ड नहीं।</string>
     <string name="ingame_export">गेम डेटा एक्सपोर्ट करें (.gci)</string>
@@ -520,7 +520,7 @@
     <string name="ingame_vibration_controller">कंट्रोलर</string>
     <string name="ingame_vibration_help">वाइब्रेशन कहाँ महसूस होता है। ऑटो: अपने मोटर वाले कंट्रोलर में (Android 12 और बाद में), वरना इसी डिवाइस में। डिवाइस: हमेशा इसी डिवाइस में। कंट्रोलर: सिर्फ़ कंट्रोलर में। गेम का अपना विकल्प वाइब्रेशन इसे अब भी बंद कर सकता है।</string>
     <string name="ingame_controller_default">डिफ़ॉल्ट लेआउट</string>
-    <string name="ingame_controller_help">एक क्रिया चुनें, फिर उसकी कुंजी दबाएँ। दो कुंजियों वाली क्रिया (फ़ायर, रीलोड, चाकू वार) पहले पकड़ी जाने वाली कुंजी पूछती है। अगर कुंजी किसी और क्रिया से ली गई है, तो उस क्रिया को आपकी पुरानी कुंजी मिलती है। गेम के मेनू और संकेत GameCube बटन ही रखते हैं।</string>
+    <string name="ingame_controller_help">एक क्रिया चुनें, फिर उसकी कुंजी दबाएँ। दो कुंजियों वाली क्रिया (फ़ायर, रीलोड, चाकू वार) पहले पकड़ी जाने वाली कुंजी पूछती है। अगर कुंजी किसी और क्रिया से ली गई है, तो उस क्रिया को आपकी पुरानी कुंजी मिलती है।</string>
     <string name="ingame_controller_alternate_note">वैकल्पिक नियंत्रण चालू है: वह अपना लेआउट रखता है; यह उसे बंद करने पर लागू होगा।</string>
     <string name="ingame_act_menu">ऐप मेनू (पकड़ें: डीबग मेनू)</string>
     <string name="ingame_act_menu_app">ऐप मेनू</string>
@@ -844,4 +844,9 @@
     <string name="ingame_app_icon_help">होम स्क्रीन पर ShieldEvil4 का आइकन। इसे बदलने के लिए गेम फिर से शुरू होता है; नया आइकन दिखाने में लॉन्चर को थोड़ा समय लग सकता है।</string>
     <string name="ingame_app_icon_number">ऐप आइकन %1$d</string>
     <string name="ingame_app_icon_text">गेम नए आइकन के साथ फिर से शुरू होगा। पिछली बार सेव करने के बाद की प्रगति खो जाएगी। कुछ लॉन्चर में आइकन को होम स्क्रीन पर फिर से रखना पड़ता है।</string>
+    <string name="ingame_minimap_help">मिनीमैप: चित्र के एक कोने में कमरे का छोटा नक्शा।</string>
+    <string name="ingame_cheat_qte_help">स्वचालित QTE: गेम क्विक-टाइम इवेंट आपके लिए पूरे करता है।</string>
+    <string name="ingame_gyro_help">जायरो से निशाना: निशाना लगाते समय निशाना हिलाने के लिए डिवाइस या कंट्रोलर घुमाएँ। अक्ष के नीचे लंबवत और क्षैतिज उलटना एक दिशा पलट देता है।</string>
+    <string name="ingame_mouse_sensitivity_help">माउस संवेदनशीलता: माउस की एक जैसी हरकत पर कैमरा और निशाना कितना हिलता है।</string>
+    <string name="ingame_log_capture_help">R3 = ग्राफ़िक्स कैप्चर: R3 (दायाँ स्टिक) दबाने पर अगले चित्रों का ग्राफ़िक्स डेटा ऐप के gx-dumps फ़ोल्डर में सहेजा जाता है, ताकि चित्र की गड़बड़ियाँ जाँची जा सकें। बाकी समय इसे बंद रखें।</string>
 </resources>

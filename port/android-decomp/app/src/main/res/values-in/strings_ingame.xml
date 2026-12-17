@@ -96,7 +96,7 @@
     <string name="ingame_info_hud">HUD informasi</string>
     <string name="ingame_hud_fps">FPS game/layar</string>
     <string name="ingame_hud_hz">Hz layar</string>
-    <string name="ingame_hud_time">J:M:D sejak awal permainan</string>
+    <string name="ingame_hud_time">H:M:S waktu bermain</string>
     <string name="ingame_hud_help">J:M:D adalah waktu bermain milik game itu sendiri, disimpan di setiap simpanan seperti di GameCube. Waktu di menu ini atau di latar belakang tidak dihitung.</string>
     <string name="ingame_hud_temperature">Suhu</string>
     <string name="ingame_hud_battery">Level baterai</string>
@@ -148,7 +148,7 @@
     <string name="ingame_view_short">Pendek</string>
     <string name="ingame_view_very_short">Tidak ada</string>
     <string name="ingame_view_far">Jauh</string>
-    <string name="ingame_potato_help">Setiap sakelar mengurangi beban grafis di perangkat yang lebih lemah. Efek partikel: Sedikit menggambar separuhnya, Tidak ada hanya menyisakan api dan ledakan. Bayangan &amp; cahaya nonaktif menghapus bayangan, pendar cahaya, dan berkas cahaya; pencahayaan ruangan tetap sama. Titik kena tembak, petunjuk, dan laser selalu tetap ada.</string>
+    <string name="ingame_potato_help">Mode kentang: setiap opsi meringankan grafis di perangkat yang lemah. Efek cuaca dan Efek khusus: jika mati, tidak digambar. Efek partikel: Sedikit menggambar setengahnya, Tidak ada hanya menyisakan api dan ledakan. Bayangan &amp; cahaya: jika mati, bayangan, kilau lensa, dan berkas cahaya hilang; pencahayaan ruangan tetap. Kena tembakan, petunjuk, dan laser selalu ada.</string>
     <string name="ingame_view_help">Jarak pandang: Sedang, Pendek, dan “Tidak ada” mendekatkan kabut dan tidak menggambar yang ada di baliknya; ini membantu ponsel yang lebih lambat pada resolusi rendah. “Tidak ada” adalah yang terpendek, untuk ponsel lambat. Jauh menjauhkan kabut: Anda melihat lebih jauh, tetapi paling berat. Ruangan tanpa kabut jauh tetap seperti semula.</string>
     <string name="ingame_rt_shadows">Bayangan real-time</string>
     <string name="ingame_rt_shadows_figures">Karakter</string>
@@ -217,8 +217,8 @@
     <string name="ingame_touch_zoom_help">Zoom di teropong senjata atau teropong dengan sentuhan: geser ke atas atau bawah di separuh kanan atau pada stik C sentuh, atau tambahkan tombol zoom + dan − lewat roda gigi di kanan atas.</string>
     <string name="ingame_gyro_sensitivity">Sensitivitas giroskop</string>
     <string name="ingame_gyro_sensitivity_help">Sensitivitas giroskop: pada 3× bidikan berputar kira-kira sejauh perangkat diputar, pada 6× dua kali lipat.</string>
-    <string name="ingame_gyro_invert_v">Balik vertikal</string>
-    <string name="ingame_gyro_invert_h">Balik horizontal</string>
+    <string name="ingame_gyro_invert_v">Balik vertikal (Gyro)</string>
+    <string name="ingame_gyro_invert_h">Balik horizontal (Gyro)</string>
     <string name="ingame_gyro_source">Giroskop dari</string>
     <string name="ingame_gyro_source_help">Giroskop dari: Otomatis memakai giroskop controller yang kamu pakai bermain jika ada (misalnya DualSense atau DualShock 4; Android 12 ke atas), jika tidak memakai milik perangkat ini. Perangkat atau Controller selalu memakai yang itu. Giroskop tetap hanya membidik saat Leon mengangkat senjata.</string>
     <string name="ingame_alternate_help">Kontrol Alternatif: L1 = Pisau, L2 = Bidik (bidik dengan stik kanan), R1 = Inventaris (Senjata/Pemulihan), R2 = Tembak / gunakan pisau, Y = Peta. A, B, X (Ashley) dan START seperti sebelumnya. Teropong senapan: stik kiri ke atas/bawah untuk zoom.</string>
@@ -235,7 +235,7 @@
     <string name="ingame_update_page">Rilis terbaru terbuka di GitHub: unduh APK di sana lalu pasang.</string>
 
     <string name="ingame_card">Kartu memori (slot A)</string>
-    <string name="ingame_card_help">Ekspor Data Game: data simpanan sebagai .gci (untuk Dolphin atau GameCube), atau semuanya dalam satu .zip (data simpanan, simpan cepat, pencapaian, RetroTouch, dan pengaturan). Impor memulihkannya. Hapus Semua Data mengosongkan kartu memori.</string>
+    <string name="ingame_card_help">Ekspor Data Game: data simpanan sebagai .gci (untuk Dolphin atau GameCube), atau semuanya dalam satu .zip (data simpanan, simpan cepat, pencapaian, RetroTouch, dan pengaturan). Impor memulihkannya. “Hapus semua data” menghapus kartu memori, simpanan instan, dan pencapaian.</string>
     <string name="ingame_card_busy">Kartu sedang dipakai (game sedang menyimpan atau memuat) atau game masih memuat – tutup menu dan buka lagi sebentar lagi.</string>
     <string name="ingame_card_none">Tidak ada kartu memori.</string>
     <string name="ingame_export">Ekspor Data Game (.gci)</string>
@@ -516,7 +516,7 @@
     <string name="ingame_vibration_controller">Controller</string>
     <string name="ingame_vibration_help">Di mana getaran terasa. Otomatis: di controller yang punya motor sendiri (Android 12 dan setelahnya), jika tidak di perangkat ini. Perangkat: selalu di perangkat ini. Controller: hanya di controller. Opsi Getaran milik game sendiri tetap bisa mematikannya.</string>
     <string name="ingame_controller_default">Tata Letak Bawaan</string>
-    <string name="ingame_controller_help">Pilih aksi, lalu tekan tombolnya. Aksi dengan dua tombol (tembak, isi ulang, tebas) meminta tombol yang ditahan dulu. Jika tombol diambil dari aksi lain, aksi itu mendapat tombol lama Anda. Menu dan petunjuk game tetap memakai tombol GameCube.</string>
+    <string name="ingame_controller_help">Pilih aksi, lalu tekan tombolnya. Aksi dengan dua tombol (tembak, isi ulang, tebas) meminta tombol yang ditahan dulu. Jika tombol diambil dari aksi lain, aksi itu mendapat tombol lama Anda.</string>
     <string name="ingame_controller_alternate_note">Kontrol Alternatif aktif: kontrol itu memakai tata letaknya sendiri; tata letak ini berlaku setelah dinonaktifkan.</string>
     <string name="ingame_act_menu">Menu Aplikasi (tahan: menu debug)</string>
     <string name="ingame_act_menu_app">Menu Aplikasi</string>
@@ -840,4 +840,9 @@
     <string name="ingame_app_icon_help">Ikon ShieldEvil4 di layar utama Anda. Game dimulai ulang untuk menggantinya; launcher mungkin perlu sebentar untuk menampilkan ikon baru.</string>
     <string name="ingame_app_icon_number">Ikon aplikasi %1$d</string>
     <string name="ingame_app_icon_text">Game dimulai ulang dengan ikon baru. Progres sejak penyimpanan terakhir akan hilang. Di beberapa launcher, ikon perlu diletakkan lagi di layar utama.</string>
+    <string name="ingame_minimap_help">Peta mini: peta kecil ruangan di salah satu sudut gambar.</string>
+    <string name="ingame_cheat_qte_help">QTE otomatis: game melewati quick-time event untukmu.</string>
+    <string name="ingame_gyro_help">Membidik dengan giroskop: saat membidik, putar perangkat atau kontroler untuk menggerakkan bidikan. “Balik vertikal” dan “Balik horizontal” di Sumbu membalik satu arah.</string>
+    <string name="ingame_mouse_sensitivity_help">Sensitivitas mouse: sejauh apa kamera dan bidikan bergerak untuk gerakan mouse yang sama.</string>
+    <string name="ingame_log_capture_help">R3 = Tangkapan grafis: menekan R3 (stik kanan) menyimpan data grafis beberapa gambar berikutnya di folder gx-dumps aplikasi, untuk memeriksa kesalahan gambar. Selain itu biarkan mati.</string>
 </resources>

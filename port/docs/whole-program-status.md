@@ -38,6 +38,8 @@ Plan: `port/docs/shield-k1/` (englisch). Ein neuer Patch (0281); `src/` und `inc
 - **Release „ShieldEvil4“ 1.0.0 (17.12.2026):** der Fork heißt nicht mehr CubeEvil4 (Zusatzbedingung c in
   `port/LICENSE`); App-Name, Titel und Hinweis „modified by pandyssia · CubeEvil4 by Andiweli“ in allen Sprachen,
   versionCode 150. App-ID, Datenordner und Dateiformate unverändert.
+- **Menü (17.12.2026):** die Renderer-Auswahl und die Vulkan-Optionen sind aus dem Menü entfernt, die App nutzt
+  immer OpenGL ES (der Vulkan-Code bleibt im Projekt); jede Erklärung steht unter ihrer Option.
 - **Messung (14.12.2026):** die GX-Schicht oberhalb des Befehlelesens kostete den Spiel-Thread in der langsamen
   r100-Ansicht 9–11 ms je Bild; deshalb der eigene Thread. Die Messschalter liegen nur in den Testbranches
   `shield-gx-null-test`, `shield-gx-putpath` und `shield-gp-thread`.

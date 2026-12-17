@@ -95,7 +95,7 @@
     <string name="ingame_info_hud">HUD de información</string>
     <string name="ingame_hud_fps">FPS juego/pantalla</string>
     <string name="ingame_hud_hz">Hz de pantalla</string>
-    <string name="ingame_hud_time">H:M:S desde el inicio</string>
+    <string name="ingame_hud_time">H:M:S de juego</string>
     <string name="ingame_hud_help">H:M:S es el tiempo de juego del propio juego, que cada partida guardada conserva, como en GameCube. El tiempo en este menú o en segundo plano no cuenta.</string>
     <string name="ingame_hud_temperature">Temperatura</string>
     <string name="ingame_hud_battery">Nivel de batería</string>
@@ -147,7 +147,7 @@
     <string name="ingame_view_short">Corta</string>
     <string name="ingame_view_very_short">Ninguna</string>
     <string name="ingame_view_far">Larga</string>
-    <string name="ingame_potato_help">Cada interruptor ahorra trabajo gráfico en dispositivos menos potentes. Partículas: Menos dibuja la mitad, Ninguno solo deja el fuego y las explosiones. Sombras y luz en Desactivado quita las sombras, los destellos y los rayos de luz; las salas conservan su iluminación. El punto del impacto, las pistas y el láser se mantienen siempre.</string>
+    <string name="ingame_potato_help">Modo Potato: cada opción ahorra trabajo gráfico en dispositivos modestos. Efectos climáticos y Efectos especiales: desactivados, no se dibujan. Efectos de partículas: Menos dibuja la mitad, Ninguno deja solo el fuego y las explosiones. Sombras y luz: desactivado quita sombras, destellos y haces de luz; las salas conservan su iluminación. Los impactos, las pistas y el láser se mantienen siempre.</string>
     <string name="ingame_view_help">Distancia de visión: Media, Corta y Ninguna acercan la niebla y no dibujan lo que queda detrás; eso ayuda a los móviles más lentos con resolución baja. Ninguna es la más corta, para móviles lentos. Larga aleja la niebla: ves más lejos, pero es la que más cuesta. Las salas sin niebla lejana quedan igual.</string>
     <string name="ingame_rt_shadows">Sombras en tiempo real</string>
     <string name="ingame_rt_shadows_figures">Personajes</string>
@@ -216,8 +216,8 @@
     <string name="ingame_touch_zoom_help">Zoom en la mira o los prismáticos por táctil: arrastra hacia arriba o abajo en la mitad derecha o en el stick C táctil, o añade los botones de zoom + y − con el engranaje de arriba a la derecha.</string>
     <string name="ingame_gyro_sensitivity">Sensibilidad del giroscopio</string>
     <string name="ingame_gyro_sensitivity_help">Sensibilidad del giroscopio: con 3× la mira gira más o menos lo mismo que el dispositivo, con 6× el doble.</string>
-    <string name="ingame_gyro_invert_v">Invertir vertical</string>
-    <string name="ingame_gyro_invert_h">Invertir horizontal</string>
+    <string name="ingame_gyro_invert_v">Invertir vertical (Gyro)</string>
+    <string name="ingame_gyro_invert_h">Invertir horizontal (Gyro)</string>
     <string name="ingame_gyro_source">Giroscopio de</string>
     <string name="ingame_gyro_source_help">Giroscopio de: Auto usa el giroscopio del mando con el que juegas si tiene uno (por ejemplo DualSense o DualShock 4; Android 12 o posterior); si no, el de este dispositivo. Dispositivo o Mando usa siempre ese. El giroscopio solo apunta mientras Leon alza un arma.</string>
     <string name="ingame_alternate_help">Controles alternativos: L1 = Cuchillo, L2 = Apuntar (con el stick derecho), R1 = Inventario (Armas/Curación), R2 = Disparar / usar el cuchillo, Y = Mapa. A, B, X (Ashley) y START como antes. Mira del rifle: el stick izquierdo arriba/abajo hace zoom.</string>
@@ -234,7 +234,7 @@
     <string name="ingame_update_page">La versión más reciente se abre en GitHub: descarga allí el APK e instálalo.</string>
 
     <string name="ingame_card">Tarjeta de memoria (ranura A)</string>
-    <string name="ingame_card_help">Exportar datos del juego: tus partidas como .gci (para Dolphin o GameCube), o todo en un .zip (partidas, guardado instantáneo, logros, RetroTouch y ajustes). La importación lo recupera. Borrar todos los datos vacía la tarjeta de memoria.</string>
+    <string name="ingame_card_help">Exportar datos del juego: tus partidas como .gci (para Dolphin o GameCube), o todo en un .zip (partidas, guardado instantáneo, logros, RetroTouch y ajustes). La importación lo recupera. «Borrar todos los datos» borra la tarjeta de memoria, el guardado instantáneo y los logros.</string>
     <string name="ingame_card_busy">La tarjeta está en uso (el juego guarda o carga) o el juego aún está cargando: cierra el menú y vuelve a abrirlo en un momento.</string>
     <string name="ingame_card_none">No hay tarjeta de memoria.</string>
     <string name="ingame_export">Exportar datos del juego (.gci)</string>
@@ -523,7 +523,7 @@
     <string name="ingame_vibration_controller">Mando</string>
     <string name="ingame_vibration_help">Dónde notas la vibración. Auto: en un mando con motores propios (Android 12 o posterior); si no, en este dispositivo. Dispositivo: siempre en este dispositivo. Mando: solo en el mando. La opción Vibración del propio juego puede seguir desactivándola.</string>
     <string name="ingame_controller_default">Configuración predeterminada</string>
-    <string name="ingame_controller_help">Elige una acción y pulsa su tecla. Una acción de dos teclas (disparar, recargar, cuchillada) pide primero la tecla que se mantiene. Si quitas la tecla a otra acción, esta recibe tu tecla antigua. Los menús y avisos del juego mantienen los botones de GameCube.</string>
+    <string name="ingame_controller_help">Elige una acción y pulsa su tecla. Una acción de dos teclas (disparar, recargar, cuchillada) pide primero la tecla que se mantiene. Si quitas la tecla a otra acción, esta recibe tu tecla antigua.</string>
     <string name="ingame_controller_alternate_note">Los controles alternativos están activados: mantienen su propia asignación; esta se aplica cuando estén desactivados.</string>
     <string name="ingame_act_menu">Menú de la app (mantener: menú debug)</string>
     <string name="ingame_act_menu_app">Menú de la app</string>
@@ -847,4 +847,9 @@
     <string name="ingame_app_icon_help">El icono de ShieldEvil4 en tu pantalla de inicio. El juego se reinicia para cambiarlo; tu launcher puede tardar un momento en mostrar el nuevo icono.</string>
     <string name="ingame_app_icon_number">Icono de la app %1$d</string>
     <string name="ingame_app_icon_text">El juego se reinicia con el nuevo icono. Se pierde el progreso desde la última vez que guardaste. En algunos launchers hay que volver a colocar el icono en la pantalla de inicio.</string>
+    <string name="ingame_minimap_help">Minimapa: un pequeño mapa de la sala en una esquina de la imagen.</string>
+    <string name="ingame_cheat_qte_help">QTE automáticos: el juego supera los eventos de acción rápida por ti.</string>
+    <string name="ingame_gyro_help">Apuntado con giroscopio: al apuntar, gira el dispositivo o el mando para mover la mira. Invertir vertical e Invertir horizontal, en Ejes, invierten una dirección.</string>
+    <string name="ingame_mouse_sensitivity_help">Sensibilidad del ratón: cuánto se mueven la cámara y la mira con el mismo movimiento del ratón.</string>
+    <string name="ingame_log_capture_help">R3 = Captura gráfica: al pulsar R3 (el stick derecho) se guardan los datos gráficos de las siguientes imágenes en la carpeta gx-dumps de la app, para diagnosticar errores de imagen. Si no, déjalo desactivado.</string>
 </resources>

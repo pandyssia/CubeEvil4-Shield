@@ -99,7 +99,7 @@
     <string name="ingame_info_hud">&#x200F;HUD المعلومات</string>
     <string name="ingame_hud_fps">&#x200F;FPS اللعبة/الشاشة</string>
     <string name="ingame_hud_hz">هرتز الشاشة</string>
-    <string name="ingame_hud_time">س:د:ث منذ بدء اللعبة</string>
+    <string name="ingame_hud_time">&#x200F;H:M:S وقت اللعب</string>
     <string name="ingame_hud_help">س:د:ث هو وقت اللعب الخاص باللعبة، ويحتفظ به كل حفظ كما على GameCube. الوقت في هذه القائمة أو في الخلفية لا يُحتسب.</string>
     <string name="ingame_hud_temperature">درجة الحرارة</string>
     <string name="ingame_hud_battery">مستوى البطارية</string>
@@ -151,7 +151,7 @@
     <string name="ingame_view_short">قصيرة</string>
     <string name="ingame_view_very_short">لا شيء</string>
     <string name="ingame_view_far">بعيدة</string>
-    <string name="ingame_potato_help">كل مفتاح يخفف عبء الرسوميات على الأجهزة الأضعف. الجسيمات: «أقل» يرسم نصفها، و«لا شيء» يُبقي النار والانفجارات فقط. إيقاف الظلال والضوء يزيل الظلال وتوهج العدسة وأشعة الضوء؛ وتبقى إضاءة الغرف كما هي. تبقى الإصابات والتلميحات والليزر دائمًا.</string>
+    <string name="ingame_potato_help">وضع Potato: كل خيار يخفف عبء الرسوميات على الأجهزة الأضعف. تأثيرات الطقس والتأثيرات الخاصة: عند إيقافها لا تُرسم. تأثيرات الجسيمات: أقل يرسم نصفها، ولا شيء يُبقي النار والانفجارات فقط. الظلال والضوء: عند إيقافها تزول الظلال ووهج العدسة وأعمدة الضوء؛ وتبقى إضاءة الغرف. تبقى الإصابات والتلميحات والليزر دائمًا.</string>
     <string name="ingame_view_help">مدى الرؤية: «متوسطة» و«قصيرة» و«لا شيء» تقرّب الضباب ولا ترسم ما وراءه؛ يفيد ذلك الهواتف الأبطأ بدقة منخفضة. و«لا شيء» هي الأقصر، للهواتف البطيئة. أما «بعيدة» فتُبعد الضباب: ترى أبعد، لكنها الأعلى كلفة. تبقى الغرف التي بلا ضباب مسافة كما هي.</string>
     <string name="ingame_rt_shadows">ظلال فورية</string>
     <string name="ingame_rt_shadows_figures">الشخصيات</string>
@@ -220,8 +220,8 @@
     <string name="ingame_touch_zoom_help">التكبير في المنظار أو المنظار المزدوج باللمس: اسحب لأعلى أو لأسفل على النصف الأيمن أو على عصا C اللمسية، أو أضف زرَّي التكبير + و − من الترس أعلى اليمين.</string>
     <string name="ingame_gyro_sensitivity">حساسية الجيروسكوب</string>
     <string name="ingame_gyro_sensitivity_help">حساسية الجيروسكوب: عند &#x200E;3×&#x200E; يدور التصويب تقريبًا بقدر ما تدير الجهاز، وعند &#x200E;6×&#x200E; ضعف ذلك.</string>
-    <string name="ingame_gyro_invert_v">عكس الاتجاه الرأسي</string>
-    <string name="ingame_gyro_invert_h">عكس الاتجاه الأفقي</string>
+    <string name="ingame_gyro_invert_v">عكس الاتجاه الرأسي (Gyro)</string>
+    <string name="ingame_gyro_invert_h">عكس الاتجاه الأفقي (Gyro)</string>
     <string name="ingame_gyro_source">&#x200F;الجيروسكوب من</string>
     <string name="ingame_gyro_source_help">&#x200F;الجيروسكوب من: «تلقائي» يستخدم جيروسكوب وحدة التحكم التي تلعب بها إن كان فيها واحد (مثل DualSense أو DualShock 4؛ Android 12 وما بعده)، وإلا فجيروسكوب هذا الجهاز. «الجهاز» أو «وحدة التحكم» يستخدم ذلك دائمًا. لا يزال الجيروسكوب يصوّب فقط بينما يرفع ليون سلاحًا.</string>
     <string name="ingame_alternate_help">التحكم البديل: L1 = السكين، L2 = التصويب (بالعصا اليمنى)، R1 = الحقيبة (الأسلحة/العلاج)، R2 = إطلاق النار / استخدام السكين، Y = الخريطة. A و B و X (آشلي) و START كما كانت. منظار البندقية: العصا اليسرى لأعلى/لأسفل للتكبير.</string>
@@ -238,7 +238,7 @@
     <string name="ingame_update_page">يُفتح أحدث إصدار على GitHub: نزّل ملف APK من هناك وثبّته.</string>
 
     <string name="ingame_card">بطاقة الذاكرة (الفتحة A)</string>
-    <string name="ingame_card_help">تصدير بيانات اللعبة: ملفات الحفظ بصيغة ‎.gci (لـ Dolphin أو GameCube)، أو كل شيء في ملف ‎.zip واحد (ملفات الحفظ والحفظ الفوري والإنجازات و RetroTouch والإعدادات). يعيد الاستيراد كل ذلك. يؤدي «حذف كل البيانات» إلى إفراغ بطاقة الذاكرة.</string>
+    <string name="ingame_card_help">تصدير بيانات اللعبة: ملفات الحفظ بصيغة ‎.gci (لـ Dolphin أو GameCube)، أو كل شيء في ملف ‎.zip واحد (ملفات الحفظ والحفظ الفوري والإنجازات و RetroTouch والإعدادات). يعيد الاستيراد كل ذلك. «حذف كل البيانات» يحذف بطاقة الذاكرة والحفظ الفوري والإنجازات.</string>
     <string name="ingame_card_busy">بطاقة الذاكرة قيد الاستخدام (اللعبة تحفظ أو تحمّل) أو أن اللعبة ما زالت تُحمَّل – أغلق القائمة وافتحها مجددًا بعد لحظات.</string>
     <string name="ingame_card_none">لا توجد بطاقة ذاكرة.</string>
     <string name="ingame_export">تصدير بيانات اللعبة (&#x200E;.gci)</string>
@@ -537,7 +537,7 @@
     <string name="ingame_vibration_controller">وحدة التحكم</string>
     <string name="ingame_vibration_help">أين تشعر بالاهتزاز. تلقائي: في وحدة تحكم لها محركاتها الخاصة (Android 12 وما بعده)، وإلا ففي هذا الجهاز. الجهاز: دائمًا في هذا الجهاز. وحدة التحكم: في وحدة التحكم فقط. لا يزال بإمكان خيار الاهتزاز في اللعبة نفسها إيقافه.</string>
     <string name="ingame_controller_default">التوزيع الافتراضي</string>
-    <string name="ingame_controller_help">اختر حركة، ثم اضغط زرها. الحركة ذات الزرين (إطلاق النار، إعادة التلقيم، ضربة السكين) تطلب أولًا الزر الذي يُضغط باستمرار. إذا أخذت زرًا من حركة أخرى فإنها تأخذ زرك القديم. تحتفظ قوائم اللعبة وتلميحاتها بأزرار GameCube.</string>
+    <string name="ingame_controller_help">اختر حركة، ثم اضغط زرها. الحركة ذات الزرين (إطلاق النار، إعادة التلقيم، ضربة السكين) تطلب أولًا الزر الذي يُضغط باستمرار. إذا أخذت زرًا من حركة أخرى فإنها تأخذ زرك القديم.</string>
     <string name="ingame_controller_alternate_note">التحكم البديل مفعّل: يحتفظ بتوزيعه الخاص؛ يُطبَّق هذا التوزيع عند إيقافه.</string>
     <string name="ingame_act_menu">قائمة التطبيق (ضغط مستمر: قائمة التصحيح)</string>
     <string name="ingame_act_menu_app">قائمة التطبيق</string>
@@ -861,4 +861,9 @@
     <string name="ingame_app_icon_help">أيقونة ShieldEvil4 على شاشتك الرئيسية. يُعاد تشغيل اللعبة لتغييرها، وقد يحتاج المشغّل لحظة حتى يعرض الأيقونة الجديدة.</string>
     <string name="ingame_app_icon_number">أيقونة التطبيق %1$d</string>
     <string name="ingame_app_icon_text">سيُعاد تشغيل اللعبة بالأيقونة الجديدة. سيُفقد التقدم منذ آخر حفظ. في بعض المشغّلات يجب وضع الأيقونة على الشاشة الرئيسية من جديد.</string>
+    <string name="ingame_minimap_help">الخريطة المصغّرة: خريطة صغيرة للغرفة في أحد أركان الصورة.</string>
+    <string name="ingame_cheat_qte_help">أحداث QTE التلقائية: تجتاز اللعبة أحداث رد الفعل السريع بدلًا منك.</string>
+    <string name="ingame_gyro_help">التصويب بالجيروسكوب: أثناء التصويب أدر الجهاز أو يد التحكم لتحريك مؤشر التصويب. خيارا العكس العمودي والأفقي ضمن المحاور يعكسان أحد الاتجاهين.</string>
+    <string name="ingame_mouse_sensitivity_help">حساسية الفأرة: مقدار تحرّك الكاميرا والتصويب عند تحريك الفأرة المسافة نفسها.</string>
+    <string name="ingame_log_capture_help">&#x200F;R3 = التقاط الرسوميات: الضغط على R3 (العصا اليمنى) يحفظ بيانات رسوميات الصور التالية في مجلد gx-dumps الخاص بالتطبيق، لفحص أخطاء الصورة. أبقه متوقفًا في غير ذلك.</string>
 </resources>

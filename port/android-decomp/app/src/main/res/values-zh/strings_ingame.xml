@@ -96,7 +96,7 @@
     <string name="ingame_info_hud">信息 HUD</string>
     <string name="ingame_hud_fps">FPS 游戏/显示</string>
     <string name="ingame_hud_hz">屏幕 Hz</string>
-    <string name="ingame_hud_time">自游戏开始的 时:分:秒</string>
+    <string name="ingame_hud_time">H:M:S 游戏时间</string>
     <string name="ingame_hud_help">时:分:秒是游戏自身的游戏时间，与 GameCube 上一样保存在每个存档中。在此菜单中或在后台的时间不计入。</string>
     <string name="ingame_hud_temperature">温度</string>
     <string name="ingame_hud_battery">电池电量</string>
@@ -148,7 +148,7 @@
     <string name="ingame_view_short">短</string>
     <string name="ingame_view_very_short">无</string>
     <string name="ingame_view_far">远</string>
-    <string name="ingame_potato_help">每个开关都能减轻性能较弱设备的图形负担。粒子效果：“较少”只绘制一半，“无”只保留火焰和爆炸。关闭“阴影与光效”会去掉阴影、光晕和光束；房间的照明保持不变。命中位置、提示和激光始终保留。</string>
+    <string name="ingame_potato_help">土豆模式：每个选项都能减轻性能较弱设备的图形负担。天气效果和特殊效果：关闭后不再绘制。粒子效果：较少只绘制一半，无只保留火焰和爆炸。阴影与光效：关闭后去掉阴影、镜头光晕和光柱；房间照明保留。命中效果、提示和激光始终保留。</string>
     <string name="ingame_view_help">视距：“中”、“短”和“无”会把雾拉近，不再绘制雾后面的东西；这对低分辨率下较慢的手机有帮助。“无”是最短的一档，适合较慢的手机。“远”会把雾推得更远：你能看得更远，但开销最大。没有远雾的房间保持不变。</string>
     <string name="ingame_rt_shadows">实时阴影</string>
     <string name="ingame_rt_shadows_figures">角色</string>
@@ -217,8 +217,8 @@
     <string name="ingame_touch_zoom_help">触控缩放瞄准镜或望远镜：在右半屏或触控 C 摇杆上上下拖动，或通过右上角的齿轮添加缩放按钮 + 和 −。</string>
     <string name="ingame_gyro_sensitivity">陀螺仪灵敏度</string>
     <string name="ingame_gyro_sensitivity_help">陀螺仪灵敏度：3× 时准星的转动大约与设备转动相同，6× 时为两倍。</string>
-    <string name="ingame_gyro_invert_v">反转垂直方向</string>
-    <string name="ingame_gyro_invert_h">反转水平方向</string>
+    <string name="ingame_gyro_invert_v">反转垂直方向 (Gyro)</string>
+    <string name="ingame_gyro_invert_h">反转水平方向 (Gyro)</string>
     <string name="ingame_gyro_source">陀螺仪来源</string>
     <string name="ingame_gyro_source_help">陀螺仪来源：自动会在你正在使用的手柄带有陀螺仪时使用它（例如 DualSense 或 DualShock 4；Android 12 及以上），否则使用本设备的。设备或手柄则始终使用对应的那个。陀螺仪仍然只在里昂举起武器时瞄准。</string>
     <string name="ingame_alternate_help">替代操作：L1 = 小刀，L2 = 瞄准（用右摇杆瞄准），R1 = 物品栏（武器/回复），R2 = 射击 / 使用小刀，Y = 地图。A、B、X（阿什莉）和 START 保持不变。步枪瞄准镜：左摇杆上下推动即可缩放。</string>
@@ -235,7 +235,7 @@
     <string name="ingame_update_page">最新版本将在 GitHub 上打开：请在那里下载 APK 并安装。</string>
 
     <string name="ingame_card">记忆卡（插槽 A）</string>
-    <string name="ingame_card_help">导出游戏数据：存档为 .gci 格式（用于 Dolphin 或 GameCube），或将全部内容放进一个 .zip（存档、即时存档、成就、RetroTouch 和设置）。导入时会恢复。“删除所有数据”会清空记忆卡。</string>
+    <string name="ingame_card_help">导出游戏数据：存档为 .gci 格式（用于 Dolphin 或 GameCube），或将全部内容放进一个 .zip（存档、即时存档、成就、RetroTouch 和设置）。导入时会恢复。“删除所有数据”会删除记忆卡、即时存档和成就。</string>
     <string name="ingame_card_busy">记忆卡正在使用中（游戏正在保存或读取），或者游戏仍在加载——请关闭菜单，稍后再打开。</string>
     <string name="ingame_card_none">没有记忆卡。</string>
     <string name="ingame_export">导出游戏数据（.gci）</string>
@@ -518,7 +518,7 @@
     <string name="ingame_vibration_controller">手柄</string>
     <string name="ingame_vibration_help">在哪里感受到振动。自动：在有自带马达的手柄中（Android 12 及以上），否则在本设备中。设备：始终在本设备中。手柄：只在手柄中。游戏自己的“振动”选项仍可将其关闭。</string>
     <string name="ingame_controller_default">默认配置</string>
-    <string name="ingame_controller_help">选择一个动作，然后按下它的按键。由两个按键组成的动作（开火、装弹、挥刀）会先询问要按住的按键。如果按键取自另一个动作，那个动作会得到你原来的按键。游戏的菜单和提示仍使用 GameCube 按键。</string>
+    <string name="ingame_controller_help">选择一个动作，然后按下它的按键。由两个按键组成的动作（开火、装弹、挥刀）会先询问要按住的按键。如果按键取自另一个动作，那个动作会得到你原来的按键。</string>
     <string name="ingame_controller_alternate_note">替代操作已开启：它保留自己的配置；关闭后此配置才会生效。</string>
     <string name="ingame_act_menu">应用菜单（按住：调试菜单）</string>
     <string name="ingame_act_menu_app">应用菜单</string>
@@ -842,4 +842,9 @@
     <string name="ingame_app_icon_help">主屏幕上 ShieldEvil4 的图标。更换时游戏会重新启动；启动器可能需要片刻才会显示新图标。</string>
     <string name="ingame_app_icon_number">应用图标 %1$d</string>
     <string name="ingame_app_icon_text">游戏将以新图标重新启动。上次存档之后的进度将会丢失。在某些启动器上，需要重新把图标放到主屏幕上。</string>
+    <string name="ingame_minimap_help">小地图：在画面一角显示房间的小地图。</string>
+    <string name="ingame_cheat_qte_help">自动 QTE：游戏替你完成快速反应事件。</string>
+    <string name="ingame_gyro_help">陀螺仪瞄准：瞄准时转动设备或手柄即可移动准星。“轴向”中的垂直反转和水平反转可颠倒方向。</string>
+    <string name="ingame_mouse_sensitivity_help">鼠标灵敏度：鼠标移动相同距离时，镜头和准星移动的幅度。</string>
+    <string name="ingame_log_capture_help">R3 = 图形抓取：按下 R3（右摇杆）会把接下来几帧的图形数据保存到应用的 gx-dumps 文件夹，用于排查画面错误。平时请保持关闭。</string>
 </resources>

@@ -97,7 +97,7 @@
     <string name="ingame_info_hud">HUD d\'informations</string>
     <string name="ingame_hud_fps">FPS jeu/affichage</string>
     <string name="ingame_hud_hz">Hz de l\'écran</string>
-    <string name="ingame_hud_time">H:M:S depuis le début</string>
+    <string name="ingame_hud_time">H:M:S de jeu</string>
     <string name="ingame_hud_help">H:M:S est le temps de jeu du jeu lui-même, gardé dans chaque sauvegarde comme sur GameCube. Le temps passé dans ce menu ou en arrière-plan ne compte pas.</string>
     <string name="ingame_hud_temperature">Température</string>
     <string name="ingame_hud_battery">Niveau de batterie</string>
@@ -149,7 +149,7 @@
     <string name="ingame_view_short">Courte</string>
     <string name="ingame_view_very_short">Aucune</string>
     <string name="ingame_view_far">Longue</string>
-    <string name="ingame_potato_help">Chaque interrupteur allège le travail graphique sur les appareils modestes. Particules\u00A0: Réduits en dessine la moitié, Aucun garde seulement le feu et les explosions. Ombres et lumière sur Désactivé retire les ombres, les halos et les rayons de lumière\u00A0; les pièces gardent leur éclairage. Le point d’impact, les indications et le laser restent toujours.</string>
+    <string name="ingame_potato_help">Mode Potato : chaque option allège le rendu sur les appareils modestes. Effets météo et Effets spéciaux : désactivés, ils ne sont pas affichés. Effets de particules : Réduits en affiche la moitié, Aucun ne garde que le feu et les explosions. Ombres et lumière : désactivé, supprime les ombres, les halos et les rayons de lumière ; les salles gardent leur éclairage. Les impacts, les indices et le laser restent toujours.</string>
     <string name="ingame_view_help">Distance de vue\u00A0: Moyenne, Courte et Aucune rapprochent le brouillard et omettent ce qui se trouve derrière\u00A0; cela aide les téléphones plus lents en basse résolution. Aucune est la plus courte, pour les téléphones lents. Longue éloigne le brouillard\u00A0: vous voyez plus loin, mais c’est la plus coûteuse. Les pièces sans brouillard lointain restent inchangées.</string>
     <string name="ingame_rt_shadows">Ombres en temps réel</string>
     <string name="ingame_rt_shadows_figures">Personnages</string>
@@ -218,8 +218,8 @@
     <string name="ingame_touch_zoom_help">Zoomer dans la lunette ou les jumelles au tactile\u00A0: glissez vers le haut ou le bas sur la moitié droite ou sur le stick C tactile, ou ajoutez les boutons de zoom + et − avec l’engrenage en haut à droite.</string>
     <string name="ingame_gyro_sensitivity">Sensibilité du gyroscope</string>
     <string name="ingame_gyro_sensitivity_help">Sensibilité du gyroscope\u00A0: à 3×, la visée tourne à peu près autant que l\'appareil, à 6× deux fois plus.</string>
-    <string name="ingame_gyro_invert_v">Inverser la verticale</string>
-    <string name="ingame_gyro_invert_h">Inverser l’horizontale</string>
+    <string name="ingame_gyro_invert_v">Inverser la verticale (Gyro)</string>
+    <string name="ingame_gyro_invert_h">Inverser l’horizontale (Gyro)</string>
     <string name="ingame_gyro_source">Gyro de</string>
     <string name="ingame_gyro_source_help">Gyro de : Auto utilise le gyroscope de la manette avec laquelle tu joues si elle en a un (par exemple DualSense ou DualShock 4 ; Android 12 ou plus), sinon celui de cet appareil. Appareil ou Manette prend toujours celui-là. Le gyro ne vise toujours que quand Leon lève une arme.</string>
     <string name="ingame_alternate_help">Commandes alternatives\u00A0: L1 = Couteau, L2 = Viser (avec le stick droit), R1 = Inventaire (Armes/Soins), R2 = Tirer / utiliser le couteau, Y = Carte. A, B, X (Ashley) et START comme avant. Lunette du fusil\u00A0: stick gauche haut/bas pour zoomer.</string>
@@ -236,7 +236,7 @@
     <string name="ingame_update_page">La dernière version s\'ouvre sur GitHub\u00A0: téléchargez-y l\'APK et installez-le.</string>
 
     <string name="ingame_card">Carte mémoire (emplacement A)</string>
-    <string name="ingame_card_help">Exporter les données de jeu\u00A0: vos sauvegardes au format .gci (pour Dolphin ou GameCube), ou tout dans un .zip (sauvegardes, sauvegarde instantanée, succès, RetroTouch et réglages). L’importation restaure le tout. Supprimer toutes les données vide la carte mémoire.</string>
+    <string name="ingame_card_help">Exporter les données de jeu\u00A0: vos sauvegardes au format .gci (pour Dolphin ou GameCube), ou tout dans un .zip (sauvegardes, sauvegarde instantanée, succès, RetroTouch et réglages). L’importation restaure le tout. « Effacer toutes les données » efface la carte mémoire, la sauvegarde instantanée et les succès.</string>
     <string name="ingame_card_busy">La carte est utilisée (le jeu sauvegarde ou charge) ou le jeu charge encore – fermez le menu et rouvrez-le dans un instant.</string>
     <string name="ingame_card_none">Aucune carte mémoire.</string>
     <string name="ingame_export">Exporter les données de jeu (.gci)</string>
@@ -525,7 +525,7 @@
     <string name="ingame_vibration_controller">Manette</string>
     <string name="ingame_vibration_help">Où vous sentez la vibration. Auto\u00A0: dans une manette qui a ses propres moteurs (Android 12 et ultérieur), sinon dans cet appareil. Appareil\u00A0: toujours dans cet appareil. Manette\u00A0: seulement dans la manette. L’option Vibration du jeu peut toujours la désactiver.</string>
     <string name="ingame_controller_default">Disposition par défaut</string>
-    <string name="ingame_controller_help">Choisissez une action, puis appuyez sur sa touche. Une action à deux touches (tirer, recharger, coup de couteau) demande d’abord la touche à maintenir. Une touche prise à une autre action donne à celle-ci votre ancienne touche. Les menus et indications du jeu gardent les boutons GameCube.</string>
+    <string name="ingame_controller_help">Choisissez une action, puis appuyez sur sa touche. Une action à deux touches (tirer, recharger, coup de couteau) demande d’abord la touche à maintenir. Une touche prise à une autre action donne à celle-ci votre ancienne touche.</string>
     <string name="ingame_controller_alternate_note">Les commandes alternatives sont activées\u00A0: elles gardent leur propre disposition\u00A0; celle-ci s\'applique dès qu\'elles sont désactivées.</string>
     <string name="ingame_act_menu">Menu de l’app (maintenu : menu debug)</string>
     <string name="ingame_act_menu_app">Menu de l’app</string>
@@ -849,4 +849,9 @@
     <string name="ingame_app_icon_help">L’icône de ShieldEvil4 sur votre écran d’accueil. Le jeu redémarre pour la changer\u00A0; votre lanceur peut mettre un instant à afficher la nouvelle icône.</string>
     <string name="ingame_app_icon_number">Icône de l’app %1$d</string>
     <string name="ingame_app_icon_text">Le jeu redémarre avec la nouvelle icône. La progression depuis la dernière sauvegarde est perdue. Sur certains lanceurs, il faut replacer l’icône sur l’écran d’accueil.</string>
+    <string name="ingame_minimap_help">Mini-carte : un petit plan de la salle dans un coin de l’image.</string>
+    <string name="ingame_cheat_qte_help">QTE automatiques : le jeu réussit les actions rapides à votre place.</string>
+    <string name="ingame_gyro_help">Visée gyroscopique : en visant, tournez l’appareil ou la manette pour déplacer la visée. « Inverser vertical » et « Inverser horizontal », sous Axes, inversent un sens.</string>
+    <string name="ingame_mouse_sensitivity_help">Sensibilité de la souris : de combien la caméra et la visée bougent pour un même mouvement de la souris.</string>
+    <string name="ingame_log_capture_help">R3 = Capture graphique : un appui sur R3 (stick droit) enregistre les données graphiques des images suivantes dans le dossier gx-dumps de l’application, pour analyser des défauts d’image. Sinon, laissez désactivé.</string>
 </resources>
