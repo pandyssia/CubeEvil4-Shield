@@ -1,7 +1,7 @@
 # Naming: where every name in this tree comes from
 
 Every identifier in `src/` and `include/` is in one of the classes below. The class decides how much
-to trust the name and what evidence a rename needs (see `CONTRIBUTING.md`, "Proposing a rename").
+to trust the name and what evidence a rename needs.
 Counts are from the date given next to them; the placeholder counts go down as fields are identified.
 
 ## Functions: the vendor's names, from the debug symbol files
@@ -154,8 +154,7 @@ Where the PS2 dump has no counterpart for a field (the struct was reorganised, o
 GameCube-only), the field was named from what the code does with it. These names are guesses. They
 are recognisable in two ways: the field's line comment names the use (`cModelInfo* pRobe; // ...
 type 6: body parts info (em10ModelInit)`), and `ps2sym.py --struct` shows nothing on the PS2 side of
-that row. Treat them as a description, not a fact; a rename from better evidence is welcome
-(`CONTRIBUTING.md`).
+that row. Treat them as a description, not a fact; a rename from better evidence is welcome.
 
 ### 3. Placeholders
 
