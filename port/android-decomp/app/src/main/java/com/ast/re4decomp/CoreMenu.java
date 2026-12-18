@@ -531,15 +531,19 @@ final class CoreMenu extends Dialog {
     panel.setOrientation(LinearLayout.VERTICAL); panel.setTag("helpPanel"); panel.setVisibility(View.GONE);
     panel.setBackground(shape(SURFACE, GOLD, 8)); panel.setPadding(dp(4), dp(4), dp(4), 0);
     final Button q = button("?", null);
-    q.setMinWidth(0); q.setMinimumWidth(0); q.setMinHeight(dp(48)); q.setMinimumHeight(dp(48)); q.setPadding(0, 0, 0, 0);
+    q.setMinWidth(0); q.setMinimumWidth(0); q.setMinHeight(0); q.setMinimumHeight(0); q.setPadding(0, 0, 0, 0);
     q.setContentDescription(s(R.string.ingame_help_button));
+    q.setFocusable(false);  // the controller's focus goes by the options; Y (H on a keyboard) opens the explanation
+    helpLook(q, false);
     q.setOnClickListener(v -> {
       boolean show = panel.getVisibility() != View.VISIBLE;
-      if (openPanel != null) { openPanel.setVisibility(View.GONE); openButton.setSelected(false); openPanel = null; openButton = null; }
-      if (show) { panel.setVisibility(View.VISIBLE); q.setSelected(true); openPanel = panel; openButton = q; }
+      if (openPanel != null) { openPanel.setVisibility(View.GONE); helpLook(openButton, false); openPanel = null; openButton = null; }
+      if (show) { panel.setVisibility(View.VISIBLE); helpLook(q, true); openPanel = panel; openButton = q; }
     });
-    LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT);
-    qp.setMargins(0, dp(MenuLayout.GAP), dp(MenuLayout.GAP), dp(MenuLayout.GAP));
+    // a round, quiet button of its own (no option's look), centred beside the row
+    LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(dp(44), dp(44));
+    qp.gravity = Gravity.CENTER_VERTICAL;
+    qp.setMargins(dp(MenuLayout.GAP), dp(MenuLayout.GAP), dp(MenuLayout.GAP), dp(MenuLayout.GAP));
     wrap.addView(q, qp);
     column.addView(wrap, at, new LinearLayout.LayoutParams(-1, -2));
     LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2);
@@ -547,7 +551,25 @@ final class CoreMenu extends Dialog {
     column.addView(panel, at + 1, pp);
     return wrap;
   }
-  /** Y: opens or closes the explanation of the row that has the focus. */
+  private void helpLook(Button q, boolean open) {
+    q.setBackground(shape(open ? SURFACE : 0x00000000, open ? GOLD : BORDER, 22));
+    q.setTextColor(open ? GOLD : MUTED);
+  }
+  /** The panel of a row's "?" button (made when the row has none yet). */
+  private LinearLayout panelOf(View row) {
+    under(row);
+    LinearLayout wrap = HELP_ROW.equals(row.getTag()) ? (LinearLayout) row : (LinearLayout) row.getParent();
+    LinearLayout column = (LinearLayout) wrap.getParent();
+    return (LinearLayout) column.getChildAt(column.indexOfChild(wrap) + 1);
+  }
+  /** A changing line (a measure, not an explanation) at the end of a row's panel. */
+  private TextView panelText(View row) {
+    TextView t = text("", 15, false);
+    t.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(8));
+    panelOf(row).addView(t);
+    return t;
+  }
+  /** Y (H on a keyboard): opens or closes the explanation of the row that has the focus. */
   private boolean helpKey() {
     View v = getCurrentFocus();
     while (v != null) {
@@ -1112,7 +1134,7 @@ final class CoreMenu extends Dialog {
   private void showPage(int next, boolean focus) {
     if (working) return;
     scrollY[page] = scroll.getScrollY(); page = next; ++requestSerial;
-    body.removeAllViews(); graphicsLine = null; above60Hint = null; sideEdgesCell = null; cardLine = null; exportAll = null; cheatStatus = null;
+    body.removeAllViews(); openPanel = null; openButton = null; graphicsLine = null; above60Hint = null; sideEdgesCell = null; cardLine = null; exportAll = null; cheatStatus = null;
     achvCheatLine = null; main.removeCallbacks(achvCheatWatch);
     hdStatus = null; hdImport = null;
     bindingButtons = null; controllerButton = null; mapStatus = null;
@@ -1616,7 +1638,7 @@ final class CoreMenu extends Dialog {
     into = resolutionRow;
     resolutionChoices();
     under(resolutionRow, R.string.ingame_resolution_help);
-    graphicsLine = groupText(resolution, ""); graphicsLine.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(10));
+    graphicsLine = panelText(resolutionRow);
     // (1.2.2, the project owner: "Ja, Hinweis", 30.11.2026) a hint, no switch: a fixed level with 60 FPS above the level
     // the benchmark measured for 60 FPS (a user's Infinix X6880: fixed 1.5x, the benchmark 1x; 60 FPS fell to 30 again
     // and again), Dynamic named; in the menu's gold, under the resolution line
@@ -2641,7 +2663,7 @@ final class CoreMenu extends Dialog {
     showHint.run();
   }
   private void management() {
-    heading(R.string.ingame_card); help(R.string.ingame_card_help);
+    heading(R.string.ingame_card);
     cardLine = text("", 15, false); cardLine.setPadding(dp(MenuLayout.GAP), 0, dp(MenuLayout.GAP), 0); body.addView(cardLine);
     // the .zip export beside the .gci one, then the import and "Delete All Data" (wish of the project owner,
     // 14.11.2026, 0.99.15)
@@ -2650,21 +2672,24 @@ final class CoreMenu extends Dialog {
     exportZip = cellAction(cardButtons, s(R.string.ingame_export_zip), v -> host.exportZip());
     cellAction(cardButtons, s(R.string.ingame_import), v -> host.importFiles());
     cardButtons.addButton(wipeButton()); refreshCard();
+    under(cardButtons, R.string.ingame_card_help);
     // another release over the imported discs (wish of the project owner, 06.11.2026)
-    heading(R.string.ingame_discs); help(R.string.ingame_discs_help);
-    cellAction(buttonsRow(body), s(R.string.ingame_import_discs), v -> askImportDiscs());
-    heading(R.string.ingame_log); help(R.string.ingame_log_help);
+    heading(R.string.ingame_discs);
+    MenuLayout.Buttons discsRow = buttonsRow(body);
+    cellAction(discsRow, s(R.string.ingame_import_discs), v -> askImportDiscs());
+    under(discsRow, R.string.ingame_discs_help);
+    heading(R.string.ingame_log);
     MenuLayout.Buttons log = buttonsRow(body);
     // (on by default: CoreLog.enabled; the project owner, 21.11.2026: "soll per default aktiv sein")
     toggle(log, R.string.ingame_log_record, CoreLog.enabled(getContext()), on -> host.logChanged(on));
     toggle(log, R.string.ingame_log_capture, tools, on -> { tools = on; host.toolsChanged(on); });
-    help(R.string.ingame_log_capture_help);
+    under(log, R.string.ingame_log_help, R.string.ingame_log_capture_help);
     MenuLayout.Buttons reports = buttonsRow(body);
     cellAction(reports, s(R.string.ingame_report_send), v -> host.shareReport());
     cellAction(reports, s(R.string.ingame_report_save), v -> host.saveReport());
     // since 0.99.4 the shaders are kept where Android's "Clear cache" does not reach them (decision of the project
     // owner, 08.11.2026): emptied by hand here
-    heading(R.string.ingame_shader_cache); help(R.string.ingame_shader_cache_help);
+    heading(R.string.ingame_shader_cache);
     MenuLayout.Buttons shaders = buttonsRow(body);
     cellAction(shaders, s(R.string.ingame_shader_clear), v -> askClearShaders());
     // "Prepare shaders at start" beside it (1.1.0, the project owner's design of 20.11.2026): off by default; below 4 GB
@@ -2681,7 +2706,7 @@ final class CoreMenu extends Dialog {
       why.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(0));
       body.addView(why);
     }
-    help(R.string.ingame_shader_prep_help);
+    under(shaders, R.string.ingame_shader_cache_help, R.string.ingame_shader_prep_help);
     appIconSection();
     sourceSection();
   }
@@ -3821,7 +3846,7 @@ final class CoreMenu extends Dialog {
     if (key == KeyEvent.KEYCODE_BUTTON_SELECT || key == KeyEvent.KEYCODE_BUTTON_START) {
       if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) close(); return true;
     }
-    if (key == KeyEvent.KEYCODE_BUTTON_Y && page != CONTROLLER) {
+    if ((key == KeyEvent.KEYCODE_BUTTON_Y || key == KeyEvent.KEYCODE_H) && page != CONTROLLER) {
       if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) helpKey();
       return true;
     }

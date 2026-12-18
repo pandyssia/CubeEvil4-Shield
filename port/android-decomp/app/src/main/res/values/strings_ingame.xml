@@ -50,7 +50,7 @@
     <string name="ingame_aim_sight_beam">Laser beam</string>
     <string name="ingame_aim_sight_dot">Laser dot</string>
     <string name="ingame_aim_sight_cross">Crosshair</string>
-    <string name="ingame_aim_sight_help">Aim sight: the game\'s laser beam, only its dot on what you aim at, a small crosshair where the shot goes, or nothing. Aiming and the lock-on stay the same.</string>
+    <string name="ingame_aim_sight_help">Aim sight: the game’s laser beam, only its dot on what you aim at, a small crosshair where the shot goes, or nothing. Aiming and the lock-on stay the same.</string>
     <string name="ingame_postprocessing">Post-processing</string>
     <string name="ingame_effects">Effects</string>
     <string name="ingame_optional_features">Optional</string>
@@ -89,7 +89,7 @@
     <string name="ingame_size_medium">Medium</string>
     <string name="ingame_size_large">Large</string>
     <string name="ingame_minimap_place_help">Minimap position and size: where the minimap sits and how big it is. At the top it moves down below the Information HUD where the two would meet.</string>
-    <string name="ingame_minimap_pickups_help">Treasures and items: the minimap shows the room\'s treasures as gold dots, other items (ammo, herbs, money, keys) as blue dots and the blue medallions as blue rings; a dot goes once you pick it up. With hidden: also what still waits in closed chests, unbroken crates and barrels or is carried by enemies, as small brown squares with a gold or blue dot. Only with the minimap on.</string>
+    <string name="ingame_minimap_pickups_help">Treasures and items: the minimap shows the room’s treasures as gold dots, other items (ammo, herbs, money, keys) as blue dots and the blue medallions as blue rings; a dot goes once you pick it up. With hidden: also what still waits in closed chests, unbroken crates and barrels or is carried by enemies, as small brown squares with a gold or blue dot. Only with the minimap on.</string>
     <string name="ingame_flares">Lens flares</string>
     <string name="ingame_flares_lens">Lens flares</string>
     <string name="ingame_flares_both">Halos + lens flares</string>
@@ -105,24 +105,24 @@
     <string name="ingame_hud_fps">FPS game / display</string>
     <string name="ingame_hud_hz">Display Hz</string>
     <string name="ingame_hud_time">H:M:S play time</string>
-    <string name="ingame_hud_help">H:M:S is the game\'s own play time, kept in every save as on the GameCube. Time in this menu or in the background does not count.</string>
+    <string name="ingame_hud_help">H:M:S is the game’s own play time, kept in every save as on the GameCube. Time in this menu or in the background does not count.</string>
     <string name="ingame_hud_temperature">Temperature</string>
     <string name="ingame_hud_battery">Battery level</string>
     <string name="ingame_hud_battery_word">Battery</string>
-    <string name="ingame_hud_temperature_help">Temperature: the processor\'s (CPU) where Android lets apps read it, else the battery\'s (\"Battery\"). Yellow and red when Android says the device is getting hot.</string>
+    <string name="ingame_hud_temperature_help">Temperature: the processor’s (CPU) where Android lets apps read it, else the battery’s (\"Battery\"). Yellow and red when Android says the device is getting hot.</string>
     <string name="ingame_skip_intro">Skip intro</string>
     <string name="ingame_skip_intro_help">Skip intro: at the start the game goes straight to its title menu, without the logos and the health warning (from the next start).</string>
     <string name="ingame_photo_mode">Photo mode</string>
-    <string name="ingame_photo_mode_help">Photo mode: L3 (press the left stick) on a controller, P on a keyboard, or the \"Photo mode\" button at the top of this menu freezes the game and frees the camera; it moves through the whole room and stops at walls. The HUD, Leon, Ashley and the enemies can be hidden one by one, L2 and R2 switch camera effects, L1 and R1 the depth of field. In photo mode SELECT opens this menu for filters and effects. With this on, L3 and P belong to photo mode. Not in cutscenes, films, menus or while saving. Take the picture with your device\'s screenshot.</string>
+    <string name="ingame_photo_mode_help">Photo mode: L3 (press the left stick) on a controller, P on a keyboard, or the \"Photo mode\" button at the top of this menu freezes the game and frees the camera; it moves through the whole room and stops at walls. The HUD, Leon, Ashley and the enemies can be hidden one by one, L2 and R2 switch camera effects, L1 and R1 the depth of field. In photo mode SELECT opens this menu for filters and effects. With this on, L3 and P belong to photo mode. Not in cutscenes, films, menus or while saving. Take the picture with your device’s screenshot.</string>
     <string name="ingame_recording_mode">Recording mode</string>
-    <string name="ingame_recording_mode_help">Recording mode: hides the HUD for clean recordings while you play on: the life gauge with the ammo, the action prompts (open, talk, climb …), the Information HUD, the quick weapon switch\'s label, the minimap, the enemy health bars and short notes. The touch controls turn invisible but keep working in their places. The crosshair, the laser, the QTE prompts, the subtitles and all menus stay. No setting changes. Off again at every start; the Button Mapping has \"Recording Mode On/Off\" for a key. Record with your device\'s screen recording.</string>
+    <string name="ingame_recording_mode_help">Recording mode: hides the HUD for clean recordings while you play on: the life gauge with the ammo, the action prompts (open, talk, climb …), the Information HUD, the quick weapon switch’s label, the minimap, the enemy health bars and short notes. The touch controls turn invisible but keep working in their places. The crosshair, the laser, the QTE prompts, the subtitles and all menus stay. No setting changes. Off again at every start; the Button Mapping has \"Recording Mode On/Off\" for a key. Record with your device’s screen recording.</string>
     <string name="ingame_photo_title">Photo mode</string>
     <string name="ingame_photo_hud">HUD</string>
     <string name="ingame_photo_leon">Leon</string>
     <string name="ingame_photo_partner">Ashley</string>
     <string name="ingame_photo_enemies">Enemies</string>
-    <string name="ingame_photo_hint_pad">Left stick: move · Right stick: turn, tilt · D-pad: up/down · L2/R2: camera effect · L1/R1: depth of field · X HUD · Y Leon · A Ashley · R3 enemies · START reset · SELECT menu · B or L3 exit</string>
-    <string name="ingame_photo_hint_keys">WASD: move · Mouse: look · E/Q: up/down · Shift fast · Alt slow · Wheel or 5/6: camera effect · 7/8: depth of field · 1 HUD · 2 Leon · 3 Ashley · 4 enemies · R reset · F1 menu · Esc or P exit</string>
+    <string name="ingame_photo_hint_pad">Left stick: move · Right stick: turn, tilt · D-pad: up/down · L2/R2: camera effect · L1/R1: depth of field · X: HUD · Y: Leon · A: Ashley · R3: enemies · START: reset · SELECT: menu · B or L3: exit</string>
+    <string name="ingame_photo_hint_keys">WASD: move · Mouse: look · E/Q: up/down · Shift: fast · Alt: slow · Wheel or 5/6: camera effect · 7/8: depth of field · 1: HUD · 2: Leon · 3: Ashley · 4: enemies · R: reset · F1: menu · Esc or P: exit</string>
     <string name="ingame_photo_hint_touch">Left half: drag to move · Right half: drag to look · Second finger: up/down · ◆: camera effect · ◐: depth of field · Tap: show this · ✕ exit</string>
     <string name="ingame_photo_not_here">Photo mode is not available here (cutscenes, films, menus, saving).</string>
     <string name="ingame_photo_start">Photo mode</string>
@@ -141,7 +141,7 @@
     <string name="ingame_vertex_ring">Vertex ring buffer</string>
     <string name="ingame_perf_default">Default</string>
     <string name="ingame_perf_cores">Use performance cores</string>
-    <string name="ingame_perf_help">Performance cores: the game runs on the device\'s fastest cores at higher clocks. Smoother on many phones, but the device gets warmer. Default: Android decides.</string>
+    <string name="ingame_perf_help">Performance cores: the game runs on the device’s fastest cores at higher clocks. Smoother on many phones, but the device gets warmer. Default: Android decides.</string>
     <string name="ingame_potato">Potato mode</string>
     <string name="ingame_potato_weather">Weather effects</string>
     <string name="ingame_potato_special">Special effects</string>
@@ -196,20 +196,20 @@
     <string name="ingame_auto_aim">Auto aim</string>
     <string name="ingame_always_run">Always run</string>
     <string name="ingame_far_camera">Far camera</string>
-    <string name="ingame_auto_aim_help">Auto aim: when you raise your weapon, the aim jumps to the nearest enemy in front of you and follows it for a moment (the game\'s own lock-on).</string>
+    <string name="ingame_auto_aim_help">Auto aim: when you raise your weapon, the aim jumps to the nearest enemy in front of you and follows it for a moment (the game’s own lock-on).</string>
     <string name="ingame_always_run_help">Always run: Leon runs whenever you move; hold the run button (e.g. B) to walk instead.</string>
     <string name="ingame_body_turn">Turn Leon with mouse / look area</string>
-    <string name="ingame_body_turn_help">Turn Leon with mouse / look area: moving the mouse, swiping the touch look area or pushing the controller\'s right stick sideways turns Leon himself; up and down moves the camera as before. Aiming is unchanged. \"Turn speed\" beside it makes Leon\'s turn faster or slower (1× as before).</string>
+    <string name="ingame_body_turn_help">Turn Leon with mouse / look area: moving the mouse, swiping the touch look area or pushing the controller’s right stick sideways turns Leon himself; up and down moves the camera as before. Aiming is unchanged. \"Turn speed\" beside it makes Leon’s turn faster or slower (1× as before).</string>
     <string name="ingame_body_turn_speed">Turn speed</string>
     <string name="ingame_gentle_qte">Gentler QTEs (Professional)</string>
-    <string name="ingame_gentle_qte_help">Gentler QTEs: in Professional the quick-time events give as much time and need as many presses as in Normal; damage and enemies stay Professional\'s. A finger on the picture presses a prompt\'s buttons at once, in every difficulty.</string>
+    <string name="ingame_gentle_qte_help">Gentler QTEs: in Professional the quick-time events give as much time and need as many presses as in Normal; damage and enemies stay Professional’s. A finger on the picture presses a prompt’s buttons at once, in every difficulty.</string>
     <string name="ingame_rapid_fire">Rapid fire</string>
     <string name="ingame_rapid_fire_help">Rapid fire: Firearms only: every gun fires twice as fast, for every playable character (handguns, shotguns, rifles, machine guns, launchers). Knife only: the knife slashes twice as fast. Both: the guns and the knife. Reloading, ammo and damage stay as they are; grenades are unchanged.</string>
     <string name="ingame_rapid_firearms">Firearms only</string>
     <string name="ingame_rapid_knife">Knife only</string>
     <string name="ingame_rapid_both">Both</string>
     <string name="ingame_knife_parry">Knife parry</string>
-    <string name="ingame_knife_parry_help">Knife parry: start a knife slash just before a Ganado\'s melee attack hits you: no damage, the enemy staggers and you can kick it. Works against swings with weapons, shields and claws, not against grabs, thrown weapons or the chainsaw. The timing is tighter on harder difficulties.</string>
+    <string name="ingame_knife_parry_help">Knife parry: start a knife slash just before a Ganado’s melee attack hits you: no damage, the enemy staggers and you can kick it. Works against swings with weapons, shields and claws, not against grabs, thrown weapons or the chainsaw. The timing is tighter on harder difficulties.</string>
     <string name="ingame_far_camera_help">Keeps the shoulder camera a little further behind Leon; when aiming and in tight spots it comes close as before.</string>
     <string name="ingame_aiming_section">Aiming</string>
     <string name="ingame_aim_move_stick">Move Stick</string>
@@ -223,14 +223,14 @@
     <string name="ingame_move_aim">Move and aim</string>
     <string name="ingame_move_aim_help">Move and aim: while you aim, the left stick (or the touch move stick, or the move keys) walks Leon forward, back and to the sides, and you aim at the same time with the right stick, the touch area, the touch C stick or the mouse. Leon really walks while his upper body keeps the aim. Switching it on puts aiming on the touch area and the right stick and locks both \"aim with\" choices while it is on; switching it off gives your earlier choices back. Not with the scope or the binoculars up, and not while reloading.</string>
     <string name="ingame_aim_curve">Aim curve</string>
-    <string name="ingame_aim_curve_help">Aim curve: while you aim with a stick (a controller\'s stick, the touch move stick or the touch C stick), a small push turns the aim slowly for precise shots, and a full push turns it as fast as before. The mouse, the touch area, the gyro and walking with Move and aim are not affected. Off by default.</string>
+    <string name="ingame_aim_curve_help">Aim curve: while you aim with a stick (a controller’s stick, the touch move stick or the touch C stick), a small push turns the aim slowly for precise shots, and a full push turns it as fast as before. The mouse, the touch area, the gyro and walking with Move and aim are not affected. Off by default.</string>
     <string name="ingame_touch_zoom_help">Zoom the scope or the binoculars by touch: drag up or down on the right half or on the touch C stick, or add the zoom buttons + and − with the gear at the top right.</string>
     <string name="ingame_gyro_sensitivity">Gyro sensitivity</string>
     <string name="ingame_gyro_sensitivity_help">Gyro sensitivity: at 3× the aim turns about as far as you turn the device, at 6× twice as far.</string>
     <string name="ingame_gyro_invert_v">Invert vertical (Gyro)</string>
     <string name="ingame_gyro_invert_h">Invert horizontal (Gyro)</string>
     <string name="ingame_gyro_source">Gyro from</string>
-    <string name="ingame_gyro_source_help">Gyro from: Auto uses the gyroscope of the controller you play with when it has one (for example DualSense or DualShock 4; Android 12 and later), otherwise this device\'s. Device or Controller always takes that one. The gyro still aims only while Leon raises a weapon.</string>
+    <string name="ingame_gyro_source_help">Gyro from: Auto uses the gyroscope of the controller you play with when it has one (for example DualSense or DualShock 4; Android 12 and later), otherwise this device’s. Device or Controller always takes that one. The gyro still aims only while Leon raises a weapon.</string>
     <string name="ingame_alternate_help">Alternate Controls: L1 = Knife, L2 = Aim (aim with the right stick), R1 = Inventory (Weapons/Recovery), R2 = Fire / use the knife, Y = Map. A, B, X (Ashley) and START as before. Rifle scope: left stick up/down zooms.</string>
     <string name="ingame_knife_swipe">Knife by Swipe</string>
     <string name="ingame_knife_swipe_help">Knife by Swipe: a quick swipe across the picture draws the knife and slashes; swipe upward or downward to slash high or low.</string>
@@ -239,7 +239,7 @@
     <string name="ingame_aim_speed">Aim speed</string>
     <string name="ingame_motion">Motion Controls</string>
     <string name="ingame_controller_section">Controller, Keyboard and Mouse</string>
-    <string name="ingame_aim_help">Invert vertical and Aim speed: for aiming by touch or with a controller, not with the gyro. Invert vertical applies to the mouse too and sets the game\'s own option.</string>
+    <string name="ingame_aim_help">Invert vertical and Aim speed: for aiming by touch or with a controller, not with the gyro. Invert vertical applies to the mouse too and sets the game’s own option.</string>
     <string name="ingame_update">Update</string>
     <string name="ingame_up_to_date">Up to date</string>
     <string name="ingame_update_page">The newest release opens on GitHub: download the APK there and install it.</string>
@@ -252,7 +252,7 @@
     <string name="ingame_export">Export Player Data (.gci)</string>
     <string name="ingame_export_zip">Export Player Data (.zip)</string>
     <string name="ingame_wipe">Delete All Data</string>
-    <string name="ingame_wipe_text">All saves on the memory card, the instant save and the achievements will be deleted, as if the card were formatted. RetroTouch stays (your touch layout and its settings), and so do the discs, the HD textures and the app\'s settings. This cannot be undone: to keep your saves, export them first (.zip). The game restarts for it.</string>
+    <string name="ingame_wipe_text">All saves on the memory card, the instant save and the achievements will be deleted, as if the card were formatted. RetroTouch stays (your touch layout and its settings), and so do the discs, the HD textures and the app’s settings. This cannot be undone: to keep your saves, export them first (.zip). The game restarts for it.</string>
     <string name="ingame_wipe_cancel">Cancel</string>
     <string name="ingame_wipe_yes">Delete</string>
     <string name="ingame_import">Import Player Data (.gci, .zip, .raw)</string>
@@ -264,7 +264,7 @@
 
     <!-- Error log -->
     <string name="ingame_log">Error log</string>
-    <string name="ingame_log_help">Records an app report (also when crashed or it hangs). The report holds log of this run and the one before.</string>
+    <string name="ingame_log_help">Records an app report, also after a crash or a hang. The report holds the log of this run and the one before.</string>
     <string name="ingame_log_record">Record the error log</string>
     <string name="ingame_log_capture">R3 = Graphics capture</string>
     <string name="ingame_report_send">Send report …</string>
@@ -296,7 +296,7 @@
     <string name="ingame_end">End</string>
     <string name="ingame_continue">Continue</string>
     <string name="ingame_no_debug_menu">This core has no debug menu yet</string>
-    <string name="ingame_debug_menu_retail">The debug menu exists only with the debug build\'s discs. To play another version, open the app menu (press SELECT) and choose Management, then Import other discs.</string>
+    <string name="ingame_debug_menu_retail">The debug menu exists only with the debug build’s discs. To play another version, open the app menu (press SELECT) and choose Management, then Import other discs.</string>
     <string name="ingame_no_menu">This core has no menu yet</string>
     <string name="ingame_no_file_picker">No file picker on this device</string>
     <string name="ingame_report_saved">Report saved</string>
@@ -339,7 +339,7 @@
     <string name="ingame_backup_settings_skipped">Settings skipped: yours stay.</string>
     <string name="ingame_backup_settings_same">Settings: the same as yours.</string>
     <string name="ingame_backup_settings_bad">Settings not imported: %1$s</string>
-    <string name="ingame_backup_graphics_kept">The backup was made on another device (%1$s): the resolution, the renderer and the other performance settings of this device stay.</string>
+    <string name="ingame_backup_graphics_kept">The backup was made on another device (%1$s): the resolution and the other performance settings of this device stay.</string>
     <string name="ingame_backup_newer">The file comes from a newer version (%1$s): settings this version does not have are left out.</string>
     <string name="ingame_backup_restart">The game restarts to use the imported settings. Progress not saved is lost.</string>
     <string name="ingame_report_chooser">Send the error report</string>
@@ -353,7 +353,7 @@
     <string name="ingame_controls_page">Controls</string>
     <string name="ingame_performance">Performance</string>
     <string name="ingame_management">Management</string>
-    <string name="ingame_navigation">D-pad: Navigate  ·  A: Select / next  ·  L1/R1 (Q/E): Change value  ·  Y: Explanation  ·  B: Back  ·  SELECT / START: Back to game</string>
+    <string name="ingame_navigation">D-pad: Navigate  ·  A: Select / next  ·  L1/R1 (Q/E): Change value  ·  Y (H): Explanation  ·  B: Back  ·  SELECT / START: Back to game</string>
     <string name="ingame_instant">Instant save</string>
     <string name="ingame_slot">Save slot</string>
     <string name="ingame_slot_details">Chapter %1$s  ·  %2$s  ·  Play time %3$s</string>
@@ -414,7 +414,7 @@
     <string name="ingame_colour_strength">Strength</string>
     <string name="ingame_colour_help">Warm film brings out the browns and golds; Survival horror pales the colours and hardens the contrast. Strength sets how much.</string>
     <string name="ingame_blood_mist">Blood Mist</string>
-    <string name="ingame_blood_mist_help">Blood Mist: the game\'s fog and haze turn blood red, the more the farther away; near things keep their colours. Rooms without fog stay as they are.</string>
+    <string name="ingame_blood_mist_help">Blood Mist: the game’s fog and haze turn blood red, the more the farther away; near things keep their colours. Rooms without fog stay as they are.</string>
     <string name="ingame_skip_normal_help">Frame skip Normal: while the graphics chip lags, a finished picture is left out so the game keeps its normal speed.</string>
     <string name="ingame_skip_aggressive_help">Frame skip Aggressive: the game itself leaves out up to every second picture while it falls behind; much faster on phones with a slow processor.</string>
     <string name="ingame_skip_auto">Auto</string>
@@ -422,11 +422,11 @@
     <string name="ingame_fs_auto">Auto frame skip</string>
     <string name="ingame_fs_normal">Normal frame skip</string>
     <string name="ingame_fs_aggressive">Aggressive frame skip</string>
-    <string name="ingame_skip_auto_help">Frame skip Auto: nothing is left out while the game runs at full speed; only when it stays under 30 pictures a second for about half a second do both kinds of frame skip help (first the renderer\'s; the game\'s own only if it stays under 24 for two seconds, and more gently than Aggressive), until it has run at full speed for two seconds again.</string>
+    <string name="ingame_skip_auto_help">Frame skip Auto: nothing is left out while the game runs at full speed; only when it stays under 30 pictures a second for about half a second do both kinds of frame skip help (first the renderer’s; the game’s own only if it stays under 24 for two seconds, and more gently than Aggressive), until it has run at full speed for two seconds again.</string>
     <string name="ingame_even_pacing">Even frame pacing</string>
     <string name="ingame_even_pacing_help">Even frame pacing: On (the default) holds a picture back where needed so that every picture stays on the screen equally long (a steady 30, and 60 on screens faster than 60 Hz). Off shows each picture as soon as it is ready, as in older versions: a little more direct, but less even.</string>
     <string name="ingame_hold_clocks">Hold higher clocks</string>
-    <string name="ingame_hold_clocks_help">Hold higher clocks: asks Android to keep the processor\'s clock up while the game draws, so heavy moments stutter less on phones that lower it too far between pictures (seen on HyperOS). The device gets warmer and uses more battery; Android still slows it down when it gets too hot. Off by default.</string>
+    <string name="ingame_hold_clocks_help">Hold higher clocks: asks Android to keep the processor’s clock up while the game draws, so heavy moments stutter less on phones that lower it too far between pictures (seen on HyperOS). The device gets warmer and uses more battery; Android still slows it down when it gets too hot. Off by default.</string>
     <string name="ingame_vk_bandwidth_help">Vulkan only: saves memory bandwidth on Mali and Adreno chips; the picture stays the same.</string>
     <string name="ingame_skip_or_smooth">Frame skip and 60 FPS exclude each other: switching one on switches the other off.</string>
     <string name="ingame_merge_help">Merges several objects into one call to the graphics driver. Can help phones with a slow driver (e.g. Mali GPUs); no effect with 60 FPS.</string>
@@ -434,7 +434,7 @@
     <string name="ingame_vulkan_perf_help">With Vulkan, Merge draw calls and Vertex ring buffer are greyed out: Vulkan does not need them. Your choice comes back with OpenGL ES.</string>
     <string name="ingame_game_language">Game language</string>
     <string name="ingame_language_device">Device language</string>
-    <string name="ingame_language_help">The language of the game\'s texts and subtitles. Device language: the device\'s language if the game has it, English otherwise. A change restarts the game.</string>
+    <string name="ingame_language_help">The language of the game’s texts and subtitles. Device language: the device’s language if the game has it, English otherwise. A change restarts the game.</string>
     <string name="ingame_language_restart_title">Restart the game?</string>
     <string name="ingame_language_restart_text">The new language is used after a restart of the game. Progress since your last save is lost.</string>
     <string name="ingame_restart">Restart</string>
@@ -491,16 +491,16 @@
     <string name="ingame_cheat_case">Attaché case XL</string>
     <string name="ingame_cheat_money">+1,000,000 PTAS</string>
     <string name="ingame_cheat_stack">Stack items</string>
-    <string name="ingame_cheat_stack_help">Stack items: ammo, grenades, herbs and their mixes, first aid sprays, fish and eggs stack up to 250, 500 or 999 in one slot (Standard: the game\'s own limits). A single grenade or herb shows no number. Mixing a herb taken from a stack puts the mix onto a stack of that mix or into a free place in the case (no room: nothing is mixed). Weapons, treasures and key items stay as in the game. A smaller choice later keeps larger stacks, they are used up one by one; new pick-ups then take a new slot.</string>
+    <string name="ingame_cheat_stack_help">Stack items: ammo, grenades, herbs and their mixes, first aid sprays, fish and eggs stack up to 250, 500 or 999 in one slot (Standard: the game’s own limits). A single grenade or herb shows no number. Mixing a herb taken from a stack puts the mix onto a stack of that mix or into a free place in the case (no room: nothing is mixed). Weapons, treasures and key items stay as in the game. A smaller choice later keeps larger stacks, they are used up one by one; new pick-ups then take a new slot.</string>
     <string name="ingame_stack_standard">Standard</string>
     <string name="ingame_cheat_refill">Refill ammo</string>
     <string name="ingame_cheat_refill_full">Nothing to refill: no ammo in the case, or all of it is full.</string>
-    <string name="ingame_cheat_refill_help">Refill ammo: every ammo stack in the case is filled up to the value of \"Stack items\" (Standard: its type\'s normal maximum); no new ammo, the weapons\' loaded rounds stay.</string>
+    <string name="ingame_cheat_refill_help">Refill ammo: every ammo stack in the case is filled up to the value of \"Stack items\" (Standard: its type’s normal maximum); no new ammo, the weapons’ loaded rounds stay.</string>
     <string name="ingame_side_merchant">Merchant</string>
     <string name="ingame_cheat_merchant_weapons">All weapons at the merchant</string>
     <string name="ingame_cheat_merchant_tunes">All tune-ups at the merchant</string>
     <string name="ingame_cheat_merchant_help">All weapons / tune-ups at the merchant: from your next visit the merchant sells every weapon and offers every tune-up level, exclusive upgrades included, at his normal prices (levels one at a time). What you buy stays in your save; the offer itself does not.</string>
-    <string name="ingame_cheats_help">The switches stay on until you switch them off; saves do not keep them. Some attacks still kill Leon at once (chainsaw, grab, boulder). Invisibility: enemies ignore you, bosses and scripted scenes do not. Steady aim: the laser and the scope do not sway. Costumes: Leon\'s jacket keeps Leon in his brown jacket for the whole game; Special dresses Leon and Ashley in their special outfits. The buttons change your game: weapons, the case and the money stay in your next save. Unlock extra games adds Assignment Ada and The Mercenaries to the title menu. Attaché case XL gives you the largest case; your items keep their places in it.</string>
+    <string name="ingame_cheats_help">The switches stay on until you switch them off; saves do not keep them. Some attacks still kill Leon at once (chainsaw, grab, boulder). Invisibility: enemies ignore you, bosses and scripted scenes do not. Steady aim: the laser and the scope do not sway. Costumes: Leon’s jacket keeps Leon in his brown jacket for the whole game; Special dresses Leon and Ashley in their special outfits. The buttons change your game: weapons, the case and the money stay in your next save. Unlock extra games adds Assignment Ada and The Mercenaries to the title menu. Attaché case XL gives you the largest case; your items keep their places in it.</string>
     <string name="ingame_cheat_done">Done: %1$s.</string>
     <string name="ingame_cheat_already">Already there: %1$s.</string>
     <string name="ingame_cheat_raised">%1$s already owned: now at its highest levels.</string>
@@ -510,9 +510,9 @@
     <string name="ingame_cheat_unsupported">This game core has no cheats.</string>
     <string name="ingame_cheat_qte">Automatic QTEs</string>
     <string name="ingame_cheat_random_items">Random items</string>
-    <string name="ingame_cheat_random_items_help">Random items: ammo, herbs, grenades, pesetas and treasures lying in the story\'s rooms are dealt anew; a room keeps its items until you switch this off and on again. Keys, weapons and other story items stay, so the game can always be finished. Not in Assignment Ada and The Mercenaries.</string>
+    <string name="ingame_cheat_random_items_help">Random items: ammo, herbs, grenades, pesetas and treasures lying in the story’s rooms are dealt anew; a room keeps its items until you switch this off and on again. Keys, weapons and other story items stay, so the game can always be finished. Not in Assignment Ada and The Mercenaries.</string>
     <string name="ingame_cheat_random_enemies">Random enemies</string>
-    <string name="ingame_cheat_random_enemies_help">Random enemies: the ordinary Ganados start at random places anywhere in the room they can walk, and big groups get one or two more or fewer. Bosses, special enemies, Ganados with a fixed role and waves stay as they are, so the village at the start changes little and the game can always be finished. From the next room on; not in Assignment Ada, The Mercenaries and Ashley\'s part.</string>
+    <string name="ingame_cheat_random_enemies_help">Random enemies: the ordinary Ganados start at random places anywhere in the room they can walk, and big groups get one or two more or fewer. Bosses, special enemies, Ganados with a fixed role and waves stay as they are, so the village at the start changes little and the game can always be finished. From the next room on; not in Assignment Ada, The Mercenaries and Ashley’s part.</string>
     <string name="ingame_cheat_extras">Unlock extra games</string>
     <string name="ingame_cheat_extras_text">Assignment Ada and The Mercenaries are unlocked (Professional as well, as after finishing the game). The title menu shows them after a restart. Progress since your last save is lost.</string>
     <string name="ingame_cheat_extras_later">Unlocked: Assignment Ada and The Mercenaries are in the title menu after the next restart.</string>
@@ -521,9 +521,9 @@
     <string name="ingame_cheat_costume">Costumes</string>
     <!-- the costume's three values (CoreMenu.costumeSwitch, 1.0): the game's own, Leon keeps his brown jacket, the special costumes -->
     <string name="ingame_cheat_costume_normal">Normal</string>
-    <string name="ingame_cheat_costume_jacket">Leon\'s jacket</string>
+    <string name="ingame_cheat_costume_jacket">Leon’s jacket</string>
     <string name="ingame_cheat_costume_special">Special</string>
-    <string name="ingame_cheat_character_help">The character takes Leon\'s place at once (the room loads again where you stand). Leon\'s case, life and money stay; cutscenes and radio calls still show Leon, and Ashley\'s part stays Ashley\'s. Krauser brings his bow and Wesker his silencer while they are chosen. Your saves always keep Leon. Characters other than Leon are not made for the main game, so a warning comes first. With Ashley along, Krauser uses his arm with aim + X; X alone commands Ashley.</string>
+    <string name="ingame_cheat_character_help">The character takes Leon’s place at once (the room loads again where you stand). Leon’s case, life and money stay; cutscenes and radio calls still show Leon, and Ashley’s part stays Ashley’s. Krauser brings his bow and Wesker his silencer while they are chosen. Your saves always keep Leon. Characters other than Leon are not made for the main game, so a warning comes first. With Ashley along, Krauser uses his arm with aim + X; X alone commands Ashley.</string>
     <string name="ingame_cheat_character_warning">Warning: This character is not meant for the main game. Bugs can and will occur, and they cannot be avoided!</string>
     <string name="ingame_understood">I understand</string>
     <string name="ingame_later">Later</string>
@@ -536,7 +536,7 @@
     <string name="ingame_vibration">Vibration</string>
     <string name="ingame_vibration_device">Device</string>
     <string name="ingame_vibration_controller">Controller</string>
-    <string name="ingame_vibration_help">Where you feel the vibration. Auto: in a controller with its own motors (Android 12 and later), otherwise in this device. Device: always in this device. Controller: only in the controller. The game\'s own Vibration option can still switch it off.</string>
+    <string name="ingame_vibration_help">Where you feel the vibration. Auto: in a controller with its own motors (Android 12 and later), otherwise in this device. Device: always in this device. Controller: only in the controller. The game’s own Vibration option can still switch it off.</string>
     <string name="ingame_controller_default">Default Layout</string>
     <string name="ingame_controller_help">Choose an action, then press its key. An action of two keys (fire, reload, slash) asks for the key to hold first. A key taken from another action gives that one your old key.</string>
     <string name="ingame_controller_alternate_note">Alternate Controls are on: they keep their own layout; this one applies once they are off.</string>
@@ -568,7 +568,7 @@
     <string name="ingame_map_no_code">Android gives this button no key code: it cannot be assigned.</string>
     <string name="ingame_map_fixed_keyboard">Fixed: the arrows are the D-pad, Enter confirms, Backspace goes back.</string>
     <string name="ingame_map_fixed_controller">Fixed: the left stick moves, the right stick looks, the D-pad stays the D-pad.</string>
-    <string name="ingame_map_controller_menus">In the game\'s menus and messages A always confirms and B goes back; a simple USB pad whose buttons only have numbers uses your buttons there. At QTEs the buttons shown work, and so do your own.</string>
+    <string name="ingame_map_controller_menus">In the game’s menus and messages A always confirms and B goes back; a simple USB pad whose buttons only have numbers uses your buttons there. At QTEs the buttons shown work, and so do your own.</string>
     <string name="ingame_map_fixed_dpad">The D-pad stays fixed.</string>
     <string name="ingame_map_default">Default: %1$s</string>
     <string name="ingame_map_second">%1$s + the second key …</string>
@@ -576,11 +576,11 @@
     <string name="ingame_map_press">Press a key …</string>
     <string name="ingame_map_keyboard">Keyboard &amp; Mouse</string>
     <string name="ingame_mouse_help">The mouse (Android 8 and later) controls the game while it runs: it turns the camera and moves the aim; the wheel zooms the scope and the binoculars. The app menu (F1) frees the pointer.</string>
-    <string name="ingame_keyboard_c_help">The knife: hold its key and aim with the mouse. The C stick\'s keys (I, K, J, L by default) turn the camera and zoom the scope and the binoculars.</string>
+    <string name="ingame_keyboard_c_help">The knife: hold its key and aim with the mouse. The C stick’s keys (I, K, J, L by default) turn the camera and zoom the scope and the binoculars.</string>
     <string name="ingame_quick_reload">Reload without aiming</string>
     <string name="ingame_quick_reload_help">Reload without aiming (keyboard): the reload key alone (R by default) reloads, without raising the weapon first.</string>
     <string name="ingame_force_controller">Force controller detection</string>
-    <string name="ingame_force_controller_help">Force controller detection: use this if your gamepad is not detected or Android lists it as a keyboard: every key of an external device then counts as a controller button, and you can assign it above. A real keyboard then counts as a controller too, so switch this off to play with keyboard and mouse (the mouse keeps working). The device\'s own buttons, the touch controls and the volume keys stay as they are.</string>
+    <string name="ingame_force_controller_help">Force controller detection: use this if your gamepad is not detected or Android lists it as a keyboard: every key of an external device then counts as a controller button, and you can assign it above. A real keyboard then counts as a controller too, so switch this off to play with keyboard and mouse (the mouse keeps working). The device’s own buttons, the touch controls and the volume keys stay as they are.</string>
     <string name="ingame_mouse_sensitivity">Mouse Sensitivity</string>
     <string name="ingame_map_controller">Controller</string>
     <string name="ingame_map_device">Device</string>
@@ -594,28 +594,28 @@
     <string name="ingame_health_bars">Enemy health bars</string>
     <string name="ingame_health_bars_help">Enemy health bars: a small bar above each enemy shows its health (green, yellow below a quarter, red below a tenth); not in cutscenes and menus.</string>
     <string name="ingame_more_enemies">More enemies</string>
-    <string name="ingame_more_enemies_help">More enemies: about 40 percent more of a room\'s ordinary Ganados, at random places, on every difficulty; from the next room. Bosses, special enemies and waves stay as they are; only in the story. The difficulty Berserker always has them.</string>
+    <string name="ingame_more_enemies_help">More enemies: about 40 percent more of a room’s ordinary Ganados, at random places, on every difficulty; from the next room. Bosses, special enemies and waves stay as they are; only in the story. The difficulty Berserker always has them.</string>
     <string name="ingame_cheat_bloody">Bloody mode</string>
-    <string name="ingame_cheat_bloody_help">Bloody mode: the blood pools of hits and fallen enemies stay on the floor until you leave the room, instead of fading after a few seconds. Up to 160 pools at once (fewer with Potato mode\'s reduced effects); the oldest go first, so other effects never run short.</string>
+    <string name="ingame_cheat_bloody_help">Bloody mode: the blood pools of hits and fallen enemies stay on the floor until you leave the room, instead of fading after a few seconds. Up to 160 pools at once (fewer with Potato mode’s reduced effects); the oldest go first, so other effects never run short.</string>
     <string name="ingame_cheat_neck_break">Neck break (HUNK)</string>
-    <string name="ingame_cheat_neck_break_help">Neck break (HUNK): Leon finishes a staggered Ganado with HUNK\'s neck break from The Mercenaries; it always kills. With the parasite out he kicks; a kneeling Ganado or one from behind gets his own kick or suplex as before.</string>
+    <string name="ingame_cheat_neck_break_help">Neck break (HUNK): Leon finishes a staggered Ganado with HUNK’s neck break from The Mercenaries; it always kills. With the parasite out he kicks; a kneeling Ganado or one from behind gets his own kick or suplex as before.</string>
     <string name="ingame_dof_light">Light</string>
     <string name="ingame_dof_strong">Strong</string>
     <string name="ingame_player_view">Player View</string>
     <string name="ingame_fov">Field of view (FoV)</string>
-    <string name="ingame_fov_help">Field of view: widens (+) or narrows (−) the shoulder camera by up to 15 degrees; 0° is the game\'s own. Cutscenes, the scope and the binoculars stay as they are.</string>
+    <string name="ingame_fov_help">Field of view: widens (+) or narrows (−) the shoulder camera by up to 15 degrees; 0° is the game’s own. Cutscenes, the scope and the binoculars stay as they are.</string>
     <!-- 0.98.4: the benchmark (Display -> GRAPHICS) -->
     <string name="ingame_benchmark">Benchmark</string>
     <string name="ingame_benchmark_start">Start</string>
     <string name="ingame_benchmark_starting">Benchmark: starting …</string>
-    <string name="ingame_benchmark_going">Benchmark: going to the lake\'s dock …</string>
+    <string name="ingame_benchmark_going">Benchmark: going to the lake’s dock …</string>
     <string name="ingame_benchmark_running">Benchmark · %1$d FPS · level %2$s · now %3$d FPS · B / Back: cancel</string>
     <string name="ingame_benchmark_back">Benchmark: back to where you were …</string>
     <string name="ingame_benchmark_cancelled">Benchmark cancelled. You are back where you were.</string>
     <string name="ingame_benchmark_refused">The benchmark starts from the title menu or while you play freely in the story (not in a cutscene, a menu, a boss fight or a similar place). Nothing was changed.</string>
     <string name="ingame_benchmark_failed">The benchmark could not run here. Nothing was changed.</string>
-    <string name="ingame_benchmark_unreachable">The benchmark\'s place could not be reached. You are back where you were.</string>
-    <string name="ingame_benchmark_discs">The benchmark\'s place does not fit these game discs. Nothing was changed.</string>
+    <string name="ingame_benchmark_unreachable">The benchmark’s place could not be reached. You are back where you were.</string>
+    <string name="ingame_benchmark_discs">The benchmark’s place does not fit these game discs. Nothing was changed.</string>
     <string name="ingame_benchmark_low">With %1$d FPS no level was quite stable on this device; that value is the last level tried.</string>
     <string name="ingame_profile">Performance profile</string>
     <string name="ingame_profile_custom">Custom</string>
@@ -624,7 +624,7 @@
     <string name="ingame_profile_high">High</string>
     <string name="ingame_profile_recommended">★ recommended</string>
     <string name="ingame_profile_measured">Measured: 30 FPS up to %1$s, 60 FPS up to %2$s · limited by %3$s.</string>
-    <string name="ingame_profile_not_measured">Not measured yet: the profiles follow this device\'s data. The benchmark makes them fit.</string>
+    <string name="ingame_profile_not_measured">Not measured yet: the profiles follow this device’s data. The benchmark makes them fit.</string>
     <string name="ingame_profile_help">A profile sets the resolution, 60 FPS, frame skip, anti-aliasing, FXAA, texture filter, performance cores and Potato mode for this device. Changing one of them by hand makes it Custom, which stays saved.</string>
     <string name="ingame_limit_gpu">the graphics chip</string>
     <string name="ingame_limit_cpu">the processor</string>
@@ -633,7 +633,7 @@
     <string name="ingame_bench_welcome">Welcome to ShieldEvil4</string>
     <string name="ingame_bench_redo">Measure again</string>
     <string name="ingame_bench_redo_text">New: the benchmark now leaves a reserve for heavier places, so the resolution stays steady while you play. Your settings stay as they are unless you accept the new suggestion.</string>
-    <string name="ingame_bench_text">The app measures what this device can do and suggests the best settings. The game goes to the lake\'s dock for it (rain, water, fog) and the view turns around the player. It takes about 2–3 minutes; the sound is off. Afterwards you are back where you were. B / Back cancels.</string>
+    <string name="ingame_bench_text">The app measures what this device can do and suggests the best settings. The game goes to the lake’s dock for it (rain, water, fog) and the view turns around the player. It takes about 2–3 minutes; the sound is off. Afterwards you are back where you were. B / Back cancels.</string>
     <string name="ingame_bench_first_note">It is offered again at the next start.</string>
     <string name="ingame_bench_start">Start measuring</string>
     <string name="ingame_bench_device">Your device</string>
@@ -650,7 +650,7 @@
     <string name="ingame_bench_stepped">%1$s took too much here; now %2$s.</string>
     <string name="ingame_bench_not_held">It did not hold its frame rate everywhere here, but ran at least as smoothly as your settings.</string>
     <string name="ingame_bench_worse">Here it ran less smoothly than your settings: \"Ignore\" keeps yours.</string>
-    <string name="ingame_bench_before_note">\"Before\" are the settings you would play with otherwise. You can change the profile any time on the menu\'s start page.</string>
+    <string name="ingame_bench_before_note">\"Before\" shows the settings you would play with otherwise. You can change the profile any time on the menu’s start page.</string>
     <string name="ingame_bench_accept">Accept</string>
     <string name="ingame_bench_check">Check · %1$s · now %2$d FPS · B / Back: cancel</string>
     <string name="ingame_bench_before">settings before</string>
@@ -671,17 +671,17 @@
     <string name="ingame_shader_clear">Clear shader cache</string>
     <string name="ingame_shader_clear_text">The game restarts and deletes the built shaders. It builds them anew as you play, so the first scenes can stutter. Progress since your last save is lost.</string>
     <string name="ingame_shader_prep">Load shaders at start</string>
-    <string name="ingame_shader_prep_help">Load shaders at start: each start first prepares every known shader (the graphics chip\'s programs) and shows how far it is; afterwards rooms and effects do not stutter the first time they appear. The first time this takes about a minute with Vulkan and up to several minutes with OpenGL ES on slow phones, later only seconds. It cannot be skipped. Needs 4 GB RAM or more.</string>
+    <string name="ingame_shader_prep_help">Load shaders at start: each start first prepares every known shader (the graphics chip’s programs) and shows how far it is; afterwards rooms and effects do not stutter the first time they appear. The first time this takes about a minute with Vulkan and up to several minutes with OpenGL ES on slow phones, later only seconds. It cannot be skipped. Needs 4 GB RAM or more.</string>
     <string name="ingame_shader_prep_low_ram">Needs at least 4 GB RAM (this device has %1$s GB).</string>
     <string name="ingame_shader_prep_title">Preparing shaders…</string>
     <string name="ingame_shader_prep_line">Prepared once, they will not stutter later. Please wait, this cannot be skipped.</string>
     <string name="ingame_output_res">Display resolution</string>
-    <string name="ingame_output_res_help">Display resolution: the size of the picture sent to the screen; the screen stretches it to its own pixels. Lower is faster on phones with very sharp screens (above 1080p), above all with CRT, bloom, FXAA or Sharpen, and a little softer. Native: the screen\'s own size. The resolution above (the game\'s 3D) stays as it is.</string>
+    <string name="ingame_output_res_help">Display resolution: the size of the picture sent to the screen; the screen stretches it to its own pixels. Lower is faster on phones with very sharp screens (above 1080p), above all with CRT, bloom, FXAA or Sharpen, and a little softer. Native: the screen’s own size. The resolution above (the game’s 3D) stays as it is.</string>
     <string name="ingame_upscaler">Upscaler</string>
     <string name="ingame_upscaler_sgsr">SGSR (light)</string>
     <string name="ingame_upscaler_fsr">FSR (strong)</string>
-    <string name="ingame_upscaler_help">Upscaler: how the game\'s picture is enlarged when it is smaller than its place on the screen (when the resolution above is lower than the screen\'s). Off: the plain, soft stretch. SGSR (Qualcomm Snapdragon Game Super Resolution): sharper edges, light work for the phone; recommended. FSR (AMD FidelityFX Super Resolution 1): the sharpest, about twice the work of SGSR. Nothing changes when the picture is as large as its place, nor with the CRT filter.</string>
-    <string name="ingame_side_edges_help">Side edges (with Native, on a screen wider than 16:9): the game\'s menus, radio calls and movies are made for 16:9 and stay in a 16:9 box in the middle. Mirrored fills the sides with the picture\'s own edge, mirrored, soft and darker; Black leaves black bars. Play and cutscenes fill the whole screen either way.</string>
+    <string name="ingame_upscaler_help">Upscaler: how the game’s picture is enlarged when it is smaller than its place on the screen (when the resolution above is lower than the screen’s). Off: the plain, soft stretch. SGSR (Qualcomm Snapdragon Game Super Resolution): sharper edges, light work for the phone; recommended. FSR (AMD FidelityFX Super Resolution 1): the sharpest, about twice the work of SGSR. Nothing changes when the picture is as large as its place, nor with the CRT filter.</string>
+    <string name="ingame_side_edges_help">Side edges (with Native, on a screen wider than 16:9): the game’s menus, radio calls and movies are made for 16:9 and stay in a 16:9 box in the middle. Mirrored fills the sides with the picture’s own edge, mirrored, soft and darker; Black leaves black bars. Play and cutscenes fill the whole screen either way.</string>
     <!-- textures: Cheats &amp; Mods, HD textures (port/docs/textur-lader-plan.md) -->
     <string name="ingame_mods">Mods</string>
     <string name="ingame_hd_textures">HD textures</string>
@@ -713,7 +713,7 @@
     <string name="ingame_hd_damaged">The file is damaged. Copy it to the device again or convert it again.</string>
     <string name="ingame_hd_cancelled">Import cancelled. The texture pack before it stays.</string>
     <string name="ingame_hd_read_failed">The file could not be read: %1$s</string>
-    <string name="ingame_hd_help">HD textures replace the game\'s images with sharper ones from a Dolphin texture pack. ShieldEvil4 includes no textures and links to none: use only packs you obtained yourself and may use. Convert the pack with the CubeEvil4 Texture Packer (PC or Android) and import the .c4tex file here; it never changes your discs or saves. Sharpness Half needs less graphics memory.</string>
+    <string name="ingame_hd_help">HD textures replace the game’s images with sharper ones from a Dolphin texture pack. ShieldEvil4 includes no textures and links to none: use only packs you obtained yourself and may use. Convert the pack with the CubeEvil4 Texture Packer (PC or Android) and import the .c4tex file here; it never changes your discs or saves. Sharpness Half needs less graphics memory.</string>
     <string name="ingame_hd_import_from">Import the texture pack “%1$s” (%2$s)?</string>
     <string name="ingame_hd_import_busy">A texture pack is being imported already. Try again when it is done.</string>
     <string name="ingame_hd_import_on">HD textures are on. You can switch them off or delete the pack in the app menu (SELECT) under Cheats &amp; Mods.</string>
@@ -759,7 +759,7 @@
     <string name="ingame_quick_dpad">D-pad only</string>
     <string name="ingame_quick_swipe">Swipe only</string>
     <string name="ingame_quick_both">D-pad and swipe</string>
-    <string name="ingame_quick_weapon_help">Quick weapon switch: change the weapon without opening the case, in the case\'s order (top left to bottom right); the knife keeps its own button. Controller: D-pad left and right (not while aiming; the stick still walks and turns) or the keys you map to \"Next Weapon\" and \"Previous Weapon\". Keyboard: 1 to 9 pick a weapon, the mouse wheel goes through them (outside the scope). Touch: a tap on the round life gauge picks the next weapon, a swipe on it to the left the next, to the right the previous. D-pad only, Swipe only, D-pad and swipe: which of the two switches (Swipe: the tap and the swipe on the life gauge); the mapped keys, the keyboard and the mouse wheel switch whenever it is not Off. Grenades: Off leaves them out; In the cycle puts them between the weapons; On D-pad up/down: up and down go through the hand, incendiary and flash grenades (each kind once, only those in the case), left and right through all the weapons, the Mine Thrower too. The keys you map to \"Next Grenade\" and \"Previous Grenade\" go through that list with every setting.</string>
+    <string name="ingame_quick_weapon_help">Quick weapon switch: change the weapon without opening the case, in the case’s order (top left to bottom right); the knife keeps its own button. Controller: D-pad left and right (not while aiming; the stick still walks and turns) or the keys you map to \"Next Weapon\" and \"Previous Weapon\". Keyboard: 1 to 9 pick a weapon, the mouse wheel goes through them (outside the scope). Touch: a tap on the round life gauge picks the next weapon, a swipe on it to the left the next, to the right the previous. D-pad only, Swipe only, D-pad and swipe: which of the two switches (Swipe: the tap and the swipe on the life gauge); the mapped keys, the keyboard and the mouse wheel switch whenever it is not Off. Grenades: Off leaves them out; In the cycle puts them between the weapons; On D-pad up/down: up and down go through the hand, incendiary and flash grenades (each kind once, only those in the case), left and right through all the weapons, the Mine Thrower too. The keys you map to \"Next Grenade\" and \"Previous Grenade\" go through that list with every setting.</string>
     <string name="ingame_act_next_weapon">Next Weapon</string>
     <string name="ingame_act_prev_weapon">Previous Weapon</string>
     <string name="ingame_act_minimap">Minimap On/Off</string>
@@ -786,7 +786,7 @@
     <string name="ingame_achv_reset_yes">Reset</string>
     <string name="ingame_achv_paused">Cheats on – achievements paused</string>
     <string name="ingame_achv_marked">This game is marked (a one-time cheat, the debug menu or a debug start): it earns no achievements. A new game earns them again.</string>
-    <string name="ingame_achv_help">Achievements belong to this device, not to a save, and come along with Export Player Data (.zip). While a cheat under Player, Weapons or General &amp; inventory is on, they are paused (Costumes do not pause them); a one-time cheat button there, the debug menu or a debug start marks that game for good. Cheats under Enemies and world are allowed and never pause them. Only Leon\'s story, played as Leon, counts. The pop-up waits until you can move again; Sound plays the game\'s treasure chime.</string>
+    <string name="ingame_achv_help">Achievements belong to this device, not to a save, and come along with Export Player Data (.zip). While a cheat under Player, Weapons or General &amp; inventory is on, they are paused (Costumes do not pause them); a one-time cheat button there, the debug menu or a debug start marks that game for good. Cheats under Enemies and world are allowed and never pause them. Only Leon’s story, played as Leon, counts. The pop-up waits until you can move again; Sound plays the game’s treasure chime.</string>
     <string name="ingame_achv_secret_text">A secret achievement. Keep playing.</string>
     <string name="ingame_achv_group_progress">Progress</string>
     <string name="ingame_achv_group_bosses">Bosses</string>
@@ -821,7 +821,7 @@
     <string name="ingame_achv_11_text">Defeat 25 enemies with the knife</string>
     <string name="ingame_achv_12">Ring Time</string>
     <string name="ingame_achv_12_text">Throw 10 enemies with a suplex</string>
-    <string name="ingame_achv_14">Survivor\'s Pride</string>
+    <string name="ingame_achv_14">Survivor’s Pride</string>
     <string name="ingame_achv_14_text">Finish the main story with 5 continues or fewer</string>
     <string name="ingame_achv_15">Feeling Blue</string>
     <string name="ingame_achv_15_text">Shoot all 15 blue medallions</string>
@@ -843,7 +843,7 @@
     <string name="ingame_achv_23_text">Defeat 50 enemies with the Red9</string>
     <string name="ingame_achv_24">Black Belt</string>
     <string name="ingame_achv_24_text">Defeat 50 enemies with the Blacktail</string>
-    <string name="ingame_achv_25">Three\'s a Crowd</string>
+    <string name="ingame_achv_25">Three’s a Crowd</string>
     <string name="ingame_achv_25_text">Defeat 50 enemies with the Matilda</string>
     <string name="ingame_achv_26">Lucky Seven</string>
     <string name="ingame_achv_26_text">Defeat 50 enemies with the Killer7</string>
@@ -866,6 +866,6 @@
     <string name="ingame_cheat_qte_help">Automatic QTEs: the game passes quick-time events for you.</string>
     <string name="ingame_gyro_help">Gyro-Aiming: while you aim, turn the device or the controller to move the aim. Invert vertical and Invert horizontal under Axes turn a direction round.</string>
     <string name="ingame_mouse_sensitivity_help">Mouse Sensitivity: how far the camera and the aim move for the same movement of the mouse.</string>
-    <string name="ingame_log_capture_help">R3 = Graphics capture: pressing R3 (the right stick) saves the graphics data of the next pictures in the app\'s gx-dumps folder, to diagnose picture errors. Leave it off otherwise.</string>
+    <string name="ingame_log_capture_help">R3 = Graphics capture: pressing R3 (the right stick) saves the graphics data of the next pictures in the app’s gx-dumps folder, to diagnose picture errors. Leave it off otherwise.</string>
     <string name="ingame_help_button">Explanation</string>
 </resources>
