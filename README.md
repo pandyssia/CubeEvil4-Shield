@@ -34,42 +34,12 @@ Cortex-A8 or A9 devices. Measurements and notes are in [port/docs/shield-k1/](po
 - Texture filter choices: Bilinear, Trilinear, and 2× to 16× anisotropic.
 - "Distance sharpness" (mipmap bias): Normal, Sharp or Sharpest.
 - "Smooth cutout edges" (alpha to coverage with MSAA), off by default.
-- The "GameCube look" button is removed.
 
 ### Menu and app
 
 - Each option's explanation opens from a **?** button at the end of its row, one at a time. On a controller, press
   **Y** (**H** on a keyboard).
-- Several menu labels and texts are corrected, and the menu texts exist in 11 languages.
-- The error log can be switched off in the menu. It also records slow moments.
-- The renderer choice and the Vulkan options are removed: the app always uses OpenGL ES.
-- No update check. The source and release links point to this fork.
-- The app is named ShieldEvil4. It keeps the app ID `com.ast.cubeevil4`, so existing data stays.
-
-### Build
-
-An APK build on GitHub Actions ([.github/workflows/android.yml](.github/workflows/android.yml)). It runs a
-texture-decoder check and a NEON-code check, builds a signed release APK, and keeps the unstripped libraries for
-profiling.
-
-## Building
-
-[GitHub Actions](https://github.com/pandyssia/ShieldEvil4/actions/workflows/android.yml) builds the game core and
-a release APK on every push that changes `src/`, `include/`, `port/` (except `port/docs/`) or the workflow
-itself. It can also be started by hand. Each successful run offers two artifacts:
-
-| Artifact | Contents |
-|---|---|
-| `ShieldEvil4-<commit>` | the APK (`ShieldEvil4-<version>.apk`, a signed release build) |
-| `symbols-<commit>` | unstripped core libraries, to read performance profiles (kept 14 days) |
-
-By default the game core is built for `armeabi-v7a` only, which is what the Shield Tablet needs. A manual run can
-choose `all` to build the 64-bit core too; this fork has not tested it.
-
-To sign every build with the same key, set the repository secrets `ANDROID_KEYSTORE_BASE64` (a keystore with
-one key, base64-encoded) and `ANDROID_KEYSTORE_PASSWORD`. Without them, each build gets a new throwaway
-signature, and Android refuses to install it over the previous one.
-
+  
 ### Building on your own PC
 
 You need Linux or WSL with the Android SDK, NDK 28.2.13676358, CMake 3.22.1 and Ninja, plus JDK 17. First the
