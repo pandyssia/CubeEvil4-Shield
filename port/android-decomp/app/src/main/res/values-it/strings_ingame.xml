@@ -338,7 +338,7 @@
     <string name="ingame_controls_page">Comandi</string>
     <string name="ingame_performance">Prestazioni</string>
     <string name="ingame_management">Gestione</string>
-    <string name="ingame_navigation">Croce: Naviga  ·  A: Seleziona / avanti  ·  L1/R1 (Q/E): Cambia valore  ·  B: Indietro  ·  SELECT / START: Riprendi</string>
+    <string name="ingame_navigation">Croce: Naviga  ·  A: Seleziona / avanti  ·  L1/R1 (Q/E): Cambia valore  ·  Y: Spiegazione  ·  B: Indietro  ·  SELECT / START: Riprendi</string>
     <string name="ingame_instant">Salvataggio istantaneo</string>
     <string name="ingame_slot">Slot di salvataggio</string>
     <string name="ingame_slot_details">Capitolo %1$s  ·  %2$s  ·  Tempo %3$s</string>
@@ -852,4 +852,5 @@
     <string name="ingame_gyro_help">Mira col giroscopio: mentre miri, ruota il dispositivo o il controller per spostare la mira. «Inverti verticale» e «Inverti orizzontale», sotto Assi, invertono una direzione.</string>
     <string name="ingame_mouse_sensitivity_help">Sensibilità del mouse: quanto si muovono telecamera e mira con lo stesso movimento del mouse.</string>
     <string name="ingame_log_capture_help">R3 = Cattura grafica: premendo R3 (levetta destra) si salvano i dati grafici delle immagini successive nella cartella gx-dumps dell’app, per analizzare errori grafici. Altrimenti lasciala disattivata.</string>
+    <string name="ingame_help_button">Spiegazione</string>
 </resources>

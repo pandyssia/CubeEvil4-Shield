@@ -335,7 +335,7 @@
     <string name="ingame_controls_page">नियंत्रण</string>
     <string name="ingame_performance">प्रदर्शन</string>
     <string name="ingame_management">प्रबंधन</string>
-    <string name="ingame_navigation">डी-पैड: नेविगेट  ·  A: चुनें / अगला  ·  L1/R1 (Q/E): मान बदलें  ·  B: वापस  ·  SELECT / START: गेम में लौटें</string>
+    <string name="ingame_navigation">डी-पैड: नेविगेट  ·  A: चुनें / अगला  ·  L1/R1 (Q/E): मान बदलें  ·  Y: व्याख्या  ·  B: वापस  ·  SELECT / START: गेम में लौटें</string>
     <string name="ingame_instant">तुरंत सेव</string>
     <string name="ingame_slot">सेव स्लॉट</string>
     <string name="ingame_slot_details">अध्याय %1$s  ·  %2$s  ·  खेलने का समय %3$s</string>
@@ -849,4 +849,5 @@
     <string name="ingame_gyro_help">जायरो से निशाना: निशाना लगाते समय निशाना हिलाने के लिए डिवाइस या कंट्रोलर घुमाएँ। अक्ष के नीचे लंबवत और क्षैतिज उलटना एक दिशा पलट देता है।</string>
     <string name="ingame_mouse_sensitivity_help">माउस संवेदनशीलता: माउस की एक जैसी हरकत पर कैमरा और निशाना कितना हिलता है।</string>
     <string name="ingame_log_capture_help">R3 = ग्राफ़िक्स कैप्चर: R3 (दायाँ स्टिक) दबाने पर अगले चित्रों का ग्राफ़िक्स डेटा ऐप के gx-dumps फ़ोल्डर में सहेजा जाता है, ताकि चित्र की गड़बड़ियाँ जाँची जा सकें। बाकी समय इसे बंद रखें।</string>
+    <string name="ingame_help_button">व्याख्या</string>
 </resources>

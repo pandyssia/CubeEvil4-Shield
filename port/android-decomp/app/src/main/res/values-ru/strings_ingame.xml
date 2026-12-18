@@ -341,7 +341,7 @@
     <string name="ingame_controls_page">Управление</string>
     <string name="ingame_performance">Производительность</string>
     <string name="ingame_management">Управление данными</string>
-    <string name="ingame_navigation">Крестовина: Навигация  ·  A: Выбор / дальше  ·  L1/R1 (Q/E): Изменить значение  ·  B: Назад  ·  SELECT / START: В игру</string>
+    <string name="ingame_navigation">Крестовина: Навигация  ·  A: Выбор / дальше  ·  L1/R1 (Q/E): Изменить значение  ·  Y: Объяснение  ·  B: Назад  ·  SELECT / START: В игру</string>
     <string name="ingame_instant">Мгновенное сохранение</string>
     <string name="ingame_slot">Слот сохранения</string>
     <string name="ingame_slot_details">Глава %1$s  ·  %2$s  ·  Время игры %3$s</string>
@@ -855,4 +855,5 @@
     <string name="ingame_gyro_help">Прицеливание гироскопом: во время прицеливания поворачивайте устройство или контроллер, чтобы двигать прицел. «Инвертировать по вертикали» и «по горизонтали» в разделе осей меняют направление.</string>
     <string name="ingame_mouse_sensitivity_help">Чувствительность мыши: насколько камера и прицел сдвигаются при одном и том же движении мыши.</string>
     <string name="ingame_log_capture_help">R3 = Захват графики: нажатие R3 (правый стик) сохраняет графические данные следующих кадров в папку gx-dumps приложения для поиска ошибок изображения. В остальное время держите выключенным.</string>
+    <string name="ingame_help_button">Объяснение</string>
 </resources>

@@ -333,7 +333,7 @@
     <string name="ingame_controls_page">控制</string>
     <string name="ingame_performance">性能</string>
     <string name="ingame_management">管理</string>
-    <string name="ingame_navigation">方向键：导航  ·  A：选择 / 下一个  ·  L1/R1（Q/E）：更改数值  ·  B：返回  ·  SELECT / START：回到游戏</string>
+    <string name="ingame_navigation">方向键：导航  ·  A：选择 / 下一个  ·  L1/R1（Q/E）：更改数值  ·  Y：说明  ·  B：返回  ·  SELECT / START：回到游戏</string>
     <string name="ingame_instant">即时存档</string>
     <string name="ingame_slot">存档槽</string>
     <string name="ingame_slot_details">章节 %1$s  ·  %2$s  ·  游戏时间 %3$s</string>
@@ -847,4 +847,5 @@
     <string name="ingame_gyro_help">陀螺仪瞄准：瞄准时转动设备或手柄即可移动准星。“轴向”中的垂直反转和水平反转可颠倒方向。</string>
     <string name="ingame_mouse_sensitivity_help">鼠标灵敏度：鼠标移动相同距离时，镜头和准星移动的幅度。</string>
     <string name="ingame_log_capture_help">R3 = 图形抓取：按下 R3（右摇杆）会把接下来几帧的图形数据保存到应用的 gx-dumps 文件夹，用于排查画面错误。平时请保持关闭。</string>
+    <string name="ingame_help_button">说明</string>
 </resources>

@@ -335,7 +335,7 @@
     <string name="ingame_controls_page">Steuerung</string>
     <string name="ingame_performance">Performance</string>
     <string name="ingame_management">Management</string>
-    <string name="ingame_navigation">D-Pad: Navigieren  ·  A: Auswählen / weiter  ·  L1/R1 (Q/E): Wert ändern  ·  B: Zurück  ·  SELECT / START: Zum Spiel</string>
+    <string name="ingame_navigation">D-Pad: Navigieren  ·  A: Auswählen / weiter  ·  L1/R1 (Q/E): Wert ändern  ·  Y: Erklärung  ·  B: Zurück  ·  SELECT / START: Zum Spiel</string>
     <string name="ingame_instant">Instant-Spielstand</string>
     <string name="ingame_slot">Speicherslot</string>
     <string name="ingame_slot_details">Kapitel %1$s  ·  %2$s  ·  Spielzeit %3$s</string>
@@ -849,4 +849,5 @@
     <string name="ingame_gyro_help">Gyro-Zielen: Drehe beim Zielen das Gerät oder den Controller, um zu zielen. „Vertikal umkehren“ und „Horizontal umkehren“ unter den Achsen kehren eine Richtung um.</string>
     <string name="ingame_mouse_sensitivity_help">Mausempfindlichkeit: wie weit sich Kamera und Zielpunkt bei derselben Mausbewegung bewegen.</string>
     <string name="ingame_log_capture_help">R3 = Grafikaufnahme: Ein Druck auf R3 (rechter Stick) speichert die Grafikdaten der nächsten Bilder im Ordner gx-dumps der App, um Bildfehler zu untersuchen. Sonst ausgeschaltet lassen.</string>
+    <string name="ingame_help_button">Erklärung</string>
 </resources>

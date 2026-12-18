@@ -352,7 +352,7 @@
     <string name="ingame_controls_page">‏التحكم</string>
     <string name="ingame_performance">‏الأداء</string>
     <string name="ingame_management">‏الإدارة</string>
-    <string name="ingame_navigation">‏لوحة الاتجاهات: تنقّل  ·  A: اختيار / التالي  ·  L1/R1 (Q/E): تغيير القيمة  ·  B: رجوع  ·  SELECT / START: العودة للعبة</string>
+    <string name="ingame_navigation">‏لوحة الاتجاهات: تنقّل  ·  A: اختيار / التالي  ·  L1/R1 (Q/E): تغيير القيمة  ·  Y: شرح  ·  B: رجوع  ·  SELECT / START: العودة للعبة</string>
     <string name="ingame_instant">‏حفظ فوري</string>
     <string name="ingame_slot">‏خانة الحفظ</string>
     <string name="ingame_slot_details">‏الفصل %1$s  ·  %2$s  ·  وقت اللعب %3$s</string>
@@ -866,4 +866,5 @@
     <string name="ingame_gyro_help">التصويب بالجيروسكوب: أثناء التصويب أدر الجهاز أو يد التحكم لتحريك مؤشر التصويب. خيارا العكس العمودي والأفقي ضمن المحاور يعكسان أحد الاتجاهين.</string>
     <string name="ingame_mouse_sensitivity_help">حساسية الفأرة: مقدار تحرّك الكاميرا والتصويب عند تحريك الفأرة المسافة نفسها.</string>
     <string name="ingame_log_capture_help">&#x200F;R3 = التقاط الرسوميات: الضغط على R3 (العصا اليمنى) يحفظ بيانات رسوميات الصور التالية في مجلد gx-dumps الخاص بالتطبيق، لفحص أخطاء الصورة. أبقه متوقفًا في غير ذلك.</string>
+    <string name="ingame_help_button">شرح</string>
 </resources>

@@ -500,9 +500,61 @@ final class CoreMenu extends Dialog {
     group.addView(t);
     return t;
   }
-  /** The explanations of a row's options, in the options' order, right under that row. */
+  private static final String HELP_ROW = "helpRow";
+  private LinearLayout openPanel;  // the one explanation that is open (one at a time)
+  private Button openButton;
+  /** The explanations of a row's options, in the options' order: the row gets one "?" button at its end, and they
+   *  open under the row when it is pressed (Y with a controller). A second call for the same row adds to the same panel. */
   private void under(View row, int... ids) {
-    for (int id : ids) help((LinearLayout) row.getParent(), id);
+    LinearLayout wrap;
+    if (HELP_ROW.equals(row.getTag())) wrap = (LinearLayout) row;
+    else if (row.getParent() instanceof View && HELP_ROW.equals(((View) row.getParent()).getTag())) wrap = (LinearLayout) row.getParent();
+    else wrap = wrapWithHelp(row);
+    LinearLayout column = (LinearLayout) wrap.getParent();
+    LinearLayout panel = (LinearLayout) column.getChildAt(column.indexOfChild(wrap) + 1);
+    for (int id : ids) help(panel, id);
+  }
+  /** The explanations of the last row of an option column (its newest child that is no explanation panel). */
+  private void underLast(LinearLayout column, int... ids) {
+    View last = column.getChildAt(column.getChildCount() - 1);
+    if (last instanceof LinearLayout && "helpPanel".equals(last.getTag())) last = column.getChildAt(column.getChildCount() - 2);
+    under(last, ids);
+  }
+  private LinearLayout wrapWithHelp(View row) {
+    LinearLayout column = (LinearLayout) row.getParent();
+    int at = column.indexOfChild(row);
+    column.removeViewAt(at);
+    LinearLayout wrap = new LinearLayout(getContext());
+    wrap.setOrientation(LinearLayout.HORIZONTAL); wrap.setBaselineAligned(false); wrap.setTag(HELP_ROW);
+    wrap.addView(row, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    final LinearLayout panel = new LinearLayout(getContext());
+    panel.setOrientation(LinearLayout.VERTICAL); panel.setTag("helpPanel"); panel.setVisibility(View.GONE);
+    panel.setBackground(shape(SURFACE, GOLD, 8)); panel.setPadding(dp(4), dp(4), dp(4), 0);
+    final Button q = button("?", null);
+    q.setMinWidth(0); q.setMinimumWidth(0); q.setMinHeight(dp(48)); q.setMinimumHeight(dp(48)); q.setPadding(0, 0, 0, 0);
+    q.setContentDescription(s(R.string.ingame_help_button));
+    q.setOnClickListener(v -> {
+      boolean show = panel.getVisibility() != View.VISIBLE;
+      if (openPanel != null) { openPanel.setVisibility(View.GONE); openButton.setSelected(false); openPanel = null; openButton = null; }
+      if (show) { panel.setVisibility(View.VISIBLE); q.setSelected(true); openPanel = panel; openButton = q; }
+    });
+    LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(dp(48), ViewGroup.LayoutParams.WRAP_CONTENT);
+    qp.setMargins(0, dp(MenuLayout.GAP), dp(MenuLayout.GAP), dp(MenuLayout.GAP));
+    wrap.addView(q, qp);
+    column.addView(wrap, at, new LinearLayout.LayoutParams(-1, -2));
+    LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, -2);
+    pp.setMargins(dp(MenuLayout.GAP), 0, dp(MenuLayout.GAP), dp(MenuLayout.GAP));
+    column.addView(panel, at + 1, pp);
+    return wrap;
+  }
+  /** Y: opens or closes the explanation of the row that has the focus. */
+  private boolean helpKey() {
+    View v = getCurrentFocus();
+    while (v != null) {
+      if (HELP_ROW.equals(v.getTag())) { ((LinearLayout) v).getChildAt(1).performClick(); return true; }
+      v = v.getParent() instanceof View ? (View) v.getParent() : null;
+    }
+    return false;
   }
   /** An explanation made at run time, in the option column. */
   private void helpText(LinearLayout parent, CharSequence words) {
@@ -1560,15 +1612,16 @@ final class CoreMenu extends Dialog {
     });
     showSideEdges();
     under(pictureRow, R.string.ingame_picture_help, R.string.ingame_side_edges_help);
-    into = buttonsRow(resolution);
+    MenuLayout.Buttons resolutionRow = buttonsRow(resolution);
+    into = resolutionRow;
     resolutionChoices();
+    under(resolutionRow, R.string.ingame_resolution_help);
     graphicsLine = groupText(resolution, ""); graphicsLine.setPadding(dp(MenuLayout.GAP), dp(4), dp(MenuLayout.GAP), dp(10));
     // (1.2.2, the project owner: "Ja, Hinweis", 30.11.2026) a hint, no switch: a fixed level with 60 FPS above the level
     // the benchmark measured for 60 FPS (a user's Infinix X6880: fixed 1.5x, the benchmark 1x; 60 FPS fell to 30 again
     // and again), Dynamic named; in the menu's gold, under the resolution line
     above60Hint = groupText(resolution, ""); above60Hint.setTextColor(GOLD);
     above60Hint.setPadding(dp(MenuLayout.GAP), 0, dp(MenuLayout.GAP), dp(10));
-    help(resolution, R.string.ingame_resolution_help);
     showGraphics();
     // "Display resolution" (1.1.0): the size sent to the screen, the display's scaler stretches it (CoreActivity)
     // (1.1.0, the project owner's third menu round, 21.11.2026) side by side: display resolution | upscaler, MSAA | FXAA,
@@ -1592,7 +1645,7 @@ final class CoreMenu extends Dialog {
     toggle(buttonsRow(filtering), R.string.ingame_soft_alpha, graphics.getBoolean("softAlpha", false), on -> {
       graphics.edit().putBoolean("softAlpha", on).apply(); CoreBridge.setSoftAlpha(on);
     });
-    help(filtering, R.string.ingame_soft_alpha_help);
+    underLast(filtering, R.string.ingame_soft_alpha_help);
     MenuLayout.Buttons textureRow = buttonsRow(filtering);
     graphicChoices(textureRow, R.string.ingame_texture_filter, "anisotropy", new String[] {"Bilinear",
         "Trilinear", "2× anisotropic", "4× anisotropic",
@@ -1607,7 +1660,7 @@ final class CoreMenu extends Dialog {
     graphicChoices(buttonsRow(filtering), R.string.ingame_mip_bias, "mipBias",
         new String[] {s(R.string.ingame_mip_normal), s(R.string.ingame_mip_sharp),
             s(R.string.ingame_mip_sharpest)}, new int[] {0, -2, -4}, 0, Integer.MAX_VALUE);
-    help(filtering, R.string.ingame_mip_bias_help);
+    underLast(filtering, R.string.ingame_mip_bias_help);
     heading(R.string.ingame_postprocessing);
     LinearLayout effects = labelledOptions(R.string.ingame_effects);
     // each press moves the depth of field on: off, light (as before), strong (wish of the project owner, 05.11.2026)
@@ -1663,7 +1716,7 @@ final class CoreMenu extends Dialog {
             graphics.edit().putInt(RealtimeShadows.KEY, next).apply();
             host.shadowsChanged();
           });
-      help(effects, R.string.ingame_rt_shadows_help);
+      underLast(effects, R.string.ingame_rt_shadows_help);
       if (shadowsRow && shadowsCheck != RealtimeShadows.CAPABLE) {
         helpText(effects, getContext().getString(R.string.ingame_rt_shadows_not_recommended, s(shadowsWhy(shadowsCheck))));
       }
@@ -1721,7 +1774,7 @@ final class CoreMenu extends Dialog {
       graphics.edit().putInt(BLOOD_MIST, next).apply();
       CoreBridge.setBloodMist(next);
     });
-    help(colours, R.string.ingame_blood_mist_help);
+    underLast(colours, R.string.ingame_blood_mist_help);
     heading(R.string.ingame_optional_features);
     // the current room's outline at the bottom left, turning with the player (wish of the project owner, 04.11.2026)
     // (1.1.0, the project owner's third menu round, 21.11.2026) minimap | photo mode on top, the Information HUD under
@@ -1869,7 +1922,7 @@ final class CoreMenu extends Dialog {
         GyroAim.clampSensitivity(input.getFloat(CoreActivity.GYRO_SENSITIVITY, 1f)), value -> host.gyroSensitivityChanged(value));
     sensitivity[0][0].setEnabled(gyro);
     sensitivity[0][1].setEnabled(gyroOn); sensitivity[0][2].setEnabled(gyroOn);
-    help(gyroGroup, R.string.ingame_gyro_help); help(gyroGroup, R.string.ingame_gyro_sensitivity_help);
+    underLast(gyroGroup, R.string.ingame_gyro_help, R.string.ingame_gyro_sensitivity_help);
     // "Gyro from" (1.1.0, the project owner's choice "Gyro A"): this device's gyroscope or a controller's own
     into = buttonsRow(gyroGroup);
     sources[0] = quarterChoices(R.string.ingame_gyro_source, new String[] {s(R.string.ingame_touch_auto),
@@ -1878,7 +1931,7 @@ final class CoreMenu extends Dialog {
         GyroAim.clampSource(input.getInt(CoreActivity.GYRO_SOURCE, GyroAim.SOURCE_AUTO)),
         value -> host.gyroSourceChanged(value));
     for (Button b : sources[0]) b.setEnabled(gyroOn);
-    help(gyroGroup, R.string.ingame_gyro_source_help);
+    underLast(gyroGroup, R.string.ingame_gyro_source_help);
     // the gyro's directions (wish of the project owner, 27.10.2026): at once in GyroAim
     MenuLayout.Buttons directions = buttonsRow(labelledOptions(R.string.ingame_side_axes));
     invert[0] = toggle(directions, R.string.ingame_gyro_invert_v, input.getBoolean(CoreActivity.GYRO_INVERT_V, false),
@@ -2501,7 +2554,7 @@ final class CoreMenu extends Dialog {
           CoreBridge.setViewDistance(CoreBridge.VIEW_PERCENT[next]);
           CoreBridge.setBloom(CoreBridge.bloomSent(graphics));
         });
-    help(potatoGroup, R.string.ingame_view_help);
+    underLast(potatoGroup, R.string.ingame_view_help);
     // the picture output under a heading of its own (wish of the project owner, 30.10.2026); since 05.11.2026
     // without a row label in two columns, the explanations over the whole width. Since 10.11.2026 (wish of the
     // project owner): Frame skip | 60 FPS, under them merged draws | vertex ring as before, then "Save bandwidth".
@@ -3767,6 +3820,10 @@ final class CoreMenu extends Dialog {
     }
     if (key == KeyEvent.KEYCODE_BUTTON_SELECT || key == KeyEvent.KEYCODE_BUTTON_START) {
       if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) close(); return true;
+    }
+    if (key == KeyEvent.KEYCODE_BUTTON_Y && page != CONTROLLER) {
+      if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) helpKey();
+      return true;
     }
     if (key == KeyEvent.KEYCODE_BUTTON_A) return super.dispatchKeyEvent(new KeyEvent(event.getDownTime(), event.getEventTime(),
         event.getAction(), KeyEvent.KEYCODE_DPAD_CENTER, event.getRepeatCount()));

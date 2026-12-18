@@ -340,7 +340,7 @@
     <string name="ingame_controls_page">Commandes</string>
     <string name="ingame_performance">Performances</string>
     <string name="ingame_management">Gestion</string>
-    <string name="ingame_navigation">Croix : Naviguer  ·  A : Choisir / suivant  ·  L1/R1 (Q/E) : Changer la valeur  ·  B : Retour  ·  SELECT / START : Reprendre</string>
+    <string name="ingame_navigation">Croix : Naviguer  ·  A : Choisir / suivant  ·  L1/R1 (Q/E) : Changer la valeur  ·  Y : Explication  ·  B : Retour  ·  SELECT / START : Reprendre</string>
     <string name="ingame_instant">Sauvegarde instantanée</string>
     <string name="ingame_slot">Emplacement de sauvegarde</string>
     <string name="ingame_slot_details">Chapitre %1$s  ·  %2$s  ·  Temps de jeu %3$s</string>
@@ -854,4 +854,5 @@
     <string name="ingame_gyro_help">Visée gyroscopique : en visant, tournez l’appareil ou la manette pour déplacer la visée. « Inverser vertical » et « Inverser horizontal », sous Axes, inversent un sens.</string>
     <string name="ingame_mouse_sensitivity_help">Sensibilité de la souris : de combien la caméra et la visée bougent pour un même mouvement de la souris.</string>
     <string name="ingame_log_capture_help">R3 = Capture graphique : un appui sur R3 (stick droit) enregistre les données graphiques des images suivantes dans le dossier gx-dumps de l’application, pour analyser des défauts d’image. Sinon, laissez désactivé.</string>
+    <string name="ingame_help_button">Explication</string>
 </resources>

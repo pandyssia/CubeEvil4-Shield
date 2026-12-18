@@ -338,7 +338,7 @@
     <string name="ingame_controls_page">Controles</string>
     <string name="ingame_performance">Rendimiento</string>
     <string name="ingame_management">Gestión</string>
-    <string name="ingame_navigation">Cruceta: Navegar  ·  A: Elegir / siguiente  ·  L1/R1 (Q/E): Cambiar valor  ·  B: Atrás  ·  SELECT / START: Volver al juego</string>
+    <string name="ingame_navigation">Cruceta: Navegar  ·  A: Elegir / siguiente  ·  L1/R1 (Q/E): Cambiar valor  ·  Y: Explicación  ·  B: Atrás  ·  SELECT / START: Volver al juego</string>
     <string name="ingame_instant">Guardado instantáneo</string>
     <string name="ingame_slot">Ranura de guardado</string>
     <string name="ingame_slot_details">Capítulo %1$s  ·  %2$s  ·  Tiempo %3$s</string>
@@ -852,4 +852,5 @@
     <string name="ingame_gyro_help">Apuntado con giroscopio: al apuntar, gira el dispositivo o el mando para mover la mira. Invertir vertical e Invertir horizontal, en Ejes, invierten una dirección.</string>
     <string name="ingame_mouse_sensitivity_help">Sensibilidad del ratón: cuánto se mueven la cámara y la mira con el mismo movimiento del ratón.</string>
     <string name="ingame_log_capture_help">R3 = Captura gráfica: al pulsar R3 (el stick derecho) se guardan los datos gráficos de las siguientes imágenes en la carpeta gx-dumps de la app, para diagnosticar errores de imagen. Si no, déjalo desactivado.</string>
+    <string name="ingame_help_button">Explicación</string>
 </resources>

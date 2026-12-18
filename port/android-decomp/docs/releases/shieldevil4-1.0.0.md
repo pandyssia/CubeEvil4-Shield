@@ -23,7 +23,7 @@ For 32-bit ARM with VFPv4 (Cortex-A7, A15 or newer), Android 7.0 or later. Teste
 ## Changed
 
 - Faster texture decoding, skinning, sound mixing and texture checks (NEON); the gain has not been timed.
-- Each menu explanation sits under its option, headed by its name; several labels and texts are corrected.
+- Menu explanations open from a ? button at the end of each option row (Y on a controller), one at a time; several labels and texts are corrected.
 - The renderer choice and the Vulkan options are gone: the app uses OpenGL ES.
 - No update check; links point to this fork.
 

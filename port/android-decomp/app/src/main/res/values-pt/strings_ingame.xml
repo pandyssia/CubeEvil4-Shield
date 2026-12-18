@@ -339,7 +339,7 @@
     <string name="ingame_controls_page">Controles</string>
     <string name="ingame_performance">Desempenho</string>
     <string name="ingame_management">Gerenciamento</string>
-    <string name="ingame_navigation">Direcional: Navegar  ·  A: Selecionar / próximo  ·  L1/R1 (Q/E): Mudar valor  ·  B: Voltar  ·  SELECT / START: Retomar</string>
+    <string name="ingame_navigation">Direcional: Navegar  ·  A: Selecionar / próximo  ·  L1/R1 (Q/E): Mudar valor  ·  Y: Explicação  ·  B: Voltar  ·  SELECT / START: Retomar</string>
     <string name="ingame_instant">Salvamento instantâneo</string>
     <string name="ingame_slot">Slot de salvamento</string>
     <string name="ingame_slot_details">Capítulo %1$s  ·  %2$s  ·  Tempo de jogo %3$s</string>
@@ -853,4 +853,5 @@
     <string name="ingame_gyro_help">Mira por giroscópio: ao mirar, gire o aparelho ou o controle para mover a mira. “Inverter vertical” e “Inverter horizontal”, em Eixos, invertem uma direção.</string>
     <string name="ingame_mouse_sensitivity_help">Sensibilidade do mouse: quanto a câmera e a mira se movem com o mesmo movimento do mouse.</string>
     <string name="ingame_log_capture_help">R3 = Captura gráfica: apertar R3 (o analógico direito) salva os dados gráficos das próximas imagens na pasta gx-dumps do app, para investigar erros de imagem. Fora isso, deixe desativado.</string>
+    <string name="ingame_help_button">Explicação</string>
 </resources>

@@ -332,7 +332,7 @@
     <string name="ingame_controls_page">Kontrol</string>
     <string name="ingame_performance">Performa</string>
     <string name="ingame_management">Pengelolaan</string>
-    <string name="ingame_navigation">D-pad: Navigasi  ·  A: Pilih / berikutnya  ·  L1/R1 (Q/E): Ubah nilai  ·  B: Kembali  ·  SELECT / START: Kembali ke game</string>
+    <string name="ingame_navigation">D-pad: Navigasi  ·  A: Pilih / berikutnya  ·  L1/R1 (Q/E): Ubah nilai  ·  Y: Penjelasan  ·  B: Kembali  ·  SELECT / START: Kembali ke game</string>
     <string name="ingame_instant">Simpan cepat</string>
     <string name="ingame_slot">Slot simpanan</string>
     <string name="ingame_slot_details">Bab %1$s  ·  %2$s  ·  Waktu bermain %3$s</string>
@@ -845,4 +845,5 @@
     <string name="ingame_gyro_help">Membidik dengan giroskop: saat membidik, putar perangkat atau kontroler untuk menggerakkan bidikan. “Balik vertikal” dan “Balik horizontal” di Sumbu membalik satu arah.</string>
     <string name="ingame_mouse_sensitivity_help">Sensitivitas mouse: sejauh apa kamera dan bidikan bergerak untuk gerakan mouse yang sama.</string>
     <string name="ingame_log_capture_help">R3 = Tangkapan grafis: menekan R3 (stik kanan) menyimpan data grafis beberapa gambar berikutnya di folder gx-dumps aplikasi, untuk memeriksa kesalahan gambar. Selain itu biarkan mati.</string>
+    <string name="ingame_help_button">Penjelasan</string>
 </resources>
